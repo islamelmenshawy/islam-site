@@ -56,17 +56,17 @@
   .hero{position:relative;overflow:hidden}
   .hero .cols{display:grid;grid-template-columns:1fr}
   .hero .txt{padding:32px 0 34px}
-  .hero h1{font-size:clamp(38px,9.2vw,86px);letter-spacing:0;margin:0 0 22px}
-  .hero h1 .w300{margin-top:4px}
-  .brush{position:relative;display:inline-block}
-  .brush svg{position:absolute;inset-inline:0;bottom:-18px;width:100%;height:12px;overflow:visible;opacity:.9}
+  .hero h1{font-size:clamp(38px,9.2vw,86px);letter-spacing:0;line-height:1.24;margin:0 0 20px}
+  .hero h1 .w300{margin-top:8px}
+  .brush{position:relative;display:inline-block;padding-bottom:24px}
+  .brush svg{position:absolute;inset-inline:0;bottom:2px;width:100%;height:12px;overflow:visible;opacity:.95}
   .lead{font-size:clamp(14.5px,3.8vw,17px);font-weight:300;color:var(--on-navy);max-width:36ch}
   .lead b{font-weight:600;color:var(--cream)}
 
   /* sky accent column — carries the wordmark, no photo needed */
   .accent{background:var(--sky);color:var(--navy);padding:26px 20px;display:flex;flex-direction:column;
     justify-content:space-between;gap:18px;min-height:150px}
-  .accent .big{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(40px,12vw,96px);line-height:.92;
+  .accent .big{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(40px,12vw,96px);line-height:1.06;
     letter-spacing:0}
   .accent .cap{font-size:11px;letter-spacing:.16em;font-family:"Cairo",sans-serif;font-weight:700}
   .accent .go{align-self:flex-start;text-decoration:none;background:var(--navy);color:var(--cream);
@@ -80,9 +80,9 @@
   .tel b{direction:ltr;display:inline-block;font-weight:500}
 
   /* ---------- credibility ---------- */
-  .h2{font-size:clamp(26px,7vw,56px);letter-spacing:0;margin-bottom:18px;max-width:20ch}
+  .h2{font-size:clamp(26px,7vw,56px);letter-spacing:0;line-height:1.2;margin-bottom:18px;max-width:20ch}
   .asym{display:grid;gap:22px}
-  .typeblock{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(28px,7.4vw,56px);line-height:1;
+  .typeblock{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(28px,7.4vw,56px);line-height:1.14;
     letter-spacing:0;color:transparent;-webkit-text-stroke:1px rgba(10,30,60,.45)}
   .typeblock em{font-style:normal;color:var(--navy);-webkit-text-stroke:0}
   .body p{font-size:14.5px;color:var(--on-cream);line-height:1.85}
@@ -92,9 +92,9 @@
   .facts li span{font-family:"Cairo",sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.12em;padding-top:4px}
 
   /* ---------- giant marker ---------- */
-  .marker{padding:26px 0 18px;overflow:hidden;text-align:center}
-  .marker div{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(56px,16.5vw,190px);line-height:.95;
-    letter-spacing:0;white-space:nowrap}
+  .marker{padding:30px 0 26px;overflow:hidden;text-align:center}
+  .marker div{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(44px,11.4vw,148px);line-height:1.2;
+    letter-spacing:0;white-space:nowrap;padding:0 .04em}
 
   /* ---------- offer rail ---------- */
   .rail{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0}
@@ -102,7 +102,7 @@
   .rail .n{display:block;font-family:"Cairo",sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.16em;
     margin-bottom:4px;animation:stepN 8.4s linear infinite;animation-delay:calc(var(--i)*1.4s)}
   .rail .t{display:block;font-family:"Cairo",sans-serif;font-weight:700;font-size:clamp(17px,4.6vw,26px);
-    line-height:1.15;animation:stepT 8.4s linear infinite;animation-delay:calc(var(--i)*1.4s)}
+    line-height:1.3;animation:stepT 8.4s linear infinite;animation-delay:calc(var(--i)*1.4s)}
   .rail .d{display:block;font-size:11.5px;color:var(--on-sky);margin-top:3px}
 
   /* ---------- proof ---------- */
@@ -121,8 +121,8 @@
   .qa h3{font-size:14.5px;font-weight:700;margin-bottom:4px}
   .qa p{font-size:13.8px;color:var(--on-cream);line-height:1.75}
   .final{padding:44px 0 56px;border-top:1px solid rgba(10,30,60,.18)}
-  .final .huge{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(46px,13vw,110px);line-height:.98;
-    letter-spacing:0;margin-bottom:8px}
+  .final .huge{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(46px,13vw,110px);line-height:1.16;
+    letter-spacing:0;margin-bottom:8px;padding:0 .02em}
   .final .huge span{color:transparent;-webkit-text-stroke:1.4px var(--navy)}
 
   footer{padding:18px 0 92px;border-top:1px solid rgba(10,30,60,.18)}
@@ -142,6 +142,28 @@
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   .hero h1,.hero .lead{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
 
+
+  /* --- motion + image slots --- */
+  .accent{position:relative;overflow:hidden}
+  .seal{position:absolute;inset-inline-start:-52px;top:-52px;width:200px;height:200px;border-radius:50%;
+    border:1px dashed rgba(10,30,60,.32);animation:spin 60s linear infinite;pointer-events:none}
+  .seal::before{content:"";position:absolute;inset:20px;border-radius:50%;border:1px solid rgba(10,30,60,.16)}
+  .seal::after{content:"";position:absolute;top:50%;inset-inline-start:0;width:9px;height:9px;border-radius:50%;
+    background:var(--navy);transform:translateY(-50%)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .slot{border:1px dashed rgba(10,30,60,.34);display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:"Cairo",sans-serif;font-size:10.5px;letter-spacing:.08em;color:rgba(10,30,60,.5);min-height:96px;padding:10px}
+  .navy .slot{border-color:rgba(243,239,228,.32);color:rgba(243,239,228,.5)}
+  .slot.small{min-height:74px}
+  .marquee{overflow:hidden;background:var(--navy);color:var(--cream);padding:11px 0;white-space:nowrap}
+  .marquee .track{display:inline-block;animation:slide 34s linear infinite;will-change:transform}
+  .marquee b{font-family:"Cairo",sans-serif;font-weight:700;font-size:12.5px;padding:0 16px;opacity:.9}
+  .marquee i{font-style:normal;color:var(--sky);padding:0 2px}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(50%)}}
+  .js .band .lbl .n{opacity:0;transform:translateY(7px)}
+  .js .band.in .lbl .n{opacity:1;transform:none;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+  .js .band .h2{opacity:0;transform:translateY(10px)}
+  .js .band.in .h2{opacity:1;transform:none;transition:opacity .6s .05s ease,transform .7s .05s cubic-bezier(.2,.8,.2,1)}
   @media (min-width:780px){
     :root{--pad:36px}
     .mini{display:inline-block}
@@ -165,6 +187,8 @@
     *,*::before,*::after{animation:none!important;transition:none!important}
     .hero h1,.hero .lead{opacity:1;transform:none}
     .rail .t{opacity:1;font-weight:700}.rail .n{opacity:1}
+    .js .band .h2,.js .band .lbl .n{opacity:1;transform:none}
+    .marquee .track,.seal{animation:none}
   }
   :focus-visible{outline:2px solid var(--sky);outline-offset:4px}
   .skip{position:absolute;inset-inline-start:8px;top:-60px;z-index:60;background:var(--sky);color:var(--navy);
@@ -173,6 +197,7 @@
 </style>
 </head>
 <body>
+<script>document.documentElement.className+=" js";</script>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 
 <header class="navy top">
@@ -205,6 +230,8 @@
         <span class="tel">أو اتصل على <b>+20 106 945 2610</b></span>
       </div>
       <aside class="accent">
+        <div class="seal" aria-hidden="true"></div>
+        <div class="slot small" aria-hidden="true">مكان صورة</div>
         <span class="cap">جاهز في</span>
         <span class="big" aria-hidden="true">٥<br>أيام</span>
         <a class="go" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">مكالمة ١٥ دقيقة</a>
@@ -248,6 +275,17 @@
       </ol>
       <a class="cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">نشوف لو ينفع لشركتك ←</a>
     </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="track">
+    <b>إشارات <i>·</i></b><b>تأهيل <i>·</i></b><b>أول رسالة <i>·</i></b><b>ردود <i>·</i></b><b>متابعة <i>·</i></b><b>بايبلاين <i>·</i></b>
+    <b>إشارات <i>·</i></b><b>تأهيل <i>·</i></b><b>أول رسالة <i>·</i></b><b>ردود <i>·</i></b><b>متابعة <i>·</i></b><b>بايبلاين <i>·</i></b>
+    <b>إشارات <i>·</i></b><b>تأهيل <i>·</i></b><b>أول رسالة <i>·</i></b><b>ردود <i>·</i></b><b>متابعة <i>·</i></b><b>بايبلاين <i>·</i></b>
+    <b>إشارات <i>·</i></b><b>تأهيل <i>·</i></b><b>أول رسالة <i>·</i></b><b>ردود <i>·</i></b><b>متابعة <i>·</i></b><b>بايبلاين <i>·</i></b>
+  </div></div>
+
+  <section class="cream band">
+    <div class="wrap"><div class="slot" aria-hidden="true">مكان رسم مجرد — بيتضاف</div></div>
   </section>
 
   <section class="navy band">
@@ -305,5 +343,13 @@
   <a class="s" href="tel:+201069452610">اتصال</a>
 </div>
 
+<script>
+(function(){
+  var bands=document.querySelectorAll('.band');
+  if(!('IntersectionObserver' in window)){for(var i=0;i<bands.length;i++)bands[i].classList.add('in');return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+  for(var j=0;j<bands.length;j++)io.observe(bands[j]);
+})();
+</script>
 </body>
 </html>
