@@ -72,9 +72,9 @@
     background:radial-gradient(circle at center, rgba(47,212,228,.22), rgba(47,212,228,0) 62%);
     animation:drift 24s ease-in-out infinite alternate;pointer-events:none;will-change:transform}
   .hero .wrap{position:relative;z-index:2}
-  .hero h1{font-size:clamp(29px,8.4vw,58px);font-weight:900;letter-spacing:0;line-height:1.34;margin-bottom:18px;
+  .hero h1,.hero .h1-b{font-size:clamp(29px,8.4vw,58px);font-weight:900;letter-spacing:0;line-height:1.34;margin-bottom:18px;
     padding-bottom:.28em;overflow:visible;animation:riseIn .8s cubic-bezier(.2,.8,.2,1) both}
-  .hero h1 em{font-style:normal;color:var(--sky);animation:riseIn .8s .12s cubic-bezier(.2,.8,.2,1) both;display:inline-block}
+  .hero h1 em,.hero .h1-b em{font-style:normal;color:var(--sky);animation:riseIn .8s .12s cubic-bezier(.2,.8,.2,1) both;display:inline-block}
   .hero .lead{font-size:clamp(15px,4.1vw,18.5px);color:var(--muted-navy);max-width:33em;font-weight:300;
     animation:riseIn .8s .2s cubic-bezier(.2,.8,.2,1) both}
   .hero .lead b{font-weight:600;color:var(--cream)}
@@ -350,7 +350,7 @@
       <!-- A/B: نسختان من العنوان. الافتراضية A ظاهرة و B مخفية.
            للتبديل: شيل hidden من B وحطها على A. مفيش أي حاجة تانية تتغير. -->
       <h1 class="h1-a">فريق مبيعات بالذكاء&nbsp;الاصطناعي<br><em>جاهز في ٥ أيام</em></h1>
-      <h1 class="h1-b" hidden>فريق مبيعات بيشتغل على&nbsp;بياناتك<br><em>مش على التخمين</em></h1>
+      <p class="h1-b" hidden>فريق مبيعات بيشتغل على&nbsp;بياناتك<br><em>مش على التخمين</em></p>
       <p class="lead">
         أنا إسلام المنشاوي. ببيع برمجيات B2B من أكتر من <b>١٠ سنين</b> — ERP وPOS ومتاجر إلكترونية —
         ودلوقتي ببني فرق مبيعات بالذكاء الاصطناعي جوّه الشركات، وبسلّمها شغّالة بنفسي.
