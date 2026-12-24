@@ -200,6 +200,45 @@
   .logo{width:28px;height:auto;display:block;flex:none;overflow:visible}
   .logo img{display:block;width:100%;height:auto;max-width:none}
   @media (max-width:760px){.logo{width:24px}}
+
+  /* ---------- site nav ---------- */
+  .top{position:sticky;top:0;z-index:40;background:var(--navy)}
+  .nav{display:none}
+  .nav ul{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:20px}
+  .nav a{position:relative;text-decoration:none;color:var(--on-navy);font-family:"Cairo",sans-serif;font-weight:600;
+    font-size:13.5px;padding:7px 0;border-bottom:2px solid transparent;
+    transition:color .18s ease,border-color .18s ease}
+  .nav a:hover{color:var(--cream)}
+  .nav a[aria-current="true"],.nav a[aria-current="page"]{color:var(--cream);border-bottom-color:var(--sky)}
+  .nav a.wa{background:var(--sky);color:var(--navy);border:0;border-radius:999px;padding:9px 16px;font-weight:700}
+  .nav a.wa:hover{color:var(--navy)}
+  .nav a:focus-visible,.mnav a:focus-visible{outline:2px solid var(--sky);outline-offset:3px;border-radius:4px}
+  .burger{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    width:44px;height:44px;flex:0 0 auto;padding:0;background:transparent;cursor:pointer;
+    border:1px solid rgba(243,239,228,.3);border-radius:11px}
+  .burger span{display:block;width:18px;height:2px;background:var(--cream);border-radius:2px;
+    transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .15s ease}
+  .burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .mnav{background:var(--navy);border-top:1px solid rgba(243,239,228,.14);padding:4px 0 8px;
+    max-height:calc(100vh - var(--hh,64px));overflow:auto}
+  .mnav ul{list-style:none;margin:0;padding:0}
+  .mnav a{display:flex;align-items:center;min-height:48px;padding:0 16px;text-decoration:none;
+    color:var(--cream);font-family:"Cairo",sans-serif;font-weight:700;font-size:16px;
+    border-top:1px solid rgba(243,239,228,.10)}
+  .mnav li:first-child a{border-top:0}
+  .mnav a[aria-current="page"]{color:var(--sky)}
+  html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh,64px) + 14px)}
+  @media (min-width:900px){
+    .nav{display:block}
+    .burger{display:none}
+    .mnav{display:none!important}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .burger span{transition:none}
+  }
 </style>
 <link rel="canonical" href="https://islamelmenshawy.github.io/islam-site/v2/cv/">
 <script type="application/ld+json">
@@ -234,10 +273,29 @@
         <div class="rl">AI Sales Systems Architect · Automation Solutions Consultant</div>
       </div>
     </div>
-    <nav class="topnav">
-      <a class="back" href="../">العودة للرئيسية</a>
-      <a class="mini" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%91%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9" target="_blank" rel="noopener">مكالمة ١٥ دقيقة</a>
+    <nav class="nav" aria-label="أقسام الموقع">
+      <ul>
+      <li><a href="../#me">مين أنا</a></li>
+      <li><a href="../#offer">العرض</a></li>
+      <li><a href="../#work">شغل</a></li>
+      <li><a href="../#faq">أسئلة</a></li>
+      <li><a href="../cv/" aria-current="page">السيرة</a></li>
+      <li><a class="wa" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%91%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9" target="_blank" rel="noopener">تواصل</a></li>
+      </ul>
     </nav>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="فتح القائمة">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div id="mnav" class="mnav" hidden>
+    <ul>
+      <li><a href="../#me">مين أنا</a></li>
+      <li><a href="../#offer">العرض</a></li>
+      <li><a href="../#work">شغل</a></li>
+      <li><a href="../#faq">أسئلة</a></li>
+      <li><a href="../cv/" aria-current="page">السيرة</a></li>
+      <li><a class="wa" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%91%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9" target="_blank" rel="noopener">تواصل</a></li>
+    </ul>
   </div>
 </header>
 
@@ -528,6 +586,57 @@
   } else {
     rv.forEach(function(e){ e.classList.add('in'); });
     if(tl) tl.classList.add('in');
+  }
+})();
+</script>
+
+<script>
+(function(){
+  var d=document, top=document.querySelector('.top');
+  var burger=document.querySelector('.burger'), mnav=document.getElementById('mnav');
+  function setHH(){ if(top) d.documentElement.style.setProperty('--hh', top.offsetHeight+'px'); }
+  setHH();
+  window.addEventListener('resize', setHH, {passive:true});
+  window.addEventListener('load', setHH);
+  if(top && 'ResizeObserver' in window){ new ResizeObserver(setHH).observe(top); }
+
+  function menu(open){
+    if(!burger||!mnav) return;
+    burger.setAttribute('aria-expanded', open?'true':'false');
+    burger.setAttribute('aria-label', open?'اقفل القائمة':'فتح القائمة');
+    mnav.hidden = !open;
+  }
+  if(burger&&mnav){
+    burger.addEventListener('click', function(e){ e.stopPropagation(); menu(mnav.hidden); });
+    mnav.addEventListener('click', function(e){ if(e.target.closest('a')) menu(false); });
+    d.addEventListener('click', function(e){
+      if(mnav.hidden) return;
+      var t=e.target;
+      if(!(t.closest && (t.closest('#mnav')||t.closest('.burger')))) menu(false);
+    });
+    d.addEventListener('keydown', function(e){
+      if(e.key==='Escape' && !mnav.hidden){ menu(false); burger.focus(); }
+    });
+  }
+
+  var navLinks=[].slice.call(d.querySelectorAll('.nav a[href^="#"]')), secs=[], map={};
+  navLinks.forEach(function(a){
+    var s=d.querySelector(a.getAttribute('href'));
+    if(s && s.id){ map[s.id]=a; secs.push(s); }
+  });
+  if(secs.length){
+    var ticking=false;
+    function spy(){
+      ticking=false;
+      var y=(top?top.offsetHeight:0)+window.innerHeight*0.3, cur=null;
+      secs.forEach(function(s){ if(s.getBoundingClientRect().top<=y) cur=s; });
+      navLinks.forEach(function(a){ a.removeAttribute('aria-current'); });
+      if(cur && map[cur.id]) map[cur.id].setAttribute('aria-current','true');
+    }
+    function req(){ if(!ticking){ ticking=true; requestAnimationFrame(spy); } }
+    window.addEventListener('scroll', req, {passive:true});
+    window.addEventListener('resize', req, {passive:true});
+    spy();
   }
 })();
 </script>
