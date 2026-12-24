@@ -314,6 +314,50 @@
     html{scroll-behavior:auto}
     .burger span{transition:none}
   }
+
+  /* ---------- buttons with icons + 3D press ---------- */
+  .bi{flex:none;display:block}
+  .cta .bi,.go .bi{width:18px;height:18px}
+  .accent .go{display:inline-flex;align-items:center;gap:8px}
+  .nav a.wa{display:inline-flex;align-items:center;gap:7px}
+  .nav a.wa .bi{width:16px;height:16px}
+  .mnav a .bi{width:18px;height:18px;color:var(--sky)}
+  .mnav a{display:flex;align-items:center;gap:9px}
+  .mobile-cta a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+    padding:0 12px;border-radius:14px;font-size:14.5px;border:1px solid rgba(10,30,60,.16)}
+  .mobile-cta a .bi{width:22px;height:22px}
+  .mobile-cta a.p{background:linear-gradient(180deg,#3AE07C,#25D366 55%,#17B153);color:#fff;
+    border-color:rgba(10,30,60,.26);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 2px rgba(10,30,60,.28),0 8px 16px -10px rgba(10,30,60,.6)}
+  .mobile-cta a.s{flex:0 0 104px;background:linear-gradient(180deg,#FFFEFB,#F3EFE4 60%,#E7DECB);color:var(--navy);
+    box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(10,30,60,.18),0 6px 12px -10px rgba(10,30,60,.5)}
+  @media (max-width:360px){.mobile-cta a.s{flex:0 0 92px}.mobile-cta a{font-size:13.5px;gap:6px}}
+
+  /* ---------- scroll depth ---------- */
+  #offer,#work,#faq{position:relative}
+  .band{perspective:1500px}
+  .js .band:not(.hero) .wrap{opacity:0;transform:translate3d(0,26px,0) rotateX(5deg) scale(.994);
+    transform-origin:50% 100%;transition:opacity .55s ease,transform .85s cubic-bezier(.2,.8,.2,1)}
+  .js .band.in .wrap{opacity:1;transform:none}
+  .js .band .cards>*,.js .band .faq>*{opacity:0}
+  .js .band.in .cards>*,.js .band.in .faq>*{opacity:1;
+    animation:cardIn .62s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--d,0ms)}
+  .cards>*:nth-child(1),.faq>*:nth-child(1){--d:0ms}
+  .cards>*:nth-child(2),.faq>*:nth-child(2){--d:70ms}
+  .faq>*:nth-child(3){--d:140ms}
+  .faq>*:nth-child(4){--d:210ms}
+  @keyframes cardIn{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+  .hero .shot,.hero .acc-body,.sky .rail,.slot3d{will-change:transform}
+  .slot3d{position:absolute;z-index:1;pointer-events:none;width:200px}
+  .slot3d img{display:block;width:100%;height:auto;filter:drop-shadow(0 22px 26px rgba(10,30,60,.32))}
+  .slot-offer{inset-inline-start:8px;bottom:-18px}
+  .slot-work{inset-inline-end:8px;top:22px;width:190px}
+  .slot-faq{inset-inline-end:8px;bottom:-24px;width:190px}
+  @media (max-width:760px){.slot3d{display:none!important}}
+  @media (prefers-reduced-motion:reduce){
+    .js .band:not(.hero) .wrap,.js .band .cards>*,.js .band .faq>*{
+      opacity:1!important;transform:none!important;animation:none!important;transition:none!important}
+  }
 </style>
 
 <link rel="canonical" href="https://islamelmenshawy.github.io/islam-site/v2/">
@@ -357,7 +401,7 @@
       <li><a href="#work">شغل</a></li>
       <li><a href="#faq">أسئلة</a></li>
       <li><a href="cv/">السيرة</a></li>
-      <li><a class="wa" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">تواصل</a></li>
+      <li><a class="wa" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener" aria-label="تواصل مع إسلام على واتساب"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>تواصل</span></a></li>
       </ul>
     </nav>
     <button class="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="فتح القائمة">
@@ -371,7 +415,7 @@
       <li><a href="#work">شغل</a></li>
       <li><a href="#faq">أسئلة</a></li>
       <li><a href="cv/">السيرة</a></li>
-      <li><a class="wa" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">تواصل</a></li>
+      <li><a class="wa" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener" aria-label="تواصل مع إسلام على واتساب"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>تواصل</span></a></li>
     </ul>
   </div>
 </header>
@@ -389,7 +433,7 @@
           </span>
         </h1>
         <p class="lead">أنا إسلام المنشاوي. ببيع برمجيات B2B من أكتر من <b>١٠ سنين</b> — ERP وPOS ومتاجر إلكترونية — ودلوقتي ببني فرق مبيعات بالذكاء الاصطناعي جوّه الشركات، وبسلّمها شغّالة بنفسي.</p>
-        <a class="cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">احجز مكالمة ١٥ دقيقة ←</a>
+        <a class="cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>احجز مكالمة ١٥ دقيقة</span></a>
         <span class="tel">أو اتصل على <b>+20 106 945 2610</b></span>
       </div>
       <aside class="accent">
@@ -401,7 +445,7 @@
         <div class="acc-body">
         <span class="cap">جاهز في</span>
         <span class="big" aria-hidden="true">خمسة<br>أيام</span>
-        <a class="go" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">مكالمة ١٥ دقيقة</a>
+        <a class="go" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>مكالمة ١٥ دقيقة</span></a>
         </div>
       </aside>
     </div>
@@ -441,7 +485,10 @@
         <li style="--i:4"><span class="n">05</span><span class="t">متابعة</span><span class="d">مش سايب حد ناسي</span></li>
         <li style="--i:5"><span class="n">06</span><span class="t">بايبلاين</span><span class="d">كل حاجة على ملف</span></li>
       </ol>
-      <a class="cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">نشوف لو ينفع لشركتك ←</a>
+      <a class="cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>نشوف لو ينفع لشركتك ←</a>
+    </div>
+    <div class="slot3d slot-offer" hidden aria-hidden="true">
+      <img src="assets/3d/offer.png" alt="" loading="lazy" decoding="async" width="600" height="600">
     </div>
   </section>
 
@@ -502,6 +549,9 @@
         </article>
       </div>
     </div>
+    <div class="slot3d slot-work" hidden aria-hidden="true">
+      <img src="assets/3d/work.png" alt="" loading="lazy" decoding="async" width="600" height="600">
+    </div>
   </section>
 
   <section class="cream band" id="faq">
@@ -519,6 +569,9 @@
         <a class="cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">احجز المكالمة ←</a>
       </div>
     </div>
+    <div class="slot3d slot-faq" hidden aria-hidden="true">
+      <img src="assets/3d/faq.png" alt="" loading="lazy" decoding="async" width="600" height="600">
+    </div>
   </section>
 
 </main>
@@ -531,8 +584,8 @@
 </footer>
 
 <div class="mobile-cta">
-  <a class="p" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">واتساب</a>
-  <a class="s" href="tel:+201069452610">اتصال</a>
+  <a class="p" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener" aria-label="كلّم إسلام على واتساب — احجز مكالمة ١٥ دقيقة"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>واتساب</span></a>
+  <a class="s" href="tel:+201069452610" aria-label="اتصل بإسلام على ‎+20 106 945 2610"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.5h2.2l1.6 4-2 1.3a12 12 0 0 0 6.8 6.8l1.3-2 4 1.6v2.2a2.4 2.4 0 0 1-2.6 2.4A16.8 16.8 0 0 1 4.2 6.1 2.4 2.4 0 0 1 6.6 3.5Z"/></svg><span>اتصال</span></a>
 </div>
 
 <script>
@@ -540,19 +593,31 @@
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var shot=document.querySelector('.hero .shot');
   if(shot&&!reduce){
-    var raf=0;
+    var raf=0, vh=window.innerHeight||800, layers=[];
+    function reg(el,k,lim){ if(el) layers.push({el:el,k:k,lim:lim}); }
+    reg(shot,14,14);
+    reg(document.querySelector('.hero .acc-body'),7,7);
+    reg(document.querySelector('.sky .rail'),9,9);
+    [].forEach.call(document.querySelectorAll('.slot3d'),function(el){ layers.push({el:el,k:20,lim:20}); });
     var move=function(){
-      raf=0;
-      var r=shot.getBoundingClientRect(),vh=window.innerHeight||800;
-      if(r.bottom<0||r.top>vh) return;
-      var p=((r.top+r.height/2)-vh/2)/vh;
-      var y=Math.max(-14,Math.min(14,-p*14));
-      shot.style.transform='translate3d(0,'+y.toFixed(1)+'px,0)';
+      raf=0; vh=window.innerHeight||800;
+      for(var i=0;i<layers.length;i++){
+        var L=layers[i], r=L.el.getBoundingClientRect();
+        if(r.bottom<-140||r.top>vh+140) continue;
+        var p=((r.top+r.height/2)-vh/2)/vh;
+        var y=Math.max(-L.lim,Math.min(L.lim,-p*L.k));
+        L.el.style.transform='translate3d(0,'+y.toFixed(1)+'px,0)';
+      }
     };
     window.addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(move)},{passive:true});
-    window.addEventListener('resize',move);
+    window.addEventListener('resize',function(){if(!raf)raf=requestAnimationFrame(move)},{passive:true});
     move();
   }
+  [].forEach.call(document.querySelectorAll('.slot3d'),function(sl){
+    var im=sl.querySelector('img'); if(!im) return;
+    function ok(){ if(im.naturalWidth>2&&im.naturalHeight>2) sl.hidden=false; }
+    if(im.complete) ok(); else im.addEventListener('load',ok);
+  });
   var bands=document.querySelectorAll('.band');
   if(!('IntersectionObserver' in window)){for(var i=0;i<bands.length;i++)bands[i].classList.add('in');return}
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
