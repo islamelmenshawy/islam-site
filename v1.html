@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إسلام المنشاوي — فريق مبيعات بالذكاء الاصطناعي</title>
+<meta name="description" content="إسلام المنشاوي: بيع برمجيات B2B (ERP · POS · متاجر إلكترونية) وأتمتة مبيعات بالذكاء الاصطناعي. فريق مبيعات بالذكاء الاصطناعي لشركتك، جاهز في ٥ أيام.">
+<meta name="theme-color" content="#0A1E3C">
+<meta property="og:title" content="إسلام المنشاوي — فريق مبيعات بالذكاء الاصطناعي">
+<meta property="og:description" content="بائع برمجيات B2B، وبابني فرق مبيعات بالذكاء الاصطناعي جوّه الشركات. جاهزة في ٥ أيام.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A1E3C;
+    --navy-deep:#0A1E3C;
+    --cream:#F3EFE4;
+    --sky:#2FD4E4;
+    --ink:#0A1E3C;
+    --muted-navy:rgba(243,239,228,.66);
+    --muted-cream:rgba(10,30,60,.66);
+    --line-cream:rgba(243,239,228,.14);
+    --line-navy:rgba(10,30,60,.14);
+    --pad:22px;
+    --radius:16px;
+    --wa:"https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A.";
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--navy);color:var(--cream);
+    font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-weight:400;font-size:16px;line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:"Cairo","IBM Plex Sans Arabic",sans-serif;line-height:1.35;margin:0;font-weight:800}
+  p{margin:0}
+  a{color:inherit}
+  .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 var(--pad)}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;color:var(--sky);font-weight:500;margin-bottom:18px}
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--sky);display:block;opacity:.8;transform-origin:right;
+    animation:lineIn .9s cubic-bezier(.2,.8,.2,1) both}
+
+  /* ---------- header ---------- */
+  header{position:sticky;top:0;z-index:20;background:rgba(10,30,60,.86);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line-cream)}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  /* LOGO PLACEHOLDER — replace this whole .logo-slot block with his white
+     calligraphic "إسلام" wordmark PNG (transparent background, white version). */
+  .logo-slot{flex:0 0 auto;width:52px;height:52px;border-radius:12px;border:1px dashed rgba(243,239,228,.38);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(243,239,228,.04)}
+  .logo-slot b{font-family:"Cairo",sans-serif;font-weight:800;font-size:15px;color:rgba(243,239,228,.72);line-height:1}
+  .logo-slot i{font-style:normal;font-size:7.5px;color:rgba(243,239,228,.42);line-height:1}
+  .brand-txt{min-width:0}
+  .brand-txt strong{display:block;font-family:"Cairo",sans-serif;font-weight:700;font-size:15.5px;line-height:1.3}
+  .brand-txt span{display:block;font-size:11px;color:var(--muted-navy);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cv-link{font-size:12.5px;text-decoration:none;color:rgba(243,239,228,.8);border-bottom:1px solid rgba(47,212,228,.35);padding-bottom:2px;white-space:nowrap;margin-inline-end:10px}
+  .bar-cta{display:none;align-items:center;gap:8px;text-decoration:none;background:var(--sky);color:var(--navy);
+    font-weight:600;font-size:13.5px;padding:10px 16px;border-radius:999px;white-space:nowrap;transition:background .2s ease}
+  .bar-cta:hover{background:#5ce2ee}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;padding:46px 0 44px;
+    background:radial-gradient(120% 80% at 88% -10%, rgba(47,212,228,.20) 0%, rgba(47,212,228,0) 58%),
+               radial-gradient(90% 70% at 5% 105%, rgba(47,212,228,.10) 0%, rgba(47,212,228,0) 60%),
+               linear-gradient(180deg,var(--navy-deep) 0%,var(--navy) 100%)}
+  .hero-glow{position:absolute;z-index:0;inset-inline-start:-18%;top:-28%;width:78vw;height:78vw;max-width:620px;max-height:620px;
+    background:radial-gradient(circle at center, rgba(47,212,228,.22), rgba(47,212,228,0) 62%);
+    animation:drift 24s ease-in-out infinite alternate;pointer-events:none;will-change:transform}
+  .hero .wrap{position:relative;z-index:2}
+  .hero h1,.hero .h1-b{font-size:clamp(29px,8.4vw,58px);font-weight:900;letter-spacing:0;line-height:1.34;margin-bottom:18px;
+    padding-bottom:.28em;overflow:visible;animation:riseIn .8s cubic-bezier(.2,.8,.2,1) both}
+  .hero h1 em,.hero .h1-b em{font-style:normal;color:var(--sky);animation:riseIn .8s .12s cubic-bezier(.2,.8,.2,1) both;display:inline-block}
+  .hero .lead{font-size:clamp(15px,4.1vw,18.5px);color:var(--muted-navy);max-width:33em;font-weight:300;
+    animation:riseIn .8s .2s cubic-bezier(.2,.8,.2,1) both}
+  .hero .lead b{font-weight:600;color:var(--cream)}
+  .actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:28px}
+  .hero .actions{animation:riseIn .8s .3s cubic-bezier(.2,.8,.2,1) both}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;font-weight:600;font-size:15px;
+    padding:15px 24px;border-radius:999px;transition:transform .15s ease,background .2s ease;border:1px solid transparent}
+  .btn:active{transform:scale(.985)}
+  .btn-primary{background:var(--sky);color:var(--navy);position:relative;overflow:hidden}
+  .btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.42) 50%,transparent 70%);
+    transform:translateX(-120%);animation:sheen 6.5s ease-in-out 1.2s infinite}
+  .btn-primary:hover{background:#5ce2ee}
+  .btn-ghost{border-color:rgba(243,239,228,.30);color:var(--cream);background:transparent}
+  .btn-ghost:hover{border-color:rgba(243,239,228,.62);background:rgba(243,239,228,.05)}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:26px;font-size:12.5px;color:rgba(243,239,228,.66);
+    animation:riseIn .8s .42s cubic-bezier(.2,.8,.2,1) both}
+  .hero-meta span{display:inline-flex;align-items:center;gap:7px}
+  .hero-meta span::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--sky);opacity:.7;
+    animation:blink 4.5s ease-in-out infinite}
+  .hero-meta span:nth-child(2)::before{animation-delay:.6s}
+  .hero-meta span:nth-child(3)::before{animation-delay:1.2s}
+  .hero-art{display:none}
+
+  /* ---------- sections ---------- */
+  section{padding:52px 0;position:relative}
+  .section-head{margin-bottom:26px}
+  .section-head h2{font-size:clamp(23px,6.2vw,36px);font-weight:800;letter-spacing:0}
+  .section-head p{margin-top:12px;font-size:15px;max-width:36em}
+  .cream{background:var(--cream);color:var(--ink)}
+  .cream .section-head p{color:var(--muted-cream)}
+  .cream .eyebrow{color:var(--ink)}
+  .cream .eyebrow::before{background:var(--sky)}
+
+  /* who i am */
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  .card{border:1px solid var(--line-navy);border-radius:var(--radius);padding:20px 18px;background:#FAF6EB;
+    position:relative;overflow:hidden}
+  .card .ico{width:38px;height:38px;margin-bottom:14px;color:var(--ink)}
+  .js .card .ico{opacity:0;transform:translateY(10px) scale(.9);transition:opacity .5s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+  .js .card.in .ico{opacity:1;transform:none}
+  .card .ico svg{width:100%;height:100%;display:block;overflow:visible}
+  .card .ico .spin{transform-origin:19px 19px;animation:orbit 9s linear infinite}
+  .card .ico .pulse{animation:softPulse 3.6s ease-in-out infinite}
+  .card h3{font-size:15.5px;font-weight:700;margin-bottom:7px}
+  .card p{font-size:13.6px;line-height:1.75;color:var(--muted-cream)}
+  .card .tag{display:inline-block;font-size:11px;font-weight:600;color:var(--ink);border:1px solid rgba(10,30,60,.22);
+    border-radius:999px;padding:2px 9px;margin-bottom:10px}
+
+  /* ---------- offer + agent flow ---------- */
+  .offer{background:linear-gradient(165deg,#0C2447 0%,#091B36 100%);border:1px solid var(--line-cream);border-radius:22px;
+    padding:26px 20px;position:relative;overflow-x:clip;overflow-y:visible}
+  .offer::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;height:180%;
+    background:radial-gradient(closest-side,rgba(47,212,228,.18),rgba(47,212,228,0));pointer-events:none}
+  .offer h2{font-size:clamp(22px,5.9vw,34px);font-weight:900;margin-bottom:14px;position:relative}
+  .offer > p{color:var(--muted-navy);font-size:14.6px;max-width:34em;position:relative}
+
+  .flow{margin:26px 0 4px;position:relative;z-index:1}
+  .flow-cap{font-size:11.5px;color:rgba(243,239,228,.64);margin-bottom:14px;display:block}
+  .steps{position:relative;display:grid;grid-template-columns:1fr;gap:14px}
+  .steps::before{content:"";position:absolute;inset-inline-start:16px;top:14px;bottom:14px;width:1px;
+    background:linear-gradient(180deg,rgba(47,212,228,.05),rgba(243,239,228,.16),rgba(47,212,228,.05))}
+  .step{display:grid;grid-template-columns:33px 1fr;align-items:center;gap:13px;position:relative;--i:0}
+  .step .dot{width:33px;height:33px;border-radius:50%;border:1px solid rgba(243,239,228,.38);
+    display:grid;place-items:center;font-size:11.5px;color:rgba(243,239,228,.72);
+    background:#0A1E3C;position:relative;z-index:1;
+    animation:stepOn 8.4s linear infinite;animation-delay:calc(var(--i) * 1.4s)}
+  .step .dot::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--sky);opacity:0;
+    animation:stepRing 8.4s linear infinite;animation-delay:calc(var(--i) * 1.4s)}
+  .step .lbl{font-size:13.5px;color:rgba(243,239,228,.64);line-height:1.5;
+    animation:stepLbl 8.4s linear infinite;animation-delay:calc(var(--i) * 1.4s)}
+  .step .lbl small{display:block;font-size:11px;color:rgba(243,239,228,.52)}
+
+  /* ---------- work ---------- */
+  .work-card{border:1px solid var(--line-cream);border-radius:var(--radius);padding:20px 18px;background:rgba(243,239,228,.035);
+    position:relative;overflow:hidden}
+  .work-card .kind{font-size:11px;color:var(--sky);font-weight:600;margin-bottom:8px;display:block}
+  .work-card h3{font-size:16.5px;font-weight:700;margin-bottom:6px}
+  .work-card p{font-size:13.4px;color:var(--muted-navy);line-height:1.75}
+  .work-card .mark{position:absolute;inset-inline-start:16px;top:16px;width:26px;height:26px;opacity:.5;color:var(--sky)}
+  .work-card .mark svg{width:100%;height:100%;display:block}
+  .work-card .mark .blink{animation:blink 5s ease-in-out infinite}
+
+  .faq{display:grid;gap:14px}
+  .qa{border-top:1px solid var(--line-navy);padding-top:14px}
+  .qa h3{font-size:15.5px;font-weight:700;margin-bottom:6px}
+  .qa p{font-size:14px;color:var(--muted-cream);line-height:1.8}
+  @media (min-width:720px){.faq{grid-template-columns:repeat(2,1fr);gap:22px 34px}}
+  /* ---------- final ---------- */
+  .final{text-align:center;padding:56px 0 64px;border-top:1px solid var(--line-cream);
+    background:radial-gradient(80% 90% at 50% 0%, rgba(47,212,228,.16), rgba(47,212,228,0) 62%),
+               linear-gradient(180deg,var(--navy) 0%,var(--navy-deep) 100%)}
+  .final h2{font-size:clamp(24px,6.4vw,40px);font-weight:900;margin-bottom:14px}
+  .final p{color:var(--muted-navy);font-size:15px;max-width:30em;margin:0 auto}
+  .final .actions{justify-content:center}
+  .final .phone{margin-top:20px;font-size:13.5px;color:rgba(243,239,228,.66);direction:ltr;display:inline-block}
+
+  footer{border-top:1px solid var(--line-cream);padding:24px 0 96px;background:var(--navy-deep)}
+  .foot{display:flex;flex-direction:column;gap:8px;font-size:12px;color:rgba(243,239,228,.62)}
+  .foot .draft{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:rgba(47,212,228,.85)}
+  .foot .draft::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--sky);animation:blink 3s ease-in-out infinite}
+
+  .mobile-cta{position:fixed;inset-inline:0;bottom:0;z-index:30;display:flex;gap:9px;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(10,30,60,.95);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line-cream)}
+  .mobile-cta .btn{flex:1;padding:13px 10px;font-size:14px}
+
+  /* ---------- keyframes ---------- */
+  @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes lineIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-6%,5%,0) scale(1.12)}}
+  @keyframes blink{0%,100%{opacity:.45}50%{opacity:1}}
+  @keyframes sheen{0%,72%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+  @keyframes orbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  @keyframes softPulse{0%,100%{opacity:.35;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+  @keyframes stepOn{
+    0%{background:#0A1E3C;border-color:rgba(243,239,228,.38);color:rgba(243,239,228,.72);box-shadow:0 0 0 0 rgba(47,212,228,0)}
+    3%,13%{background:var(--sky);border-color:var(--sky);color:#0A1E3C;box-shadow:0 0 22px -4px rgba(47,212,228,.75)}
+    20%,100%{background:#0A1E3C;border-color:rgba(243,239,228,.38);color:rgba(243,239,228,.72);box-shadow:0 0 0 0 rgba(47,212,228,0)}
+  }
+  @keyframes stepRing{0%{opacity:0;transform:scale(.8)}4%{opacity:.65;transform:scale(1)}14%{opacity:0;transform:scale(1.9)}100%{opacity:0}}
+  @keyframes stepLbl{0%{color:rgba(243,239,228,.64)}3%,13%{color:#F3EFE4}20%,100%{color:rgba(243,239,228,.64)}}
+  @keyframes nodePulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+  @keyframes travel1{0%{transform:translate(0,0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate(120px,-20px);opacity:0}}
+  @keyframes travel2{0%{transform:translate(0,0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate(70px,150px);opacity:0}}
+  @keyframes travel3{0%{transform:translate(0,0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate(-70px,150px);opacity:0}}
+  @keyframes travel4{0%{transform:translate(0,0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate(140px,20px);opacity:0}}
+
+  @media (min-width:720px){
+    :root{--pad:34px}
+    .bar-cta{display:inline-flex}
+    .logo-slot{width:58px;height:58px}
+    .brand-txt strong{font-size:17px}
+    .brand-txt span{font-size:12px}
+    .hero{padding:80px 0 78px}
+    section{padding:78px 0}
+    .grid{grid-template-columns:repeat(2,1fr);gap:16px}
+    .card{padding:24px 22px}
+    .card .ico{width:42px;height:42px}
+    .card h3{font-size:16.5px}
+    .card p{font-size:14.2px}
+    .offer{padding:44px 42px}
+    .flow{margin-top:34px}
+    .steps{grid-template-columns:repeat(6,1fr);gap:8px}
+    .steps::before{inset-inline-start:8%;inset-inline-end:8%;top:17px;bottom:auto;width:auto;height:1px;
+      background:linear-gradient(90deg,rgba(47,212,228,.08),rgba(243,239,228,.26),rgba(47,212,228,.08))}
+    .step{grid-template-columns:1fr;justify-items:center;text-align:center;gap:10px}
+    .step .dot{width:35px;height:35px}
+    .step .lbl{font-size:13px}
+    .work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .work-card{padding:24px 22px}
+    .mobile-cta{display:none}
+    footer{padding:26px 0}
+    .foot{flex-direction:row;align-items:center;justify-content:space-between}
+  }
+  @media (min-width:900px){
+    .hero-art{display:block;position:absolute;z-index:1;inset-inline-end:-6%;bottom:-10%;top:auto;
+      width:36%;max-width:400px;opacity:.9;pointer-events:none;
+      -webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);
+      mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
+    .hero .lead{max-width:30em}
+    .hero{padding-bottom:64px}
+  }
+  /* Arabic display type: keep the ink inside its box at every width */
+  h2,h3,.card h3,.step .n{overflow:visible}
+  h2{padding-bottom:.26em}
+  h3{padding-bottom:.12em}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .card .ico{opacity:1;transform:none}
+    .step .dot{background:#0A1E3C;border-color:rgba(243,239,228,.28);color:rgba(243,239,228,.8)}
+    .step .lbl{color:rgba(243,239,228,.85)}
+    .btn-primary::after{display:none}
+  }
+  .skip{position:absolute;inset-inline-start:8px;top:-60px;z-index:60;background:var(--sky);color:var(--navy);
+    padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:600;font-size:13px;transition:top .2s ease}
+  .skip:focus{top:8px}
+  .tel-link{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:13.5px;
+    color:rgba(243,239,228,.72);text-decoration:none;border-bottom:1px solid rgba(243,239,228,.22);padding-bottom:2px}
+  .tel-link:hover{color:var(--cream);border-color:rgba(243,239,228,.55)}
+  .tel-link b{direction:ltr;font-weight:500;letter-spacing:.2px}
+  .mobile-cta .btn-ghost{flex:0 0 96px}
+  :focus-visible{outline:2px solid var(--sky);outline-offset:3px;border-radius:6px}
+
+  .logo{width:26px;height:auto;display:block;flex:none;overflow:visible}
+  .logo img{display:block;width:100%;height:auto;max-width:none}
+  @media (max-width:560px){.logo{width:23px}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "name": "إسلام المنشاوي",
+      "jobTitle": "B2B Software Sales · AI Sales Automation",
+      "telephone": "+201069452610",
+      "knowsLanguage": ["ar", "en"],
+      "url": "https://islamelmenshawy.github.io/islam-site/",
+      "sameAs": ["https://linkedin.com/in/islam-elmenshawy"],
+      "areaServed": ["مصر", "الخليج"]
+    },
+    {
+      "@type": "Service",
+      "name": "فريق مبيعات بالذكاء الاصطناعي",
+      "serviceType": "AI sales automation team build",
+      "description": "بناء فريق وكلاء مبيعات بالذكاء الاصطناعي داخل الشركة: إشارات، تأهيل، أول رسالة، ردود، متابعة، وبايبلاين — جاهز في ٥ أيام، والفريق بيكتب وإنت اللي بتبعت.",
+      "provider": {"@type": "Person", "name": "إسلام المنشاوي", "telephone": "+201069452610"},
+      "areaServed": ["مصر", "الخليج"]
+    }
+  ]
+}
+</script>
+<link rel="icon" href="v2/assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="v2/assets/apple-touch.png">
+<meta property="og:image" content="https://islamelmenshawy.github.io/islam-site/v2/assets/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://islamelmenshawy.github.io/islam-site/">
+</head>
+<body>
+<script>document.documentElement.className+=" js";</script>
+
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <picture class="logo"><source type="image/webp" srcset="v2/assets/logo-cream.webp"><img src="v2/assets/logo-cream.png" alt="إسلام المنشاوي" width="66" height="120"></picture>
+      <div class="brand-txt">
+        <strong>إسلام المنشاوي</strong>
+        <span>مبيعات برمجيات B2B · أتمتة مبيعات بالذكاء الاصطناعي</span>
+      </div>
+    </div>
+    <a class="cv-link" href="v2/cv/">السيرة الذاتية</a>
+    <a class="bar-cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">مكالمة ١٥ دقيقة</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+
+    <!-- animated agent network: decorative vector, not a product screenshot -->
+    <svg class="hero-art" viewBox="0 0 460 360" aria-hidden="true" focusable="false">
+      <g stroke="rgba(243,239,228,.16)" stroke-width="1" fill="none">
+        <path d="M70 70 L210 44"/>
+        <path d="M210 44 L360 104"/>
+        <path d="M70 70 L128 208"/>
+        <path d="M128 208 L262 226"/>
+        <path d="M262 226 L360 104"/>
+        <path d="M262 226 L404 286"/>
+        <path d="M128 208 L206 316"/>
+        <path d="M206 316 L404 286"/>
+      </g>
+      <g fill="#2FD4E4">
+        <circle cx="70" cy="70" r="4" style="animation:nodePulse 5s ease-in-out infinite"/>
+        <circle cx="210" cy="44" r="5" style="animation:nodePulse 5s .8s ease-in-out infinite"/>
+        <circle cx="360" cy="104" r="4" style="animation:nodePulse 5s 1.6s ease-in-out infinite"/>
+        <circle cx="128" cy="208" r="4.5" style="animation:nodePulse 5s 2.4s ease-in-out infinite"/>
+        <circle cx="262" cy="226" r="5" style="animation:nodePulse 5s 3.2s ease-in-out infinite"/>
+        <circle cx="206" cy="316" r="3.5" style="animation:nodePulse 5s 4s ease-in-out infinite"/>
+        <circle cx="404" cy="286" r="4" style="animation:nodePulse 5s 4.6s ease-in-out infinite"/>
+      </g>
+      <g fill="#F3EFE4">
+        <circle cx="70" cy="70" r="2.6" style="animation:travel1 4.4s ease-in-out infinite"/>
+        <circle cx="210" cy="44" r="2.6" style="animation:travel2 5.6s 1s ease-in-out infinite"/>
+        <circle cx="360" cy="104" r="2.6" style="animation:travel3 5.2s 2.2s ease-in-out infinite"/>
+        <circle cx="128" cy="208" r="2.6" style="animation:travel4 4.8s .6s ease-in-out infinite"/>
+      </g>
+    </svg>
+
+    <div class="wrap">
+      <span class="eyebrow">مبيعات برمجيات B2B · ذكاء اصطناعي</span>
+      <!-- A/B: نسختان من العنوان. الافتراضية A ظاهرة و B مخفية.
+           للتبديل: شيل hidden من B وحطها على A. مفيش أي حاجة تانية تتغير. -->
+      <h1 class="h1-a">فريق مبيعات بالذكاء&nbsp;الاصطناعي<br><em>جاهز في ٥ أيام</em></h1>
+      <p class="h1-b" hidden>فريق مبيعات بيشتغل على&nbsp;بياناتك<br><em>مش على التخمين</em></p>
+      <p class="lead">
+        أنا إسلام المنشاوي. ببيع برمجيات B2B من أكتر من <b>١٠ سنين</b> — ERP وPOS ومتاجر إلكترونية —
+        ودلوقتي ببني فرق مبيعات بالذكاء الاصطناعي جوّه الشركات، وبسلّمها شغّالة بنفسي.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">احجز مكالمة ١٥ دقيقة</a>
+      </div>
+      <a class="tel-link" href="tel:+201069452610">أو اتصل على <b>+20 106 945 2610</b></a>
+      <div class="hero-meta">
+        <span>مصر</span>
+        <span>عملاء في مصر والخليج</span>
+        <span>عربي وإنجليزي</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="cream">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">مين أنا</span>
+        <h2>بائع برمجيات، مش مجرد كلام على السوشيال</h2>
+        <p>اشتغلت على بيع أنظمة كاملة لتجار التجزئة والشركات: كاشير ومخزون وERP ومتجر أونلاين. وفي Vodafone اشتغلت على بورتفوليو حلول الأعمال كامل. وسنين كقائد فريق مبيعات.</p>
+      </div>
+      <div class="grid">
+
+        <div class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="6" width="32" height="26" rx="3"/>
+              <path d="M3 13h32"/>
+              <path d="M7 9.5h.01M11 9.5h.01"/>
+              <path d="M9 20h8M9 25h13"/>
+              <g class="spin"><circle cx="28" cy="22.5" r="3.2"/></g>
+            </svg>
+          </div>
+          <span class="tag">ERP · POS · E-commerce</span>
+          <h3>أنظمة كاملة لتجار التجزئة</h3>
+          <p>بعت POS وERP ومتاجر إلكترونية مربوطة ببعض في OSOSS وYalla Plus وExpandCart — من أول مكالمة لحد التفعيل.</p>
+        </div>
+
+        <div class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 5l14 6.5-14 6.5L5 11.5z"/>
+              <path d="M5 18.5L19 25l14-6.5"/>
+              <path d="M5 25.5L19 32l14-6.5" class="pulse"/>
+            </svg>
+          </div>
+          <span class="tag">حلول أعمال</span>
+          <h3>بورتفوليو كامل لكل القطاعات</h3>
+          <p>في Vodafone اشتغلت على حلول الأعمال كاملة. ده اللي خلاني أدخل على أي عميل وأتكلم لغته من أول دقيقة.</p>
+        </div>
+
+        <div class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="19" cy="11" r="4.5"/>
+              <circle cx="7.5" cy="26" r="3.6"/>
+              <circle cx="30.5" cy="26" r="3.6"/>
+              <path d="M19 16.5v4M9.6 23.4l6.2-3.6M28.4 23.4l-6.2-3.6"/>
+              <g class="pulse"><circle cx="19" cy="23" r="2"/></g>
+            </svg>
+          </div>
+          <span class="tag">قيادة فريق</span>
+          <h3>سنين كقائد فريق مبيعات</h3>
+          <p>بنيت فرق، درّبتها، وتابعت الأرقام يوم بيوم — فعارف الفريق بيقف فين، وإيه اللي بيوقّفه.</p>
+        </div>
+
+        <div class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 4l3.2 8.4L31 15l-8.8 2.6L19 26l-3.2-8.4L7 15l8.8-2.6z"/>
+              <path d="M28.5 24.5l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z" class="pulse"/>
+            </svg>
+          </div>
+          <span class="tag">AI Sales Automation</span>
+          <h3>أتمتة مبيعات بالذكاء الاصطناعي</h3>
+          <p>CRM على أي منصة، وشات بوتس بأي لغة برمجة، لعملاء في مصر والخليج — من الإعداد لحد التشغيل.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="offer">
+        <span class="eyebrow">العرض</span>
+        <h2>فريق مبيعات بالذكاء الاصطناعي لشركتك — جاهز في ٥ أيام</h2>
+        <p>مش بوت بيردّ على أسئلة. فريق وكلاء بيشتغل على بيانات شركتك، وأنا اللي ببنيه وبسلّمه لك شغّال في ٥ أيام.</p>
+
+        <div class="flow">
+          <span class="flow-cap">إزاي الفريق بيشتغل — خطوة بخطوة</span>
+          <div class="steps">
+            <div class="step" style="--i:0">
+              <div class="dot">١</div>
+              <div class="lbl">إشارات<small>مين بيبحث دلوقتي</small></div>
+            </div>
+            <div class="step" style="--i:1">
+              <div class="dot">٢</div>
+              <div class="lbl">تأهيل<small>مين يستاهل فعلاً</small></div>
+            </div>
+            <div class="step" style="--i:2">
+              <div class="dot">٣</div>
+              <div class="lbl">أول رسالة<small>مكتوبة لسياقه</small></div>
+            </div>
+            <div class="step" style="--i:3">
+              <div class="dot">٤</div>
+              <div class="lbl">ردود<small>بيرد على الاعتراضات</small></div>
+            </div>
+            <div class="step" style="--i:4">
+              <div class="dot">٥</div>
+              <div class="lbl">متابعة<small>مش سايب حد ناسي</small></div>
+            </div>
+            <div class="step" style="--i:5">
+              <div class="dot">٦</div>
+              <div class="lbl">بايبلاين<small>كل حاجة على ملف</small></div>
+            </div>
+          </div>
+        </div>
+
+        <p style="margin-top:24px">بيشتغل على بياناتك إنت: منتجك، أسعارك، وعملاءك. ومفيش رسالة بتطلع لوحدها — الفريق بيكتب، وإنت اللي بتبعت.</p>
+
+        <a class="btn btn-primary" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener" style="margin-top:26px">نفهم لو ينفع لشركتك — ١٥ دقيقة</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">شغل حقيقي</span>
+        <h2>شغل اتعمل فعلاً</h2>
+        <p>مشاريع بأسماء عملائها، وشغل منشور على LinkedIn.</p>
+      </div>
+      <div class="work-grid">
+        <div class="work-card">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M13 2l2.3 6.1L21 10l-5.7 1.9L13 18l-2.3-6.1L5 10l5.7-1.9z"/>
+              <circle cx="19" cy="19" r="1.6" class="blink"/>
+            </svg>
+          </div>
+          <span class="kind">إكستنشنز الشعر</span>
+          <h3>Baytree</h3>
+          <p>بوت مبيعات على إنستجرام وواتساب، وموقع Shopify كامل للبراند.</p>
+        </div>
+        <div class="work-card">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M13 2l2.3 6.1L21 10l-5.7 1.9L13 18l-2.3-6.1L5 10l5.7-1.9z"/>
+              <circle cx="19" cy="19" r="1.6" class="blink"/>
+            </svg>
+          </div>
+          <span class="kind">برنامج صحي — لبنان</span>
+          <h3>IQS</h3>
+          <p>أتمتة ManyChat مربوطة بـ CRM على Google Sheets، وموقع الحجز بتاعهم.</p>
+        </div>
+        <div class="work-card">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M13 2l2.3 6.1L21 10l-5.7 1.9L13 18l-2.3-6.1L5 10l5.7-1.9z"/>
+              <circle cx="19" cy="19" r="1.6" class="blink"/>
+            </svg>
+          </div>
+          <span class="kind">سلسلة على LinkedIn</span>
+          <h3>بناء فريق مبيعات بالذكاء الاصطناعي</h3>
+          <p>ست حلقات: من أول وكيل بسيط لحد فريق كامل بيشتغل لوحده على البايبلاين.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="cream">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">أسئلة بتتكرر</span>
+        <h2>قبل ما تحجز، دي الإجابات</h2>
+      </div>
+      <div class="faq">
+        <div class="qa">
+          <h3>الفريق ده بيشتغل على إيه بالظبط؟</h3>
+          <p>على بيانات شركتك: منتجك، أسعارك، وعملاءك. بيجيب الإشارة، يأهّل، يكتب أول رسالة، يرد على الاعتراضات، يتابع، ويحط كل حاجة على البايبلاين.</p>
+        </div>
+        <div class="qa">
+          <h3>مين اللي بيبعت الرسايل؟</h3>
+          <p>إنت. الفريق بيكتب ويرتّب، ومفيش رسالة بتطلع من غير موافقتك.</p>
+        </div>
+        <div class="qa">
+          <h3>كام يوم عشان يشتغل؟</h3>
+          <p>خمسة أيام من أول اجتماع لحد التسليم، وأنا اللي ببني وبسلّم بنفسي.</p>
+        </div>
+        <div class="qa">
+          <h3>بيشتغل مع أنهي CRM؟</h3>
+          <p>مع أي منصة بتستخدمها — أو على ملفات لو مفيش CRM أصلاً.</p>
+        </div>
+      </div>
+      <a class="btn btn-primary" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener" style="margin-top:26px">احجز مكالمة ١٥ دقيقة</a>
+    </div>
+  </section>
+  <section class="final">
+    <div class="wrap">
+      <h2>عندك فريق وليدز بتضيع؟</h2>
+      <p>خد ١٥ دقيقة، نشوف لو فريق مبيعات بالذكاء الاصطناعي ينفع في شركتك، وإيه أول حاجة تتعمل.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">احجز المكالمة</a>
+      </div>
+      <span class="phone">+20 106 945 2610</span>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>إسلام المنشاوي · مبيعات برمجيات B2B وأتمتة مبيعات بالذكاء الاصطناعي</span>
+    <span>© ٢٠٢٦ إسلام المنشاوي</span>
+  </div>
+</footer>
+
+<div class="mobile-cta">
+  <a class="btn btn-primary" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">واتساب</a>
+  <a class="btn btn-ghost" href="tel:+201069452610">اتصال</a>
+</div>
+
+<script>
+  (function(){
+    var cards = document.querySelectorAll('.card.reveal');
+    if(!('IntersectionObserver' in window) || !cards.length){
+      for(var i=0;i<cards.length;i++){cards[i].classList.add('in')}
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    },{rootMargin:'0px 0px -8% 0px',threshold:0.2});
+    for(var j=0;j<cards.length;j++){ io.observe(cards[j]); }
+  })();
+</script>
+
+</body>
+</html>
