@@ -71,8 +71,8 @@
     background:radial-gradient(circle at center, rgba(47,212,228,.22), rgba(47,212,228,0) 62%);
     animation:drift 24s ease-in-out infinite alternate;pointer-events:none;will-change:transform}
   .hero .wrap{position:relative;z-index:2}
-  .hero h1{font-size:clamp(29px,8.4vw,58px);font-weight:900;letter-spacing:-.2px;margin-bottom:18px;
-    animation:riseIn .8s cubic-bezier(.2,.8,.2,1) both}
+  .hero h1{font-size:clamp(29px,8.4vw,58px);font-weight:900;letter-spacing:0;line-height:1.34;margin-bottom:18px;
+    padding-bottom:.28em;overflow:visible;animation:riseIn .8s cubic-bezier(.2,.8,.2,1) both}
   .hero h1 em{font-style:normal;color:var(--sky);animation:riseIn .8s .12s cubic-bezier(.2,.8,.2,1) both;display:inline-block}
   .hero .lead{font-size:clamp(15px,4.1vw,18.5px);color:var(--muted-navy);max-width:33em;font-weight:300;
     animation:riseIn .8s .2s cubic-bezier(.2,.8,.2,1) both}
@@ -236,6 +236,10 @@
     .hero .lead{max-width:30em}
     .hero{padding-bottom:64px}
   }
+  /* Arabic display type: keep the ink inside its box at every width */
+  h2,h3,.card h3,.step .n{overflow:visible}
+  h2{padding-bottom:.18em}
+  h3{padding-bottom:.12em}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
     .card .ico{opacity:1;transform:none}
