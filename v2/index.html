@@ -161,18 +161,19 @@
   .seal::after{content:"";position:absolute;top:50%;inset-inline-start:0;width:9px;height:9px;border-radius:50%;
     background:var(--navy);transform:translateY(-50%)}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .route{margin:0;padding:0}
-  .route svg{display:block;width:100%;height:auto;overflow:visible}
-  .route-d{display:none}
-  .route-cap{font-family:"Cairo",sans-serif;font-weight:700;font-size:11px;letter-spacing:0;
-    color:rgba(10,30,60,.62);margin:0 0 16px}
-  .rp{fill:none;stroke:var(--navy);stroke-width:2.4;stroke-linecap:round}
-  .rn{transform-box:fill-box;transform-origin:center;
-    transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
-  .rn circle{fill:var(--navy)}
-  .rn .dot{fill:var(--cream)}
-  .rn text{font-family:"Cairo",sans-serif;font-weight:700;fill:var(--navy);letter-spacing:0}
-  @media (min-width:761px){.route-d{display:block}.route-m{display:none}}
+  .stack-row{display:grid;gap:12px;padding:18px 0;border-top:1px solid rgba(10,30,60,.18)}
+  .stack-row:first-child{border-top:0;padding-top:0}
+  .stack-h{display:flex;align-items:center;gap:8px;font-family:"Cairo",sans-serif;font-weight:700;
+    font-size:11px;letter-spacing:0;color:var(--navy)}
+  .stack-h::before{content:"";flex:none;width:6px;height:6px;background:var(--sky)}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+  .chips li{font-family:"Cairo",sans-serif;font-weight:600;font-size:13px;line-height:1.25;color:var(--navy);
+    border:1px solid rgba(10,30,60,.32);border-radius:3px;padding:6px 12px;white-space:nowrap}
+  @media (min-width:761px){
+    .stack-row{grid-template-columns:150px 1fr;align-items:start;gap:24px;padding:22px 0}
+    .stack-h{padding-top:8px}
+    .chips li{font-size:14px;padding:8px 16px}
+  }
   .marquee{overflow:hidden;background:var(--navy);color:var(--cream);padding:11px 0;white-space:nowrap}
   .marquee .track{display:inline-block;animation:slide 34s linear infinite;will-change:transform}
   .marquee b{font-family:"Cairo",sans-serif;font-weight:700;font-size:12.5px;padding:0 16px;opacity:.9}
@@ -338,30 +339,34 @@
     <b>إشارات <i>·</i></b><b>تأهيل <i>·</i></b><b>أول رسالة <i>·</i></b><b>ردود <i>·</i></b><b>متابعة <i>·</i></b><b>بايبلاين <i>·</i></b>
   </div></div>
 
-  <section class="cream band flow">
+  <section class="cream band stack">
     <div class="wrap">
-      <figure class="route">
-        <p class="route-cap">مسار الشغل، من أول إشارة لحد البايبلاين</p>
-        <svg class="route-d" viewBox="0 0 1000 210" role="img" aria-label="مسار الشغل: إشارات، تأهيل، أول رسالة، ردود، متابعة، بايبلاين" preserveAspectRatio="xMidYMid meet">
-          <path class="rp" d="M940 120 C 880.7 66, 821.3 66, 762 120 C 702.7 174, 643.3 174, 584 120 C 524.7 66, 465.3 66, 406 120 C 346.7 174, 287.3 174, 228 120 C 168.7 66, 109.3 66, 50 120"/>
-          <path d="M36 113 L18 120 L36 127" fill="none" stroke="#0A1E3C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <g class="rn" style="opacity:.12"><circle cx="940" cy="120" r="12"/><circle class="dot" cx="940" cy="120" r="3.6"/><text x="940" y="176" font-size="17" text-anchor="middle">إشارات</text></g>
-      <g class="rn" style="opacity:.12"><circle cx="762" cy="120" r="12"/><circle class="dot" cx="762" cy="120" r="3.6"/><text x="762" y="176" font-size="17" text-anchor="middle">تأهيل</text></g>
-      <g class="rn" style="opacity:.12"><circle cx="584" cy="120" r="12"/><circle class="dot" cx="584" cy="120" r="3.6"/><text x="584" y="176" font-size="17" text-anchor="middle">أول رسالة</text></g>
-      <g class="rn" style="opacity:.12"><circle cx="406" cy="120" r="12"/><circle class="dot" cx="406" cy="120" r="3.6"/><text x="406" y="176" font-size="17" text-anchor="middle">ردود</text></g>
-      <g class="rn" style="opacity:.12"><circle cx="228" cy="120" r="12"/><circle class="dot" cx="228" cy="120" r="3.6"/><text x="228" y="176" font-size="17" text-anchor="middle">متابعة</text></g>
-      <g class="rn" style="opacity:.12"><circle cx="50" cy="120" r="12"/><circle class="dot" cx="50" cy="120" r="3.6"/><text x="50" y="176" font-size="17" text-anchor="middle">بايبلاين</text></g>
-        </svg>
-        <svg class="route-m" viewBox="0 0 320 520" role="img" aria-label="مسار الشغل: إشارات، تأهيل، أول رسالة، ردود، متابعة، بايبلاين" preserveAspectRatio="xMidYMid meet">
-          <path class="rp" d="M272 24 L272 496"/>
-      <g class="rn" style="opacity:.12"><circle cx="272" cy="40" r="10"/><circle class="dot" cx="272" cy="40" r="3"/><text x="240" y="46" font-size="15.5" text-anchor="end">إشارات</text></g>
-      <g class="rn" style="opacity:.12"><circle cx="272" cy="128" r="10"/><circle class="dot" cx="272" cy="128" r="3"/><text x="240" y="134" font-size="15.5" text-anchor="end">تأهيل</text></g>
-      <g class="rn" style="opacity:.12"><circle cx="272" cy="216" r="10"/><circle class="dot" cx="272" cy="216" r="3"/><text x="240" y="222" font-size="15.5" text-anchor="end">أول رسالة</text></g>
-      <g class="rn" style="opacity:.12"><circle cx="272" cy="304" r="10"/><circle class="dot" cx="272" cy="304" r="3"/><text x="240" y="310" font-size="15.5" text-anchor="end">ردود</text></g>
-      <g class="rn" style="opacity:.12"><circle cx="272" cy="392" r="10"/><circle class="dot" cx="272" cy="392" r="3"/><text x="240" y="398" font-size="15.5" text-anchor="end">متابعة</text></g>
-      <g class="rn" style="opacity:.12"><circle cx="272" cy="480" r="10"/><circle class="dot" cx="272" cy="480" r="3"/><text x="240" y="486" font-size="15.5" text-anchor="end">بايبلاين</text></g>
-        </svg>
-      </figure>
+    <div class="stack-row">
+      <h2 class="stack-h">بيشتغل عليها</h2>
+      <ul class="chips">
+          <li>ManyChat</li>
+          <li>Salesforce</li>
+          <li>HubSpot</li>
+          <li>Zoho CRM</li>
+          <li>Make</li>
+          <li>ERP/POS</li>
+          <li>Google Sheets</li>
+          <li>WhatsApp Business</li>
+          <li>Shopify</li>
+          <li>Dialogflow</li>
+          <li>Microsoft Copilot</li>
+      </ul>
+    </div>
+    <div class="stack-row">
+      <h2 class="stack-h">شهادات من</h2>
+      <ul class="chips">
+          <li>Anthropic</li>
+          <li>Microsoft</li>
+          <li>Make</li>
+          <li>Udemy</li>
+          <li>LinkedIn</li>
+      </ul>
+    </div>
     </div>
   </section>
 
@@ -419,29 +424,6 @@
 
 <script>
 (function(){
-  var figs=document.querySelectorAll('.route');
-  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  Array.prototype.forEach.call(figs,function(f){
-    var ps=f.querySelectorAll('.rp'),ns=f.querySelectorAll('.rn');
-    Array.prototype.forEach.call(ps,function(el){var L=el.getTotalLength();el.dataset.len=L;el.style.strokeDasharray=L;el.style.strokeDashoffset=reduce?0:L});
-    function upd(){
-      var r=f.getBoundingClientRect();
-      if(!r.width) return;
-      if(reduce){Array.prototype.forEach.call(ns,function(n){n.style.opacity=1;n.style.transform='none'});return}
-      var vh=window.innerHeight||800;
-      var p=(vh*0.86-r.top)/(r.height*0.9);
-      p=p<0?0:p>1?1:p;
-      Array.prototype.forEach.call(ps,function(el){el.style.strokeDashoffset=(+el.dataset.len)*(1-p)});
-      Array.prototype.forEach.call(ns,function(n,i){
-        var t=(i+0.55)/ns.length, on=p>=t;
-        n.style.opacity=on?1:.12;
-        n.style.transform=on?'none':'scale(.9)';
-      });
-    }
-    upd();
-    window.addEventListener('scroll',upd,{passive:true});
-    window.addEventListener('resize',upd);
-  });
   var bands=document.querySelectorAll('.band');
   if(!('IntersectionObserver' in window)){for(var i=0;i<bands.length;i++)bands[i].classList.add('in');return}
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
