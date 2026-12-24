@@ -15,7 +15,7 @@
 <style>
   :root{
     --navy:#0A1E3C;
-    --navy-deep:#071730;
+    --navy-deep:#0A1E3C;
     --cream:#F3EFE4;
     --sky:#2FD4E4;
     --ink:#0A1E3C;
@@ -45,7 +45,7 @@
     animation:lineIn .9s cubic-bezier(.2,.8,.2,1) both}
 
   /* ---------- header ---------- */
-  header{position:sticky;top:0;z-index:20;background:rgba(7,23,48,.82);
+  header{position:sticky;top:0;z-index:20;background:rgba(10,30,60,.86);
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line-cream)}
   .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
   .brand{display:flex;align-items:center;gap:11px;min-width:0}
@@ -101,7 +101,7 @@
   /* ---------- sections ---------- */
   section{padding:52px 0;position:relative}
   .section-head{margin-bottom:26px}
-  .section-head h2{font-size:clamp(23px,6.2vw,36px);font-weight:800;letter-spacing:-.2px}
+  .section-head h2{font-size:clamp(23px,6.2vw,36px);font-weight:800;letter-spacing:0}
   .section-head p{margin-top:12px;font-size:15px;max-width:36em}
   .cream{background:var(--cream);color:var(--ink)}
   .cream .section-head p{color:var(--muted-cream)}
@@ -177,7 +177,7 @@
   .foot .draft::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--sky);animation:blink 3s ease-in-out infinite}
 
   .mobile-cta{position:fixed;inset-inline:0;bottom:0;z-index:30;display:flex;gap:9px;
-    padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(7,23,48,.93);
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(10,30,60,.95);
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line-cream)}
   .mobile-cta .btn{flex:1;padding:13px 10px;font-size:14px}
 
@@ -290,6 +290,7 @@
 <link rel="apple-touch-icon" href="v2/assets/apple-touch.png">
 <meta property="og:image" content="https://islamelmenshawy.github.io/islam-site/v2/assets/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://islamelmenshawy.github.io/islam-site/">
 </head>
 <body>
 <script>document.documentElement.className+=" js";</script>
