@@ -67,8 +67,8 @@
   /* sky accent column — carries the wordmark, no photo needed */
   .accent{background:var(--sky);color:var(--navy);padding:0;display:flex;flex-direction:column;
     justify-content:flex-start;gap:0;min-height:150px;overflow:hidden}
-  .shot{display:block;width:100%;background:#0A1E3C;line-height:0}
-  .shot img{display:block;width:100%;height:300px;object-fit:cover;object-position:50% 16%}
+  .shot{display:block;width:auto;margin:18px 18px 0;line-height:0}
+  .shot img{display:block;width:100%;height:290px;object-fit:cover;object-position:50% 16%;border:1px solid rgba(10,30,60,.22)}
   .acc-body{display:flex;flex-direction:column;gap:14px;padding:18px 20px 22px;flex:1;justify-content:space-between}
   .accent .big{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(40px,10.5vw,78px);line-height:1.24;
     letter-spacing:0;padding-bottom:.32em;overflow:visible}
@@ -189,7 +189,7 @@
     .foot{flex-direction:row;justify-content:space-between;align-items:center}
   }
   @media (max-width:759px){
-    .shot img{height:320px;object-position:50% 14%}
+    .shot img{height:300px;object-position:50% 14%}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -370,7 +370,7 @@
 <footer class="cream">
   <div class="wrap foot">
     <span>إسلام المنشاوي · مبيعات برمجيات B2B وأتمتة مبيعات بالذكاء الاصطناعي</span>
-    <span class="draft">نسخة مبدئية — الشعار والمحتوى الناقص لسه</span>
+    <span>© ٢٠٢٦ إسلام المنشاوي</span>
   </div>
 </footer>
 
