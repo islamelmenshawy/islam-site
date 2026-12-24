@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إسلام المنشاوي — فريق مبيعات بالذكاء الاصطناعي</title>
+<meta name="description" content="إسلام المنشاوي: بيع برمجيات B2B (ERP · POS · متاجر إلكترونية) وأتمتة مبيعات بالذكاء الاصطناعي. فريق مبيعات بالذكاء الاصطناعي لشركتك، جاهز في ٥ أيام.">
+<meta name="theme-color" content="#0A1E3C">
+<meta property="og:title" content="إسلام المنشاوي — فريق مبيعات بالذكاء الاصطناعي">
+<meta property="og:description" content="بائع برمجيات B2B، وبابني فرق مبيعات بالذكاء الاصطناعي جوّه الشركات. جاهزة في ٥ أيام.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;600;700;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0A1E3C;--cream:#F3EFE4;--sky:#2FD4E4;--pad:20px;
+    --on-navy:rgba(243,239,228,.74);--on-cream:rgba(10,30,60,.74);--on-sky:rgba(10,30,60,.78)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--navy);
+    font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-weight:400;font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{margin:0;font-family:"Cairo","IBM Plex Sans Arabic",sans-serif;line-height:1.02;font-weight:900}
+  p{margin:0}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+  .w300{font-weight:300;display:block}
+
+  .band{padding:42px 0}
+  .navy{background:var(--navy);color:var(--cream)}
+  .cream{background:var(--cream);color:var(--navy)}
+  .sky{background:var(--sky);color:var(--navy)}
+
+  /* labels */
+  .lbl{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:0;margin-bottom:16px;
+    color:var(--on-cream)}
+  .lbl .n{font-family:"Cairo",sans-serif;font-weight:700;letter-spacing:.16em;font-size:10.5px}
+  .lbl .ln{flex:1;height:1px;background:currentColor;opacity:.28}
+  .navy .lbl{color:var(--on-navy)}
+  .sky .lbl{color:var(--on-sky)}
+
+  /* header */
+  .top{border-bottom:1px solid rgba(243,239,228,.16)}
+  .top .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+  .who{display:flex;align-items:center;gap:10px;min-width:0}
+  /* LOGO PLACEHOLDER — swap for his calligraphic "إسلام" wordmark */
+  .mark{width:40px;height:40px;border:1px dashed rgba(243,239,228,.42);border-radius:6px;flex:0 0 auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+  .mark b{font-family:"Cairo",sans-serif;font-weight:800;font-size:12.5px;color:rgba(243,239,228,.78)}
+  .mark i{font-style:normal;font-size:6px;color:rgba(243,239,228,.5);margin-top:2px}
+  .who .nm{font-family:"Cairo",sans-serif;font-weight:700;font-size:14px;line-height:1.2}
+  .who .rl{font-size:10.5px;color:var(--on-navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini{display:none;text-decoration:none;font-family:"Cairo",sans-serif;font-weight:700;font-size:12.5px;
+    border-bottom:2px solid var(--sky);padding-bottom:3px}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden}
+  .hero .cols{display:grid;grid-template-columns:1fr}
+  .hero .txt{padding:32px 0 34px}
+  .hero h1{font-size:clamp(38px,9.2vw,86px);letter-spacing:0;margin:0 0 22px}
+  .hero h1 .w300{margin-top:4px}
+  .brush{position:relative;display:inline-block}
+  .brush svg{position:absolute;inset-inline:0;bottom:-18px;width:100%;height:12px;overflow:visible;opacity:.9}
+  .lead{font-size:clamp(14.5px,3.8vw,17px);font-weight:300;color:var(--on-navy);max-width:36ch}
+  .lead b{font-weight:600;color:var(--cream)}
+
+  /* sky accent column — carries the wordmark, no photo needed */
+  .accent{background:var(--sky);color:var(--navy);padding:26px 20px;display:flex;flex-direction:column;
+    justify-content:space-between;gap:18px;min-height:150px}
+  .accent .big{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(40px,12vw,96px);line-height:.92;
+    letter-spacing:0}
+  .accent .cap{font-size:11px;letter-spacing:.16em;font-family:"Cairo",sans-serif;font-weight:700}
+  .accent .go{align-self:flex-start;text-decoration:none;background:var(--navy);color:var(--cream);
+    font-family:"Cairo",sans-serif;font-weight:700;font-size:14px;padding:13px 20px;display:inline-block}
+
+  .cta{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:"Cairo",sans-serif;
+    font-weight:700;font-size:15px;padding-bottom:4px;border-bottom:3px solid var(--sky);margin-top:22px}
+  .navy .cta{border-bottom-color:var(--sky);color:var(--cream)}
+  .cream .cta,.sky .cta{border-bottom-color:var(--navy)}
+  .tel{display:block;margin-top:12px;font-size:12.5px;color:var(--on-navy)}
+  .tel b{direction:ltr;display:inline-block;font-weight:500}
+
+  /* ---------- credibility ---------- */
+  .h2{font-size:clamp(26px,7vw,56px);letter-spacing:0;margin-bottom:18px;max-width:20ch}
+  .asym{display:grid;gap:22px}
+  .typeblock{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(28px,7.4vw,56px);line-height:1;
+    letter-spacing:0;color:transparent;-webkit-text-stroke:1px rgba(10,30,60,.45)}
+  .typeblock em{font-style:normal;color:var(--navy);-webkit-text-stroke:0}
+  .body p{font-size:14.5px;color:var(--on-cream);line-height:1.85}
+  .facts{list-style:none;margin:18px 0 0;padding:0}
+  .facts li{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:11px 0;border-top:1px solid rgba(10,30,60,.18);
+    font-size:13.8px;line-height:1.6}
+  .facts li span{font-family:"Cairo",sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.12em;padding-top:4px}
+
+  /* ---------- giant marker ---------- */
+  .marker{padding:26px 0 18px;overflow:hidden;text-align:center}
+  .marker div{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(56px,16.5vw,190px);line-height:.95;
+    letter-spacing:0;white-space:nowrap}
+
+  /* ---------- offer rail ---------- */
+  .rail{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .rail li{padding:14px 12px 14px 0;border-top:1px dotted rgba(10,30,60,.45);--i:0}
+  .rail .n{display:block;font-family:"Cairo",sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.16em;
+    margin-bottom:4px;animation:stepN 8.4s linear infinite;animation-delay:calc(var(--i)*1.4s)}
+  .rail .t{display:block;font-family:"Cairo",sans-serif;font-weight:700;font-size:clamp(17px,4.6vw,26px);
+    line-height:1.15;animation:stepT 8.4s linear infinite;animation-delay:calc(var(--i)*1.4s)}
+  .rail .d{display:block;font-size:11.5px;color:var(--on-sky);margin-top:3px}
+
+  /* ---------- proof ---------- */
+  .cards{display:grid;gap:0;margin-top:22px}
+  .pcard{padding:20px 0;border-top:1px solid rgba(243,239,228,.2);display:grid;gap:6px}
+  .pcard .n{font-family:"Cairo",sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.14em;color:var(--sky)}
+  .pcard h3{font-size:clamp(22px,5.6vw,34px);font-weight:900;line-height:1.1}
+  .pcard p{font-size:13.5px;color:var(--on-navy);line-height:1.7}
+  .pcard.inv{background:var(--cream);color:var(--navy);border-top:0;padding:20px 18px;margin:8px 0}
+  .pcard.inv .n{color:#0A5F6B}
+  .pcard.inv p{color:var(--on-cream)}
+
+  /* ---------- faq + final ---------- */
+  .faq{display:grid;gap:0;margin-top:6px}
+  .qa{padding:15px 0;border-top:1px solid rgba(10,30,60,.18)}
+  .qa h3{font-size:14.5px;font-weight:700;margin-bottom:4px}
+  .qa p{font-size:13.8px;color:var(--on-cream);line-height:1.75}
+  .final{padding:44px 0 56px;border-top:1px solid rgba(10,30,60,.18)}
+  .final .huge{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(46px,13vw,110px);line-height:.98;
+    letter-spacing:0;margin-bottom:8px}
+  .final .huge span{color:transparent;-webkit-text-stroke:1.4px var(--navy)}
+
+  footer{padding:18px 0 92px;border-top:1px solid rgba(10,30,60,.18)}
+  .foot{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--on-cream)}
+  .foot .draft{color:#0A5F6B}
+
+  .mobile-cta{position:fixed;inset-inline:0;bottom:0;z-index:30;display:flex;gap:8px;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--cream);
+    border-top:1px solid rgba(10,30,60,.2)}
+  .mobile-cta a{flex:1;text-decoration:none;text-align:center;font-family:"Cairo",sans-serif;font-weight:700;
+    font-size:14px;padding:12px 8px;border:1px solid var(--navy)}
+  .mobile-cta a.p{background:var(--navy);color:var(--cream)}
+  .mobile-cta a.s{flex:0 0 92px}
+
+  @keyframes stepN{0%{opacity:.55}3%,13%{opacity:1}20%,100%{opacity:.55}}
+  @keyframes stepT{0%{opacity:.6;font-weight:700}3%,13%{opacity:1;font-weight:900}20%,100%{opacity:.6;font-weight:700}}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .hero h1,.hero .lead{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+
+  @media (min-width:780px){
+    :root{--pad:36px}
+    .mini{display:inline-block}
+    .band{padding:64px 0}
+    .hero .cols{grid-template-columns:1fr 320px;align-items:stretch}
+    .hero .txt{padding:56px 0 56px}
+    .accent{padding:30px 24px;min-height:420px}
+    .asym{grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:52px;align-items:start}
+    .rail{grid-template-columns:repeat(6,1fr)}
+    .rail li{padding:16px 12px 16px 0}
+    .cards{grid-template-columns:repeat(3,1fr);gap:0;align-items:stretch}
+    .pcard{padding:24px 22px 24px 0;border-top:1px solid rgba(243,239,228,.2)}
+    .pcard.inv{margin:0;padding:24px 22px;border-top:1px solid var(--cream)}
+    .faq{grid-template-columns:1fr 1fr;gap:0 44px}
+    .marker{padding:40px 0 24px}
+    .mobile-cta{display:none}
+    footer{padding:20px 0}
+    .foot{flex-direction:row;justify-content:space-between;align-items:center}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .hero h1,.hero .lead{opacity:1;transform:none}
+    .rail .t{opacity:1;font-weight:700}.rail .n{opacity:1}
+  }
+  :focus-visible{outline:2px solid var(--sky);outline-offset:4px}
+  .skip{position:absolute;inset-inline-start:8px;top:-60px;z-index:60;background:var(--sky);color:var(--navy);
+    padding:10px 16px;text-decoration:none;font-weight:600;font-size:13px}
+  .skip:focus{top:8px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="navy top">
+  <div class="wrap row">
+    <div class="who">
+      <div class="mark" role="img" aria-label="مكان الشعار"><b>إسلام</b><i>مكان الشعار</i></div>
+      <div>
+        <div class="nm">إسلام المنشاوي</div>
+        <div class="rl">مبيعات برمجيات B2B · أتمتة مبيعات بالذكاء الاصطناعي</div>
+      </div>
+    </div>
+    <a class="mini" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">مكالمة ١٥ دقيقة</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="navy hero">
+    <div class="wrap cols">
+      <div class="txt">
+        <div class="lbl"><span class="n">01</span><span>مبيعات برمجيات B2B · ذكاء اصطناعي</span><span class="ln"></span></div>
+        <h1>
+          فريق مبيعات
+          <span class="w300 brush">بالذكاء الاصطناعي
+            <svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12C56 4 96 16 148 9s86-6 148 3" fill="none" stroke="#2FD4E4" stroke-width="7" stroke-linecap="round"/></svg>
+          </span>
+        </h1>
+        <p class="lead">أنا إسلام المنشاوي. ببيع برمجيات B2B من أكتر من <b>١٠ سنين</b> — ERP وPOS ومتاجر إلكترونية — ودلوقتي ببني فرق مبيعات بالذكاء الاصطناعي جوّه الشركات، وبسلّمها شغّالة بنفسي.</p>
+        <a class="cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">احجز مكالمة ١٥ دقيقة ←</a>
+        <span class="tel">أو اتصل على <b>+20 106 945 2610</b></span>
+      </div>
+      <aside class="accent">
+        <span class="cap">جاهز في</span>
+        <span class="big" aria-hidden="true">٥<br>أيام</span>
+        <a class="go" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">مكالمة ١٥ دقيقة</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="cream band">
+    <div class="wrap">
+      <div class="lbl"><span class="n">02</span><span>مين أنا</span><span class="ln"></span></div>
+      <h2 class="h2">بائع برمجيات، <span style="font-weight:300">مش كلام على السوشيال</span></h2>
+      <div class="asym">
+        <div class="typeblock" aria-hidden="true">ERP<br>POS<br><em>E-COM</em></div>
+        <div class="body">
+          <p>اشتغلت على بيع أنظمة كاملة لتجار التجزئة والشركات: كاشير ومخزون وERP ومتجر أونلاين. وفي Vodafone على بورتفوليو حلول الأعمال كامل. وسنين كقائد فريق مبيعات.</p>
+          <ul class="facts">
+            <li><span>01</span><div>أنظمة كاملة في OSOSS وYalla Plus وExpandCart — من أول مكالمة لحد التفعيل.</div></li>
+            <li><span>02</span><div>بورتفوليو حلول الأعمال كامل في Vodafone — بتكلم لغة أي عميل من أول دقيقة.</div></li>
+            <li><span>03</span><div>سنين كقائد فريق: بنيت فرق، درّبتها، وتابعت الأرقام يوم بيوم.</div></li>
+            <li><span>04</span><div>أتمتة مبيعات: CRM على أي منصة، وشات بوتس بأي لغة برمجة، لعملاء في مصر والخليج.</div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marker navy" aria-hidden="true"><div>خمسة أيام</div></div>
+
+  <section class="sky band">
+    <div class="wrap">
+      <div class="lbl"><span class="n">03</span><span>العرض</span><span class="ln"></span></div>
+      <h2 class="h2">فريق مبيعات بالذكاء الاصطناعي، <span style="font-weight:300">جاهز في ٥ أيام</span></h2>
+      <p class="lead" style="color:var(--on-sky);max-width:44ch">مش بوت بيردّ على أسئلة. فريق وكلاء بيشتغل على بيانات شركتك، وأنا اللي ببنيه وبسلّمه لك شغّال في ٥ أيام.</p>
+      <ol class="rail">
+        <li style="--i:0"><span class="n">01</span><span class="t">إشارات</span><span class="d">مين بيبحث دلوقتي</span></li>
+        <li style="--i:1"><span class="n">02</span><span class="t">تأهيل</span><span class="d">مين يستاهل فعلاً</span></li>
+        <li style="--i:2"><span class="n">03</span><span class="t">أول رسالة</span><span class="d">مكتوبة لسياقه</span></li>
+        <li style="--i:3"><span class="n">04</span><span class="t">ردود</span><span class="d">على الاعتراضات</span></li>
+        <li style="--i:4"><span class="n">05</span><span class="t">متابعة</span><span class="d">مش سايب حد ناسي</span></li>
+        <li style="--i:5"><span class="n">06</span><span class="t">بايبلاين</span><span class="d">كل حاجة على ملف</span></li>
+      </ol>
+      <a class="cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">نشوف لو ينفع لشركتك ←</a>
+    </div>
+  </section>
+
+  <section class="navy band">
+    <div class="wrap">
+      <div class="lbl"><span class="n">04</span><span>شغل</span><span class="ln"></span></div>
+      <h2 class="h2">شغل اتعمل <span style="font-weight:300">فعلاً</span></h2>
+      <div class="cards">
+        <article class="pcard">
+          <span class="n">01 — إكستنشنز الشعر</span>
+          <h3>Baytree</h3>
+          <p>بوت مبيعات على إنستجرام وواتساب، وموقع Shopify كامل للبراند.</p>
+        </article>
+        <article class="pcard inv">
+          <span class="n">02 — برنامج صحي، لبنان</span>
+          <h3>IQS</h3>
+          <p>أتمتة ManyChat مربوطة بـ CRM على Google Sheets، وموقع الحجز بتاعهم.</p>
+        </article>
+        <article class="pcard">
+          <span class="n">03 — سلسلة على LinkedIn</span>
+          <h3>بناء فريق مبيعات بالذكاء الاصطناعي</h3>
+          <p>ست حلقات: من أول وكيل بسيط لحد فريق كامل بيشتغل لوحده على البايبلاين.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cream band">
+    <div class="wrap">
+      <div class="lbl"><span class="n">05</span><span>أسئلة بتتكرر</span><span class="ln"></span></div>
+      <div class="faq">
+        <div class="qa"><h3>الفريق ده بيشتغل على إيه بالظبط؟</h3><p>على بيانات شركتك: منتجك، أسعارك، وعملاءك. بيجيب الإشارة، يأهّل، يكتب أول رسالة، يرد، يتابع، ويحط كل حاجة على البايبلاين.</p></div>
+        <div class="qa"><h3>مين اللي بيبعت الرسايل؟</h3><p>إنت. الفريق بيكتب ويرتّب، ومفيش رسالة بتطلع من غير موافقتك.</p></div>
+        <div class="qa"><h3>كام يوم عشان يشتغل؟</h3><p>خمسة أيام من أول اجتماع لحد التسليم، وأنا اللي ببني وبسلّم بنفسي.</p></div>
+        <div class="qa"><h3>بيشتغل مع أنهي CRM؟</h3><p>مع أي منصة بتستخدمها — أو على ملفات لو مفيش CRM أصلاً.</p></div>
+      </div>
+      <div class="final">
+        <div class="huge"><span>١٥</span> دقيقة</div>
+        <p style="font-size:14.5px;color:var(--on-cream);max-width:32ch;margin-bottom:4px">نشوف لو فريق مبيعات بالذكاء الاصطناعي ينفع في شركتك، وإيه أول حاجة تتعمل.</p>
+        <a class="cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">احجز المكالمة ←</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="cream">
+  <div class="wrap foot">
+    <span>إسلام المنشاوي · مبيعات برمجيات B2B وأتمتة مبيعات بالذكاء الاصطناعي</span>
+    <span class="draft">نسخة مبدئية — الشعار والمحتوى الناقص لسه</span>
+  </div>
+</footer>
+
+<div class="mobile-cta">
+  <a class="p" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">واتساب</a>
+  <a class="s" href="tel:+201069452610">اتصال</a>
+</div>
+
+</body>
+</html>
