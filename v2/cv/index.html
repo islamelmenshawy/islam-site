@@ -596,7 +596,12 @@
 (function(){
   var d=document, top=document.querySelector('.top');
   var burger=document.querySelector('.burger'), mnav=document.getElementById('mnav');
-  function setHH(){ if(top) d.documentElement.style.setProperty('--hh', top.offsetHeight+'px'); }
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setHH(){
+    if(!top) return;
+    var bar=top.querySelector('.row')||top;
+    d.documentElement.style.setProperty('--hh', bar.offsetHeight+'px');
+  }
   setHH();
   window.addEventListener('resize', setHH, {passive:true});
   window.addEventListener('load', setHH);
@@ -608,9 +613,26 @@
     burger.setAttribute('aria-label', open?'اقفل القائمة':'فتح القائمة');
     mnav.hidden = !open;
   }
+  function goTo(hash){
+    var s=d.querySelector(hash); if(!s) return;
+    var hh=(top?(top.querySelector('.row')||top):{offsetHeight:0}).offsetHeight;
+    var y=Math.round(s.getBoundingClientRect().top+window.pageYOffset-hh-14);
+    if(y<0) y=0;
+    if(reduce) window.scrollTo(0,y); else window.scrollTo({top:y,behavior:'smooth'});
+    if(history.replaceState) history.replaceState(null,'',hash);
+  }
+  function anchorHandler(e){
+    var a=e.target.closest?e.target.closest('a'):null;
+    if(!a) return;
+    var h=a.getAttribute('href')||'';
+    if(h.charAt(0)!=='#') return;
+    e.preventDefault();
+    if(!mnav.hidden) menu(false);
+    goTo(h);
+  }
   if(burger&&mnav){
     burger.addEventListener('click', function(e){ e.stopPropagation(); menu(mnav.hidden); });
-    mnav.addEventListener('click', function(e){ if(e.target.closest('a')) menu(false); });
+    mnav.addEventListener('click', anchorHandler);
     d.addEventListener('click', function(e){
       if(mnav.hidden) return;
       var t=e.target;
@@ -621,6 +643,8 @@
     });
   }
 
+  var navBar=d.querySelector('.nav');
+  if(navBar) navBar.addEventListener('click', anchorHandler);
   var navLinks=[].slice.call(d.querySelectorAll('.nav a[href^="#"]')), secs=[], map={};
   navLinks.forEach(function(a){
     var s=d.querySelector(a.getAttribute('href'));
