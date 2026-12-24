@@ -358,6 +358,15 @@
     .js .band:not(.hero) .wrap,.js .band .cards>*,.js .band .faq>*{
       opacity:1!important;transform:none!important;animation:none!important;transition:none!important}
   }
+
+  /* ---------- 3D platform icons (extrusion built from the real mark) ---------- */
+  .tile .ico{position:relative;isolation:isolate}
+  .tile .ico .ex{position:absolute;inset:0;transform:translate(1.6px,2px);opacity:.4;
+    filter:brightness(.32) saturate(.85);pointer-events:none;z-index:0}
+  .tile .ico > :not(.ex){position:relative;z-index:1;
+    filter:drop-shadow(0 -1px 0 rgba(255,255,255,.95)) drop-shadow(0 1px 0 rgba(10,30,60,.55))
+           drop-shadow(0 4px 5px rgba(10,30,60,.3))}
+  @media (prefers-reduced-motion:reduce){.tile .ico .ex{transition:none}}
 </style>
 
 <link rel="canonical" href="https://islamelmenshawy.github.io/islam-site/v2/">
@@ -697,6 +706,19 @@
     window.addEventListener('resize', req, {passive:true});
     spy();
   }
+})();
+</script>
+
+<script>
+(function(){
+  [].forEach.call(document.querySelectorAll('.tile .ico'),function(ico){
+    if(ico.querySelector('.ex')) return;
+    var m=ico.firstElementChild; if(!m) return;
+    var ex=m.cloneNode(true);
+    ex.setAttribute('aria-hidden','true');
+    ex.classList.add('ex');
+    ico.insertBefore(ex,m);
+  });
 })();
 </script>
 </body>
