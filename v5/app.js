@@ -795,10 +795,13 @@ function samplePortrait(img) {
 
 function buildTunnelCells(count) {
   const arr = [];
+  const zStart = -90;
+  const zSpan = Math.abs(LANE_START_Z) + WORKS.length * LANE_STEP + 420;
   for (let i = 0; i < count; i++) {
     const angle = rand() * Math.PI * 2;
     const radius = 58 + rand() * 145;
-    const z = -120 - rand() * 980;
+    // Uniform depth along the full corridor so icons stay dense past the very last card
+    const z = zStart - (i / count) * zSpan - (rand() - 0.5) * 32;
     arr.push({
       x: Math.cos(angle) * radius,
       y: Math.sin(angle) * radius * 0.72,
@@ -815,6 +818,40 @@ function buildTunnelCells(count) {
   return arr;
 }
 
+function buildTunnelLinks(nodes) {
+  const positions = [];
+  const maxDist = 112;
+  const maxDistSq = maxDist * maxDist;
+  for (let i = 0; i < nodes.length; i++) {
+    const a = nodes[i];
+    let links = 0;
+    for (let j = i + 1; j < nodes.length && j < i + 42; j++) {
+      const b = nodes[j];
+      const dz = a.z - b.z;
+      if (dz > maxDist) break;
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      const d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 > 22 * 22 && d2 < maxDistSq) {
+        positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        links++;
+        if (links >= 2) break;
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  const mat = new THREE.LineBasicMaterial({
+    color: currentTheme === "light" ? 0x087f94 : 0x2fd4e4,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const lines = new THREE.LineSegments(geo, mat);
+  lines.renderOrder = -1;
+  return { lines, mat };
+}
+
 // ---------- 4. Scene Assembly ----------
 const LANE_START_Z = -195;
 const LANE_STEP = 108;
@@ -824,6 +861,8 @@ let laneMeshes = [];
 let laneMeta = [];
 let cloudMesh = null;
 let cloudMat = null;
+let networkLines = null;
+let networkMat = null;
 let portraitPlane = null;
 let portraitMat = null;
 
@@ -856,7 +895,7 @@ async function initScene() {
   setLoad(0.65);
 
   const portraitCells = samplePortrait(portraitImg);
-  const tunnelCells = buildTunnelCells(360);
+  const tunnelCells = buildTunnelCells(620);
   const allCells = portraitCells.concat(tunnelCells);
   setLoad(0.8);
 
@@ -958,6 +997,12 @@ async function initScene() {
   planeGeo.setAttribute("aLum", new THREE.InstancedBufferAttribute(aLum, 1));
   planeGeo.setAttribute("aTunnel", new THREE.InstancedBufferAttribute(aTunnel, 1));
   fieldGroup.add(cloudMesh);
+
+  // Interconnected constellation link lines between floating 3D tunnel icons
+  const builtLinks = buildTunnelLinks(tunnelCells);
+  networkLines = builtLinks.lines;
+  networkMat = builtLinks.mat;
+  fieldGroup.add(networkLines);
 
   // Full background-removed portrait cutout (crystal clear & complete at rest, dissolves into 3D mosaic on scroll)
   const halfH = Math.tan(THREE.MathUtils.degToRad(FOV * 0.5)) * CAM_Z;
@@ -1291,6 +1336,12 @@ function tick(now) {
     portraitMat.uniforms.uMix.value = scrollMix;
     portraitMat.uniforms.uSoft.value = cloudMat ? cloudMat.uniforms.uSoft.value : 0;
     portraitPlane.visible = scrollMix < 0.45;
+  }
+  if (networkMat && networkLines) {
+    const baseOp = currentTheme === "light" ? 0.24 : 0.28;
+    const soft = cloudMat ? cloudMat.uniforms.uSoft.value : 0;
+    networkMat.opacity = THREE.MathUtils.smoothstep(scrollMix, 0.1, 0.52) * baseOp * (1 - soft * 0.55);
+    networkLines.visible = networkMat.opacity > 0.01;
   }
 
   // Toggle body states matching Vadim's CSS hooks
@@ -1711,6 +1762,9 @@ function applyTheme(theme) {
     cloudMat.uniforms.uAtlas.value = buildAtlas(savedLogos, currentTheme);
     cloudMat.needsUpdate = true;
     if (oldAtlas && oldAtlas.dispose) oldAtlas.dispose();
+  }
+  if (networkMat) {
+    networkMat.color.setHex(currentTheme === "light" ? 0x087f94 : 0x2fd4e4);
   }
 }
 
