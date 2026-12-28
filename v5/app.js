@@ -1658,10 +1658,14 @@ function applyTheme(theme) {
   if (meta) meta.setAttribute("content", currentTheme === "light" ? "#f5f4f0" : "#0a0a0b");
   const logo = $("#site-logo");
   const logoSrc = logo ? logo.previousElementSibling : null;
-  if (logo) logo.src = currentTheme === "light" ? "assets/logo-navy.png" : "assets/logo-cream.png";
-  if (logoSrc && logoSrc.tagName === "SOURCE") {
-    logoSrc.srcset = currentTheme === "light" ? "assets/logo-navy.webp" : "assets/logo-cream.webp";
-  }
+  const ldImg = $(".ld-mark img");
+  const ldSrc = ldImg ? ldImg.previousElementSibling : null;
+  const png = currentTheme === "light" ? "assets/logo-navy.png" : "assets/logo-cream.png";
+  const webp = currentTheme === "light" ? "assets/logo-navy.webp" : "assets/logo-cream.webp";
+  if (logo) logo.src = png;
+  if (logoSrc && logoSrc.tagName === "SOURCE") logoSrc.srcset = webp;
+  if (ldImg) ldImg.src = png;
+  if (ldSrc && ldSrc.tagName === "SOURCE") ldSrc.srcset = webp;
   const icon = currentTheme === "light" ? "☾" : "☀";
   const title = currentTheme === "light" ? UI[currentLang].themeDarkTitle : UI[currentLang].themeLightTitle;
   ["#theme-toggle", "#theme-toggle-m"].forEach((s) => {
@@ -1727,8 +1731,8 @@ function applyLang(lang, redrawCards = true) {
   setText("#selected-title", t.selTitle);
   setText(".v-selected .body", t.selBody);
   const sf = $(".sel-foot");
-  if (sf) sf.innerHTML = `${t.selOr} <button type="button" class="sel-all" id="sel-all-2">${t.selAll}</button>${t.selEnd}`;
-  $("#sel-all-2")?.addEventListener("click", () => {
+  if (sf) sf.innerHTML = `${t.selOr} <button type="button" class="sel-all" id="sel-all">${t.selAll}</button>${t.selEnd}`;
+  $("#sel-all")?.addEventListener("click", () => {
     closeBox();
     targetScroll = clampScroll(CAM_Z - LANE_START_Z - 90);
   });
@@ -1839,7 +1843,7 @@ $("#work-open").addEventListener("click", () => {
 });
 $("#about-open").addEventListener("click", () => setBoxView("about"));
 $("#contact-open").addEventListener("click", () => setBoxView("contact"));
-$("#sel-all").addEventListener("click", () => {
+$("#sel-all")?.addEventListener("click", () => {
   closeBox();
   targetScroll = clampScroll(CAM_Z - LANE_START_Z - 90);
 });
@@ -1961,6 +1965,9 @@ function applyInitialQuery() {
     setBoxView(openView);
   }
 }
+
+// Safety net: never leave the loader stuck on slow networks or edge errors
+setTimeout(() => loaderEl.classList.add("done"), 5000);
 
 initScene().catch((err) => {
   console.error("Failed to initialize 3D cosmos:", err);
