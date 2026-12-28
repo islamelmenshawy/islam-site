@@ -1,5 +1,6 @@
 // Islam Elmenshawy — 3D Portrait Cosmos (faithful replica of Vadim Carazan's interactive experience)
 import * as THREE from "three";
+import { GLTFLoader } from "./vendor/GLTFLoader.js";
 import { PROFILE, ABOUT, WORKS, AI_TOOLS, PLATFORMS, CERTS, BRAND_TILES } from "./data.js";
 import { UI, ABOUT_EN, localizeWork } from "./i18n.js";
 
@@ -75,6 +76,33 @@ camera.position.set(0, 0, CAM_Z);
 
 const fieldGroup = new THREE.Group();
 scene.add(fieldGroup);
+
+// ---------- PBR Studio Lighting for Blender 5.3 GLB Models ----------
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x162233, 1.1);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
+keyLight.position.set(60, 90, 120);
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0x2fd4e4, 1.2);
+rimLight.position.set(-80, -40, 60);
+scene.add(rimLight);
+
+const coreLight = new THREE.PointLight(0x2fd4e4, 2.0, 260);
+scene.add(coreLight);
+
+const gltfLoader = new GLTFLoader();
+function loadGLB(url) {
+  return new Promise((resolve) => {
+    gltfLoader.load(
+      url,
+      (gltf) => resolve(gltf),
+      undefined,
+      () => resolve(null)
+    );
+  });
+}
 
 // ---------- 1. Programmatic 6x6 Texture Atlas (36 vivid portfolio micro-cards) ----------
 const GRID = 6;
@@ -867,11 +895,15 @@ let portraitPlane = null;
 let portraitMat = null;
 let portraitRim = null;
 let portraitRimMat = null;
+let portraitHalo = null;
+let portraitHaloMats = [];
 let coreGroup = null;
 let coreInner = null;
 let coreShell = null;
 let coreRing1 = null;
 let coreRing2 = null;
+let coreRing3 = null;
+let coreSats = [];
 let coreMats = [];
 
 async function waitFonts() {
@@ -900,15 +932,33 @@ async function initScene() {
   setLoad(0.4);
 
   const portraitImg = await loadImage("assets/portrait-cutout.png?v=2");
-  setLoad(0.65);
+  setLoad(0.58);
+
+  // Load sculpted Blender 5.3 GLB assets in parallel (graceful fallback if unavailable)
+  const [chipGltf, cardGltf, coreGltf, haloGltf] = await Promise.all([
+    loadGLB("assets/models/icon_chip.glb"),
+    loadGLB("assets/models/card_frame.glb"),
+    loadGLB("assets/models/ai_core.glb"),
+    loadGLB("assets/models/portrait_halo.glb"),
+  ]);
+  setLoad(0.72);
 
   const portraitCells = samplePortrait(portraitImg);
   const tunnelCells = buildTunnelCells(620);
   const allCells = portraitCells.concat(tunnelCells);
   setLoad(0.8);
 
-  // True 3D thick icon chips (BoxGeometry with front/back faces + shaded 3D sides)
-  const planeGeo = new THREE.BoxGeometry(1, 1, 0.14);
+  // True 3D chamfered icon chips from Blender 5.3 (fallback: BoxGeometry)
+  let planeGeo = null;
+  if (chipGltf) {
+    chipGltf.scene.traverse((obj) => {
+      if (!planeGeo && obj.isMesh && obj.geometry) {
+        planeGeo = obj.geometry.clone();
+        planeGeo.center();
+      }
+    });
+  }
+  if (!planeGeo) planeGeo = new THREE.BoxGeometry(1, 1, 0.14);
   const count = allCells.length;
   const aTile = new Float32Array(count);
   const aTint = new Float32Array(count * 3);
@@ -1134,8 +1184,35 @@ async function initScene() {
   portraitPlane.renderOrder = 10;
   fieldGroup.add(portraitPlane);
 
-  // Build 12 thick 3D slab lane cards along the center flight corridor
-  const cardGeo = new THREE.BoxGeometry(46, 34.5, 2.2);
+  // Sculpted Blender 5.3 concentric halo behind portrait cutout
+  const coreAccent = currentTheme === "light" ? 0x087f94 : 0x2fd4e4;
+  if (haloGltf) {
+    portraitHalo = haloGltf.scene.clone(true);
+    const haloScale = Math.min(pViewW, pViewH) / 118;
+    portraitHalo.scale.setScalar(haloScale);
+    portraitHalo.position.set(0, -0.02 * pViewH, -24);
+    portraitHaloMats = [];
+    portraitHalo.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        const cloned = obj.material.clone();
+        cloned.transparent = true;
+        cloned.depthWrite = false;
+        const isAccent = (obj.material.name || "").includes("Accent");
+        if (isAccent) {
+          cloned.color.setHex(coreAccent);
+          if (cloned.emissive) cloned.emissive.setHex(coreAccent);
+        }
+        obj.material = cloned;
+        obj.renderOrder = 8;
+        portraitHaloMats.push({ mat: cloned, maxOp: isAccent ? 0.85 : 0.72, isAccent });
+      }
+    });
+    fieldGroup.add(portraitHalo);
+  }
+
+  // Build 12 sculpted Blender 5.3 3D showcase cards along the center flight corridor
+  const screenGeo = new THREE.PlaneGeometry(45.4, 33.9);
+  const fallbackCardGeo = new THREE.BoxGeometry(46, 34.5, 2.2);
   WORKS.forEach((rawWork, i) => {
     const work = localizeWork(rawWork, currentLang);
     const tex = drawWorkCardTexture(work, loadedLogos);
@@ -1144,74 +1221,148 @@ async function initScene() {
       transparent: true,
       opacity: 1,
     });
-    const edgeColor = new THREE.Color(work.accent.glow).multiplyScalar(0.55);
-    const edgeMat = new THREE.MeshBasicMaterial({
-      color: edgeColor,
-      transparent: true,
-      opacity: 0.9,
-    });
-    // BoxGeometry material order: +x, -x, +y, -y, +z (front), -z (back)
-    const mesh = new THREE.Mesh(cardGeo, [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]);
     const z = LANE_START_Z - i * LANE_STEP;
     const x = i === 0 ? 0 : Math.sin(i * 1.45) * 18;
     const y = i === 0 ? 1.5 : Math.cos(i * 1.15) * 8;
-    mesh.position.set(x, y, z);
-    mesh.userData = { work, index: i, baseX: x, baseY: y, baseZ: z };
-    fieldGroup.add(mesh);
-    laneMeshes.push(mesh);
-    laneMeta.push({ work, mesh, z });
+    const meta = { work, index: i, baseX: x, baseY: y, baseZ: z, faceMat, frameMats: [] };
+
+    let cardObj;
+    if (cardGltf) {
+      cardObj = new THREE.Group();
+      const frame = cardGltf.scene.clone(true);
+      const trimColor = new THREE.Color(work.accent.glow);
+      frame.traverse((obj) => {
+        if (obj.isMesh && obj.material) {
+          const mat = obj.material.clone();
+          mat.transparent = true;
+          const mname = mat.name || "";
+          if (mname.includes("Accent")) {
+            mat.color.copy(trimColor);
+            if (mat.emissive) mat.emissive.copy(trimColor);
+            meta.frameMats.push({ mat, maxOp: 0.95, isAccent: true });
+          } else {
+            meta.frameMats.push({ mat, maxOp: 0.96, isAccent: false });
+          }
+          obj.material = mat;
+          obj.userData = meta;
+        }
+      });
+      cardObj.add(frame);
+
+      const frontScreen = new THREE.Mesh(screenGeo, faceMat);
+      frontScreen.position.z = 1.02;
+      frontScreen.userData = meta;
+
+      const backScreen = new THREE.Mesh(screenGeo, faceMat);
+      backScreen.position.z = -1.02;
+      backScreen.rotation.y = Math.PI;
+      backScreen.userData = meta;
+
+      cardObj.add(frontScreen, backScreen);
+    } else {
+      const edgeColor = new THREE.Color(work.accent.glow).multiplyScalar(0.55);
+      const edgeMat = new THREE.MeshBasicMaterial({
+        color: edgeColor,
+        transparent: true,
+        opacity: 0.9,
+      });
+      meta.frameMats.push({ mat: edgeMat, maxOp: 0.92, isAccent: true });
+      cardObj = new THREE.Mesh(fallbackCardGeo, [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]);
+    }
+
+    cardObj.position.set(x, y, z);
+    cardObj.userData = meta;
+    fieldGroup.add(cardObj);
+    laneMeshes.push(cardObj);
+    laneMeta.push({ work, mesh: cardObj, z });
   });
   updateLaneLayout();
 
-  // Glowing 3D core ("النواة") at the deep center end of the tunnel
-  const coreAccent = currentTheme === "light" ? 0x087f94 : 0x2fd4e4;
+  // Sculpted Blender 5.3 3D core ("النواة") at the deep center end of the tunnel
+  const coreZ = LANE_START_Z - (WORKS.length - 1) * LANE_STEP - 95;
+  coreLight.position.set(0, 0, coreZ + 32);
   coreGroup = new THREE.Group();
-  coreGroup.position.set(0, 0, LANE_START_Z - (WORKS.length - 1) * LANE_STEP - 95);
+  coreGroup.position.set(0, 0, coreZ);
   coreGroup.visible = false;
+  coreMats = [];
+  coreSats = [];
 
-  const coreInnerMat = new THREE.MeshBasicMaterial({
-    color: coreAccent,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  coreInner = new THREE.Mesh(new THREE.IcosahedronGeometry(11, 2), coreInnerMat);
+  if (coreGltf) {
+    const coreScene = coreGltf.scene.clone(true);
+    coreScene.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        const mat = obj.material.clone();
+        mat.transparent = true;
+        mat.depthWrite = false;
+        const mname = mat.name || "";
+        const isAccent = mname.includes("Crystal") || mname.includes("Ring") || mname.includes("Sat");
+        if (isAccent) {
+          mat.color.setHex(coreAccent);
+          if (mat.emissive) mat.emissive.setHex(coreAccent);
+        }
+        obj.material = mat;
+        const maxOp = mname.includes("Crystal")
+          ? 0.92
+          : mname.includes("Sat")
+          ? 0.95
+          : mname.includes("Ring")
+          ? 0.78
+          : 0.85;
+        coreMats.push({ mat, maxOp, isAccent });
+      }
+      if (obj.name === "CoreCrystal") coreInner = obj;
+      else if (obj.name === "CoreCage") coreShell = obj;
+      else if (obj.name === "CoreRing1") coreRing1 = obj;
+      else if (obj.name === "CoreRing2") coreRing2 = obj;
+      else if (obj.name === "CoreRing3") coreRing3 = obj;
+      else if (obj.name && obj.name.startsWith("CoreSat")) coreSats.push(obj);
+    });
+    coreGroup.add(coreScene);
+  } else {
+    const coreInnerMat = new THREE.MeshBasicMaterial({
+      color: coreAccent,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    coreInner = new THREE.Mesh(new THREE.IcosahedronGeometry(11, 2), coreInnerMat);
 
-  const coreShellMat = new THREE.MeshBasicMaterial({
-    color: coreAccent,
-    wireframe: true,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  coreShell = new THREE.Mesh(new THREE.IcosahedronGeometry(20, 1), coreShellMat);
+    const coreShellMat = new THREE.MeshBasicMaterial({
+      color: coreAccent,
+      wireframe: true,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    coreShell = new THREE.Mesh(new THREE.IcosahedronGeometry(20, 1), coreShellMat);
 
-  const coreRing1Mat = new THREE.MeshBasicMaterial({
-    color: coreAccent,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  coreRing1 = new THREE.Mesh(new THREE.TorusGeometry(29, 0.28, 12, 72), coreRing1Mat);
-  coreRing1.rotation.x = Math.PI * 0.38;
+    const coreRing1Mat = new THREE.MeshBasicMaterial({
+      color: coreAccent,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    coreRing1 = new THREE.Mesh(new THREE.TorusGeometry(29, 0.28, 12, 72), coreRing1Mat);
+    coreRing1.rotation.x = Math.PI * 0.38;
 
-  const coreRing2Mat = new THREE.MeshBasicMaterial({
-    color: coreAccent,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  coreRing2 = new THREE.Mesh(new THREE.TorusGeometry(37, 0.2, 12, 72), coreRing2Mat);
-  coreRing2.rotation.x = -Math.PI * 0.32;
-  coreRing2.rotation.y = Math.PI * 0.22;
+    const coreRing2Mat = new THREE.MeshBasicMaterial({
+      color: coreAccent,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    coreRing2 = new THREE.Mesh(new THREE.TorusGeometry(37, 0.2, 12, 72), coreRing2Mat);
+    coreRing2.rotation.x = -Math.PI * 0.32;
+    coreRing2.rotation.y = Math.PI * 0.22;
 
-  coreMats = [
-    { mat: coreInnerMat, maxOp: 0.42 },
-    { mat: coreShellMat, maxOp: 0.38 },
-    { mat: coreRing1Mat, maxOp: 0.5 },
-    { mat: coreRing2Mat, maxOp: 0.36 },
-  ];
-  coreGroup.add(coreInner, coreShell, coreRing1, coreRing2);
+    coreMats = [
+      { mat: coreInnerMat, maxOp: 0.42, isAccent: true },
+      { mat: coreShellMat, maxOp: 0.38, isAccent: true },
+      { mat: coreRing1Mat, maxOp: 0.5, isAccent: true },
+      { mat: coreRing2Mat, maxOp: 0.36, isAccent: true },
+    ];
+    coreGroup.add(coreInner, coreShell, coreRing1, coreRing2);
+  }
   fieldGroup.add(coreGroup);
 
   setLoad(1);
@@ -1315,8 +1466,8 @@ function pickCardAt(clientX, clientY) {
   );
   raycaster.setFromCamera(ndc, camera);
   const visible = laneMeshes.filter((m) => m.visible);
-  const hits = raycaster.intersectObjects(visible, false);
-  if (hits.length > 0 && hits[0].distance < 320) {
+  const hits = raycaster.intersectObjects(visible, true);
+  if (hits.length > 0 && hits[0].distance < 320 && hits[0].object.userData?.work) {
     return hits[0].object.userData;
   }
   return null;
@@ -1486,6 +1637,17 @@ function tick(now) {
       portraitRim.rotation.y = portraitPlane.rotation.y * 1.1;
       portraitRim.rotation.x = portraitPlane.rotation.x * 1.1;
     }
+    if (portraitHalo) {
+      const haloFade = 1 - THREE.MathUtils.smoothstep(scrollMix, 0.02, 0.42);
+      const soft = cloudMat ? cloudMat.uniforms.uSoft.value : 0;
+      portraitHalo.visible = haloFade > 0.01;
+      portraitHalo.rotation.z = now * 0.00018;
+      portraitHalo.rotation.y = portraitPlane.rotation.y * 0.65;
+      portraitHalo.rotation.x = portraitPlane.rotation.x * 0.65;
+      portraitHaloMats.forEach((h) => {
+        h.mat.opacity = haloFade * h.maxOp * (1 - soft * 0.45);
+      });
+    }
   }
   if (networkMat && networkLines) {
     const baseOp = currentTheme === "light" ? 0.10 : 0.11;
@@ -1505,11 +1667,21 @@ function tick(now) {
       coreMats.forEach((c) => {
         c.mat.opacity = coreVis * c.maxOp * (1 - soft * 0.45);
       });
-      coreInner.rotation.y = now * 0.0004;
-      coreShell.rotation.y = -now * 0.00035;
-      coreShell.rotation.x = now * 0.0002;
-      coreRing1.rotation.z = now * 0.0005;
-      coreRing2.rotation.z = -now * 0.0004;
+      if (coreInner) coreInner.rotation.y = now * 0.00045;
+      if (coreShell) {
+        coreShell.rotation.y = -now * 0.00035;
+        coreShell.rotation.x = now * 0.0002;
+      }
+      if (coreRing1) coreRing1.rotation.z = now * 0.0005;
+      if (coreRing2) coreRing2.rotation.z = -now * 0.0004;
+      if (coreRing3) coreRing3.rotation.y = now * 0.00032;
+      coreSats.forEach((s, idx) => {
+        s.rotation.y = now * 0.001 + idx;
+        s.position.y += Math.sin(now * 0.002 + idx * 1.1) * 0.015;
+      });
+      coreLight.intensity = 2.0 * coreVis * (1 - soft * 0.4);
+    } else {
+      coreLight.intensity = 0;
     }
   }
 
@@ -1536,10 +1708,17 @@ function tick(now) {
       THREE.MathUtils.smoothstep(d, 10, 42) *
       (1 - THREE.MathUtils.smoothstep(d, 360, 560));
     const op = vis * THREE.MathUtils.smoothstep(scrollMix, 0.05, 0.55);
-    if (Array.isArray(m.material)) {
+    if (m.userData && m.userData.faceMat) {
+      m.userData.faceMat.opacity = op;
+      if (m.userData.frameMats) {
+        m.userData.frameMats.forEach((fm) => {
+          fm.mat.opacity = op * fm.maxOp;
+        });
+      }
+    } else if (Array.isArray(m.material)) {
       m.material[4].opacity = op;
       m.material[0].opacity = op * 0.92;
-    } else {
+    } else if (m.material) {
       m.material.opacity = op;
     }
     m.visible = op > 0.01;
@@ -1563,9 +1742,9 @@ function tick(now) {
     raycaster.setFromCamera(mouseNDC, camera);
     const hits = raycaster.intersectObjects(
       laneMeshes.filter((m) => m.visible),
-      false
+      true
     );
-    if (hits.length > 0 && hits[0].distance < 240) {
+    if (hits.length > 0 && hits[0].distance < 240 && hits[0].object.userData?.work) {
       hoveredWork = hits[0].object.userData;
       canvas.classList.add("hot");
       hudEl.hidden = false;
@@ -1941,15 +2120,32 @@ function applyTheme(theme) {
     cloudMat.needsUpdate = true;
     if (oldAtlas && oldAtlas.dispose) oldAtlas.dispose();
   }
+  const accentHex = currentTheme === "light" ? 0x087f94 : 0x2fd4e4;
+  hemiLight.intensity = currentTheme === "light" ? 1.45 : 1.1;
+  hemiLight.groundColor.setHex(currentTheme === "light" ? 0xdde6ee : 0x162233);
+  rimLight.color.setHex(accentHex);
+  coreLight.color.setHex(accentHex);
   if (networkMat) {
-    networkMat.color.setHex(currentTheme === "light" ? 0x087f94 : 0x2fd4e4);
+    networkMat.color.setHex(accentHex);
   }
   if (portraitRimMat) {
-    portraitRimMat.uniforms.uColor.value.setHex(currentTheme === "light" ? 0x087f94 : 0x2fd4e4);
+    portraitRimMat.uniforms.uColor.value.setHex(accentHex);
+  }
+  if (portraitHaloMats.length) {
+    portraitHaloMats.forEach((h) => {
+      if (h.isAccent) {
+        h.mat.color.setHex(accentHex);
+        if (h.mat.emissive) h.mat.emissive.setHex(accentHex);
+      }
+    });
   }
   if (coreMats.length) {
-    const hex = currentTheme === "light" ? 0x087f94 : 0x2fd4e4;
-    coreMats.forEach((c) => c.mat.color.setHex(hex));
+    coreMats.forEach((c) => {
+      if (c.isAccent) {
+        c.mat.color.setHex(accentHex);
+        if (c.mat.emissive) c.mat.emissive.setHex(accentHex);
+      }
+    });
   }
 }
 
@@ -2073,7 +2269,8 @@ function applyLang(lang, redrawCards = true) {
   if (redrawCards && laneMeshes.length) {
     laneMeshes.forEach((m, i) => {
       const lw = localizeWork(WORKS[i], currentLang);
-      const faceMat = Array.isArray(m.material) ? m.material[4] : m.material;
+      const faceMat = m.userData?.faceMat || (Array.isArray(m.material) ? m.material[4] : m.material);
+      if (!faceMat) return;
       const oldMap = faceMat.map;
       faceMat.map = drawWorkCardTexture(lw, savedLogos);
       faceMat.needsUpdate = true;
