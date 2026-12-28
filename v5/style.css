@@ -103,6 +103,10 @@ html[data-theme="light"] .o-logo { background: rgba(255, 255, 255, 0.92); border
   transition: transform 0.18s ease, background 0.2s ease;
 }
 .pill-btn:hover { transform: scale(1.06); }
+.sfx-btn .sfx-x { display: none; }
+.sfx-btn.muted { opacity: 0.52; }
+.sfx-btn.muted .sfx-wave { display: none; }
+.sfx-btn.muted .sfx-x { display: inline; }
 
 /* LTR mirror for drawer & flybar when language is English */
 html[dir="ltr"] .box { right: auto; left: var(--pad); transform: translateX(-40px); }

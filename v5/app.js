@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 import { PROFILE, ABOUT, WORKS, AI_TOOLS, PLATFORMS, CERTS, BRAND_TILES } from "./data.js";
 import { UI, ABOUT_EN, localizeWork } from "./i18n.js";
+import { sfx } from "./sfx.js";
 
 let currentLang = (() => {
   try { return localStorage.getItem("islam_lang") === "en" ? "en" : "ar"; } catch { return "ar"; }
@@ -1508,7 +1509,8 @@ canvas.addEventListener("click", (e) => {
     return;
   }
   if (hoveredCore || pickCoreAt(e.clientX, e.clientY)) {
-    setBoxView("contact");
+    sfx.core();
+    setBoxView("contact", true);
   }
 });
 
@@ -1789,6 +1791,8 @@ function tick(now) {
   // Raycast lane cards & interactive AI Core on hover while flying
   if (currentScroll > 65 && viewState === "closed" && innerWidth > 640) {
     if ((pointerDirty || Math.abs(scrollVel) > 0.2) && (now - lastRaycastT > 50)) {
+      const prevHoveredId = hoveredWork?.work?.id || null;
+      const prevHoveredCore = hoveredCore;
       pointerDirty = false;
       lastRaycastT = now;
     raycaster.setFromCamera(mouseNDC, camera);
@@ -1799,6 +1803,7 @@ function tick(now) {
     if (hits.length > 0 && hits[0].distance < 240 && hits[0].object.userData?.work) {
       hoveredWork = hits[0].object.userData;
       hoveredCore = false;
+      if (hoveredWork.work.id !== prevHoveredId) sfx.hover();
       canvas.classList.add("hot");
       hudEl.hidden = false;
       hudLabel.textContent = `${hoveredWork.work.index} · ${hoveredWork.work.title}`;
@@ -1809,6 +1814,7 @@ function tick(now) {
       if (cHits.length > 0 && cHits[0].distance < 340) {
         hoveredWork = null;
         hoveredCore = true;
+        if (!prevHoveredCore) sfx.hover();
         canvas.classList.add("hot");
         hudEl.hidden = false;
         hudLabel.textContent = currentLang === "en" ? "CORE · Contact Me" : "النواة · تواصل معي";
@@ -1840,12 +1846,14 @@ function tick(now) {
 requestAnimationFrame(tick);
 
 // ---------- 8. Drawer / Views / Navigation ----------
-function setBoxView(v) {
+function setBoxView(v, silent = false) {
+  const prevView = viewState;
   viewState = v;
   boxEl.setAttribute("data-view", v);
   const open = v !== "closed";
   document.body.classList.toggle("boxed", open);
   document.body.classList.toggle("side", open);
+  if (!silent && open && prevView === "closed") sfx.open();
   if (!open) {
     hudEl.hidden = true;
     if (history.replaceState) history.replaceState(null, "", location.pathname);
@@ -1853,7 +1861,8 @@ function setBoxView(v) {
 }
 
 function closeBox() {
-  setBoxView("closed");
+  if (viewState !== "closed") sfx.close();
+  setBoxView("closed", true);
 }
 
 // ---------- Animated SVG/HTML visual stages for glass drawer sub-cards ----------
@@ -2375,6 +2384,19 @@ function applyLang(lang, redrawCards = true, persist = false) {
   }
   const _title = currentTheme === "light" ? UI[currentLang].themeDarkTitle : UI[currentLang].themeLightTitle;
   ["#theme-toggle", "#theme-toggle-m"].forEach((s) => { const b = $(s); if (b) b.title = _title; });
+  syncSfxButtons();
+}
+
+function syncSfxButtons() {
+  const on = sfx.isEnabled();
+  const title = on ? UI[currentLang].sfxOnTitle : UI[currentLang].sfxOffTitle;
+  ["#sfx-toggle", "#sfx-toggle-m"].forEach((s) => {
+    const b = $(s);
+    if (!b) return;
+    b.classList.toggle("muted", !on);
+    b.setAttribute("aria-pressed", String(on));
+    b.title = title;
+  });
 }
 
 // ---------- Quick-Jump 3D Flight Rail ----------
@@ -2392,6 +2414,7 @@ function buildFlightRail() {
     btn.title = label;
     btn.innerHTML = `<span class="rail-tip">${label}</span><i></i>`;
     btn.addEventListener("click", () => {
+      sfx.click();
       closeBox();
       targetScroll = clampScroll(target);
     });
@@ -2416,6 +2439,7 @@ function updateRailActive(scroll, progress, cardIdx) {
   else if (progress > 0.94) idx = WORKS.length + 1;
   else idx = Math.min(WORKS.length, Math.max(1, cardIdx + 1));
   if (idx === activeRailIdx) return;
+  if (activeRailIdx !== -1) sfx.tick(idx);
   activeRailIdx = idx;
   Array.from(rail.children).forEach((el, i) => {
     el.classList.toggle("active", i === idx);
@@ -2423,10 +2447,13 @@ function updateRailActive(scroll, progress, cardIdx) {
 }
 
 ["#lang-toggle", "#lang-toggle-m"].forEach((s) =>
-  $(s)?.addEventListener("click", () => applyLang(currentLang === "ar" ? "en" : "ar", true, true))
+  $(s)?.addEventListener("click", () => { sfx.click(); applyLang(currentLang === "ar" ? "en" : "ar", true, true); })
 );
 ["#theme-toggle", "#theme-toggle-m"].forEach((s) =>
-  $(s)?.addEventListener("click", () => applyTheme(currentTheme === "dark" ? "light" : "dark", true))
+  $(s)?.addEventListener("click", () => { sfx.click(); applyTheme(currentTheme === "dark" ? "light" : "dark", true); })
+);
+["#sfx-toggle", "#sfx-toggle-m"].forEach((s) =>
+  $(s)?.addEventListener("click", () => { sfx.toggle(); syncSfxButtons(); })
 );
 
 window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", (e) => {
@@ -2439,13 +2466,16 @@ applyLang(currentLang, false, false);
 // Wire nav controls
 $("#home").addEventListener("click", (e) => {
   e.preventDefault();
+  if (targetScroll > 20 || currentScroll > 20) sfx.launch(true); else sfx.click();
   targetScroll = 0;
   closeBox();
 });
 $("#start").addEventListener("click", () => {
+  sfx.launch(false);
   targetScroll = clampScroll(CAM_Z - LANE_START_Z - 90);
 });
 $("#back").addEventListener("click", () => {
+  if (targetScroll > 20 || currentScroll > 20) sfx.launch(true); else sfx.click();
   targetScroll = 0;
   closeBox();
 });
@@ -2455,12 +2485,14 @@ $("#now").addEventListener("click", () => {
 
 $("#selected-open").addEventListener("click", () => setBoxView("selected"));
 $("#work-open").addEventListener("click", () => {
+  sfx.launch(false);
   closeBox();
   targetScroll = clampScroll(CAM_Z - LANE_START_Z - 90);
 });
 $("#about-open").addEventListener("click", () => setBoxView("about"));
 $("#contact-open").addEventListener("click", () => setBoxView("contact"));
 $("#sel-all")?.addEventListener("click", () => {
+  sfx.launch(false);
   closeBox();
   targetScroll = clampScroll(CAM_Z - LANE_START_Z - 90);
 });
@@ -2497,6 +2529,7 @@ $("#p-copy").addEventListener("click", async () => {
     document.execCommand("copy");
     ta.remove();
   }
+  sfx.success();
   $("#p-copy").classList.add("done");
   toastEl.classList.add("on");
   setTimeout(() => {
@@ -2513,6 +2546,7 @@ function setMenu(open) {
 }
 menuBtn.addEventListener("click", (e) => {
   e.stopPropagation();
+  sfx.click();
   setMenu(mnav.hidden);
 });
 mnav.querySelectorAll("button[data-go]").forEach((b) =>
@@ -2563,6 +2597,7 @@ cform.addEventListener("submit", (e) => {
     .join("\n");
 
   const waUrl = `${PROFILE.whatsappBase}?text=${encodeURIComponent(text)}`;
+  sfx.success();
   $("#c-name").textContent = name ? ` ${name}` : "";
   $("#c-wa-link").href = waUrl;
   cform.hidden = true;
@@ -2586,7 +2621,7 @@ function applyInitialQuery() {
 // Safety net: never leave the loader stuck on slow networks or edge errors
 setTimeout(() => loaderEl.classList.add("done"), 5000);
 
-document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(rafId); rafId = 0; } else if (!rafId) { lastT = performance.now(); rafId = requestAnimationFrame(tick); } });
+document.addEventListener("visibilitychange", () => { sfx.setHidden(document.hidden); if (document.hidden) { cancelAnimationFrame(rafId); rafId = 0; } else if (!rafId) { lastT = performance.now(); rafId = requestAnimationFrame(tick); } });
 
 initScene().catch((err) => {
   console.error("Failed to initialize 3D cosmos:", err);
