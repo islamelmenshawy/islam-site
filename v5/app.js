@@ -865,6 +865,8 @@ let networkLines = null;
 let networkMat = null;
 let portraitPlane = null;
 let portraitMat = null;
+let portraitRim = null;
+let portraitRimMat = null;
 
 async function waitFonts() {
   if (!document.fonts || !document.fonts.ready) return;
@@ -899,7 +901,8 @@ async function initScene() {
   const allCells = portraitCells.concat(tunnelCells);
   setLoad(0.8);
 
-  const planeGeo = new THREE.PlaneGeometry(1, 1);
+  // True 3D thick icon chips (BoxGeometry with front/back faces + shaded 3D sides)
+  const planeGeo = new THREE.BoxGeometry(1, 1, 0.14);
   const count = allCells.length;
   const aTile = new Float32Array(count);
   const aTint = new Float32Array(count * 3);
@@ -929,6 +932,8 @@ async function initScene() {
       varying float vLum;
       varying float vFade;
       varying float vTunnel;
+      varying float vIsSide;
+      varying float vShade;
       void main() {
         vec4 mv = viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
         float d = -mv.z;
@@ -945,6 +950,9 @@ async function initScene() {
         vTint = aTint;
         vLum = aLum;
         vTunnel = aTunnel;
+        vIsSide = abs(normal.z) < 0.5 ? 1.0 : 0.0;
+        vec3 nrm = normalize(mat3(modelMatrix * instanceMatrix) * normal);
+        vShade = 0.65 + 0.35 * max(dot(nrm, normalize(vec3(0.4, 0.7, 1.0))), 0.0);
         gl_Position = projectionMatrix * mv;
       }
     `,
@@ -958,10 +966,13 @@ async function initScene() {
       varying float vLum;
       varying float vFade;
       varying float vTunnel;
+      varying float vIsSide;
+      varying float vShade;
       void main() {
         vec2 q = abs(vLocal - 0.5) - vec2(0.5 - 0.14);
         float dist = length(max(q, 0.0)) - 0.14;
-        float alpha = (1.0 - smoothstep(-0.02, 0.02, dist)) * vFade;
+        float roundMask = mix(1.0 - smoothstep(-0.02, 0.02, dist), 1.0, vIsSide);
+        float alpha = roundMask * vFade;
         // zero mosaic occlusion at rest so the real photo is 100% crisp; burst vivid on scroll
         alpha *= mix(smoothstep(0.04, 0.36, uMix), 1.0, vTunnel);
         if (alpha < 0.02) discard;
@@ -969,7 +980,9 @@ async function initScene() {
         // at rest (uMix=0): crisp, bright portrait with subtle micro-card mosaic texture
         vec3 texMod = mix(vec3(1.0), tex * 1.35, 0.38);
         vec3 portraitCol = vTint * texMod * (0.55 + 0.65 * vLum);
-        vec3 col = mix(portraitCol, tex * 0.96, clamp(uMix * 1.45 + vTunnel, 0.0, 1.0));
+        vec3 faceCol = mix(portraitCol, tex * 0.96, clamp(uMix * 1.45 + vTunnel, 0.0, 1.0));
+        vec3 sideCol = mix(faceCol * 0.55, vec3(0.18, 0.83, 0.89), 0.32) * vShade;
+        vec3 col = mix(faceCol * (0.82 + 0.18 * vShade), sideCol, vIsSide);
         col *= mix(1.0, 0.42, uSoft);
         gl_FragColor = vec4(col, alpha);
       }
@@ -980,8 +993,18 @@ async function initScene() {
   for (let i = 0; i < count; i++) {
     const c = allCells[i];
     dummy.position.set(c.x, c.y, c.z);
-    dummy.rotation.set(0, 0, 0);
-    dummy.scale.set(c.s * 1.06, c.s * 0.96, 1);
+    if (c.isTunnel) {
+      // Subtle 3D tilt so floating icon chips catch light and show depth
+      dummy.rotation.set(
+        (rand() - 0.5) * 0.46,
+        (rand() - 0.5) * 0.58,
+        (rand() - 0.5) * 0.24
+      );
+      dummy.scale.set(c.s * 1.06, c.s * 0.96, c.s * 1.0);
+    } else {
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(c.s * 1.06, c.s * 0.96, c.s * 0.6);
+    }
     dummy.updateMatrix();
     cloudMesh.setMatrixAt(i, dummy.matrix);
     aTile[i] = c.tile;
@@ -1051,22 +1074,66 @@ async function initScene() {
       }
     `,
   });
+  // 3D depth rim silhouette behind the portrait for true parallax relief
+  portraitRimMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    uniforms: {
+      uTex: { value: pTex },
+      uMix: { value: 0 },
+      uColor: { value: new THREE.Color(currentTheme === "light" ? 0x087f94 : 0x2fd4e4) },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uTex;
+      uniform float uMix;
+      uniform vec3 uColor;
+      varying vec2 vUv;
+      void main() {
+        float a = texture2D(uTex, vUv).a;
+        float bottomFade = smoothstep(0.0, 0.16, vUv.y);
+        float scrollFade = 1.0 - smoothstep(0.0, 0.36, uMix);
+        float outA = a * bottomFade * scrollFade * 0.28;
+        if (outA < 0.01) discard;
+        gl_FragColor = vec4(uColor, outA);
+      }
+    `,
+  });
+  portraitRim = new THREE.Mesh(new THREE.PlaneGeometry(pViewW * 1.03, pViewH * 1.03), portraitRimMat);
+  portraitRim.position.set(0, -0.02 * pViewH, -16);
+  portraitRim.renderOrder = 9;
+  fieldGroup.add(portraitRim);
+
   portraitPlane = new THREE.Mesh(new THREE.PlaneGeometry(pViewW, pViewH), portraitMat);
   portraitPlane.position.set(0, -0.02 * pViewH, 0);
   portraitPlane.renderOrder = 10;
   fieldGroup.add(portraitPlane);
 
-  // Build 11 featured lane cards along the center flight corridor
-  const cardGeo = new THREE.PlaneGeometry(46, 34.5);
+  // Build 12 thick 3D slab lane cards along the center flight corridor
+  const cardGeo = new THREE.BoxGeometry(46, 34.5, 2.2);
   WORKS.forEach((rawWork, i) => {
     const work = localizeWork(rawWork, currentLang);
     const tex = drawWorkCardTexture(work, loadedLogos);
-    const mat = new THREE.MeshBasicMaterial({
+    const faceMat = new THREE.MeshBasicMaterial({
       map: tex,
       transparent: true,
       opacity: 1,
     });
-    const mesh = new THREE.Mesh(cardGeo, mat);
+    const edgeColor = new THREE.Color(work.accent.glow).multiplyScalar(0.55);
+    const edgeMat = new THREE.MeshBasicMaterial({
+      color: edgeColor,
+      transparent: true,
+      opacity: 0.9,
+    });
+    // BoxGeometry material order: +x, -x, +y, -y, +z (front), -z (back)
+    const mesh = new THREE.Mesh(cardGeo, [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]);
     const z = LANE_START_Z - i * LANE_STEP;
     const x = i === 0 ? 0 : Math.sin(i * 1.45) * 18;
     const y = i === 0 ? 1.5 : Math.cos(i * 1.15) * 8;
@@ -1336,6 +1403,17 @@ function tick(now) {
     portraitMat.uniforms.uMix.value = scrollMix;
     portraitMat.uniforms.uSoft.value = cloudMat ? cloudMat.uniforms.uSoft.value : 0;
     portraitPlane.visible = scrollMix < 0.45;
+    // Gentle 3D tilt relief on the portrait following pointer
+    portraitPlane.rotation.y += (pointer.x * 0.14 * (1 - scrollMix) - portraitPlane.rotation.y) * (1 - Math.exp(-dt * 5));
+    portraitPlane.rotation.x += (-pointer.y * 0.08 * (1 - scrollMix) - portraitPlane.rotation.x) * (1 - Math.exp(-dt * 5));
+    if (portraitRim && portraitRimMat) {
+      portraitRimMat.uniforms.uMix.value = scrollMix;
+      portraitRim.visible = scrollMix < 0.45;
+      portraitRim.position.x = -pointer.x * 5.5;
+      portraitRim.position.y = portraitPlane.position.y + pointer.y * 3.0;
+      portraitRim.rotation.y = portraitPlane.rotation.y * 1.1;
+      portraitRim.rotation.x = portraitPlane.rotation.x * 1.1;
+    }
   }
   if (networkMat && networkLines) {
     const baseOp = currentTheme === "light" ? 0.24 : 0.28;
@@ -1357,14 +1435,23 @@ function tick(now) {
   let bestDist = Infinity;
   laneMeshes.forEach((m, i) => {
     const d = camZ - m.position.z;
-    // gentle floating motion
-    m.position.y = m.userData.baseY + Math.sin(now * 0.001 + i) * 0.85;
+    // gentle 3D floating motion + tilt showing real slab thickness
+    m.position.y = m.userData.baseY + Math.sin(now * 0.001 + i) * 0.9;
+    m.rotation.y = Math.sin(now * 0.0007 + i * 1.3) * 0.16 + pointer.x * 0.12;
+    m.rotation.x = Math.cos(now * 0.0006 + i * 0.9) * 0.06 - pointer.y * 0.07;
+    m.rotation.z = Math.sin(now * 0.0005 + i) * 0.02;
     // softly fade cards very close or behind
     const vis =
       THREE.MathUtils.smoothstep(d, 10, 42) *
       (1 - THREE.MathUtils.smoothstep(d, 360, 560));
-    m.material.opacity = vis * THREE.MathUtils.smoothstep(scrollMix, 0.05, 0.55);
-    m.visible = m.material.opacity > 0.01;
+    const op = vis * THREE.MathUtils.smoothstep(scrollMix, 0.05, 0.55);
+    if (Array.isArray(m.material)) {
+      m.material[4].opacity = op;
+      m.material[0].opacity = op * 0.92;
+    } else {
+      m.material.opacity = op;
+    }
+    m.visible = op > 0.01;
     if (d > 14 && d < bestDist) {
       bestDist = d;
       bestIdx = i;
@@ -1766,6 +1853,9 @@ function applyTheme(theme) {
   if (networkMat) {
     networkMat.color.setHex(currentTheme === "light" ? 0x087f94 : 0x2fd4e4);
   }
+  if (portraitRimMat) {
+    portraitRimMat.uniforms.uColor.value.setHex(currentTheme === "light" ? 0x087f94 : 0x2fd4e4);
+  }
 }
 
 function applyLang(lang, redrawCards = true) {
@@ -1888,9 +1978,10 @@ function applyLang(lang, redrawCards = true) {
   if (redrawCards && laneMeshes.length) {
     laneMeshes.forEach((m, i) => {
       const lw = localizeWork(WORKS[i], currentLang);
-      const oldMap = m.material.map;
-      m.material.map = drawWorkCardTexture(lw, savedLogos);
-      m.material.needsUpdate = true;
+      const faceMat = Array.isArray(m.material) ? m.material[4] : m.material;
+      const oldMap = faceMat.map;
+      faceMat.map = drawWorkCardTexture(lw, savedLogos);
+      faceMat.needsUpdate = true;
       if (oldMap && oldMap.dispose) oldMap.dispose();
     });
   }
