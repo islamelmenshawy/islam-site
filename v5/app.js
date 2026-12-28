@@ -1,6 +1,6 @@
 // Islam Elmenshawy — 3D Portrait Cosmos (faithful replica of Vadim Carazan's interactive experience)
 import * as THREE from "three";
-import { PROFILE, ABOUT, WORKS } from "./data.js";
+import { PROFILE, ABOUT, WORKS, BRAND_TILES } from "./data.js";
 
 THREE.ColorManagement.enabled = false;
 
@@ -84,7 +84,16 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function buildAtlas() {
+function drawImageContain(ctx, img, cx, cy, maxW, maxH) {
+  const iw = img.naturalWidth || img.width || 1;
+  const ih = img.naturalHeight || img.height || 1;
+  const scale = Math.min(maxW / iw, maxH / ih);
+  const dw = iw * scale;
+  const dh = ih * scale;
+  ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+}
+
+function buildAtlas(loadedLogos = {}) {
   const cv = document.createElement("canvas");
   cv.width = GRID * TILE_PX;
   cv.height = GRID * TILE_PX;
@@ -106,12 +115,10 @@ function buildAtlas() {
   ];
 
   const labels = [
-    "AI TEAM", "ERP", "POS", "E-COM", "BAYTREE", "IQS",
-    "MANYCHAT", "SHOPIFY", "HUBSPOT", "ZOHO", "MAKE", "SALESFORCE",
+    "AI TEAM", "BAYTREE", "IQS", "5 DAYS", "B2B", "+10 YRS",
     "SIGNALS", "QUALIFY", "OUTREACH", "REPLIES", "FOLLOW-UP", "PIPELINE",
-    "5 DAYS", "B2B", "+10 YRS", "COPILOT", "ANTHROPIC", "MICROSOFT",
-    "VODAFONE", "OSOSS", "EXPANDCART", "YALLA+", "DIALOGFLOW", "WHATSAPP",
-    "SHEETS", "CRM", "UDEMY", "LINKEDIN", "15 MIN", "EG · KSA",
+    "OSOSS", "EXPANDCART", "YALLA+", "15 MIN", "EG · KSA", "CRM",
+    "AI AGENTS", "AUTOMATION",
   ];
 
   for (let i = 0; i < GRID * GRID; i++) {
@@ -119,6 +126,44 @@ function buildAtlas() {
     const gy = Math.floor(i / GRID);
     const x = gx * TILE_PX;
     const y = gy * TILE_PX;
+
+    // Use real official brand logos for the first BRAND_TILES.length tiles (16 tiles)
+    const brand = i < BRAND_TILES.length ? BRAND_TILES[i] : null;
+    const logoImg = brand ? loadedLogos[brand.logo] : null;
+    if (brand && logoImg) {
+      const grad = ctx.createLinearGradient(x, y, x + TILE_PX, y + TILE_PX);
+      grad.addColorStop(0, brand.bg);
+      grad.addColorStop(1, "#090a0d");
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, TILE_PX, TILE_PX);
+
+      ctx.save();
+      ctx.strokeStyle = brand.accent + "44";
+      ctx.lineWidth = 4;
+      roundRect(ctx, x + 10, y + 10, TILE_PX - 20, TILE_PX - 20, 26);
+      ctx.stroke();
+
+      const rg = ctx.createRadialGradient(
+        x + TILE_PX / 2, y + TILE_PX * 0.42, 8,
+        x + TILE_PX / 2, y + TILE_PX * 0.42, 95
+      );
+      rg.addColorStop(0, brand.accent + "30");
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(x, y, TILE_PX, TILE_PX);
+
+      drawImageContain(ctx, logoImg, x + TILE_PX / 2, y + TILE_PX * 0.42, 94, 94);
+
+      ctx.fillStyle = "#F2F2F2";
+      ctx.font = "700 22px 'Cairo', 'Inter', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(brand.name, x + TILE_PX / 2, y + TILE_PX * 0.78);
+      ctx.restore();
+      continue;
+    }
+
+    const label = labels[(i - BRAND_TILES.length) % labels.length];
     const [bg, ac, fg] = palettes[i % palettes.length];
     const grad = ctx.createLinearGradient(x, y, x + TILE_PX, y + TILE_PX);
     grad.addColorStop(0, bg);
@@ -126,7 +171,6 @@ function buildAtlas() {
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, TILE_PX, TILE_PX);
 
-    // geometric motif per tile
     ctx.save();
     ctx.beginPath();
     ctx.rect(x, y, TILE_PX, TILE_PX);
@@ -195,11 +239,11 @@ function buildAtlas() {
     }
 
     ctx.globalAlpha = 1;
-    ctx.fillStyle = motif === 4 ? fg : fg;
+    ctx.fillStyle = fg;
     ctx.font = "800 28px 'Cairo', 'Inter', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(labels[i], x + TILE_PX / 2, y + TILE_PX / 2);
+    ctx.fillText(label, x + TILE_PX / 2, y + TILE_PX / 2);
 
     ctx.restore();
   }
@@ -431,9 +475,18 @@ async function waitFonts() {
 async function initScene() {
   setLoad(0.1);
   await waitFonts();
-  setLoad(0.2);
-  const atlasTex = buildAtlas();
-  setLoad(0.35);
+  setLoad(0.18);
+  const loadedLogos = {};
+  await Promise.allSettled(
+    BRAND_TILES.map(async (b) => {
+      try {
+        loadedLogos[b.logo] = await loadImage(b.logo);
+      } catch {}
+    })
+  );
+  setLoad(0.28);
+  const atlasTex = buildAtlas(loadedLogos);
+  setLoad(0.4);
 
   const portraitImg = await loadImage("assets/portrait-880.jpg");
   setLoad(0.65);
@@ -967,7 +1020,11 @@ function openWork(work, fly = true) {
     ul.className = "d-grid";
     work.gridItems.forEach((g) => {
       const li = document.createElement("li");
-      li.innerHTML = `<strong>${g.name}</strong><span>${g.sub || ""}</span>`;
+      li.innerHTML = `${
+        g.logo
+          ? `<span class="g-ico"><img src="${g.logo}" alt="${g.name}" loading="lazy"></span>`
+          : ""
+      }<div class="g-txt"><strong>${g.name}</strong><span>${g.sub || ""}</span></div>`;
       ul.appendChild(li);
     });
     detailsEl.appendChild(ul);

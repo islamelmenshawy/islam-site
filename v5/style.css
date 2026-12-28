@@ -442,13 +442,36 @@ body.far .flybar > * { pointer-events: auto; }
   gap: 8px;
 }
 .d-grid li {
-  padding: 11px 12px;
+  padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.04);
   display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+}
+.d-grid .g-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 6px;
+}
+.d-grid .g-ico img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.d-grid .g-txt {
+  display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
+  min-width: 0;
 }
 .d-grid strong { font-size: 13.5px; color: var(--ink); font-weight: 600; direction: ltr; text-align: right; }
 .d-grid span { font-size: 11.5px; color: var(--mute); }

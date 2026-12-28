@@ -58,27 +58,46 @@ export const STAGES = [
 ];
 
 export const PLATFORMS = [
-  { name: "ManyChat", tag: "أتمتة" },
-  { name: "Salesforce", tag: "CRM" },
-  { name: "HubSpot", tag: "CRM" },
-  { name: "Zoho CRM", tag: "CRM" },
-  { name: "Make", tag: "أتمتة" },
-  { name: "ERP/POS", tag: "أنظمة" },
-  { name: "Google Sheets", tag: "بيانات" },
-  { name: "WhatsApp Business", tag: "تواصل" },
-  { name: "Shopify", tag: "متاجر" },
-  { name: "Dialogflow", tag: "بوتس" },
-  { name: "Microsoft Copilot", tag: "AI" },
-  { name: "Vodafone Business", tag: "حلول أعمال" },
+  { name: "ManyChat", tag: "أتمتة", logo: "assets/logos/lg-manychat.png" },
+  { name: "Salesforce", tag: "CRM", logo: "assets/logos/salesforce.svg" },
+  { name: "HubSpot", tag: "CRM", logo: "assets/logos/hubspot.svg" },
+  { name: "Zoho CRM", tag: "CRM", logo: "assets/logos/zoho.svg" },
+  { name: "Make", tag: "أتمتة", logo: "assets/logos/make.svg" },
+  { name: "ERP/POS", tag: "أنظمة", logo: "assets/logos/erp-pos.svg" },
+  { name: "Google Sheets", tag: "بيانات", logo: "assets/logos/googlesheets.svg" },
+  { name: "WhatsApp Business", tag: "تواصل", logo: "assets/logos/whatsapp.svg" },
+  { name: "Shopify", tag: "متاجر", logo: "assets/logos/shopify.svg" },
+  { name: "Dialogflow", tag: "بوتس", logo: "assets/logos/dialogflow.svg" },
+  { name: "Microsoft Copilot", tag: "AI", logo: "assets/logos/fav-copilot.png" },
+  { name: "Vodafone Business", tag: "حلول أعمال", logo: "assets/logos/vodafone.svg" },
 ];
 
 export const CERTS = [
-  { name: "Anthropic", sub: "AI" },
-  { name: "Microsoft", sub: "Copilot & Cloud" },
-  { name: "Make", sub: "Automation" },
-  { name: "Udemy", sub: "Courses" },
-  { name: "LinkedIn", sub: "Learning" },
-  { name: "Vodafone", sub: "Digital Business Essentials" },
+  { name: "Anthropic", sub: "AI", logo: "assets/logos/anthropic.svg" },
+  { name: "Microsoft", sub: "Copilot & Cloud", logo: "assets/logos/microsoft.svg" },
+  { name: "Make", sub: "Automation", logo: "assets/logos/make.svg" },
+  { name: "Udemy", sub: "Courses", logo: "assets/logos/udemy.svg" },
+  { name: "LinkedIn", sub: "Learning", logo: "assets/logos/linkedin.svg" },
+  { name: "Vodafone", sub: "Digital Business Essentials", logo: "assets/logos/vodafone.svg" },
+];
+
+export const BRAND_TILES = [
+  { name: "ManyChat", logo: "assets/logos/lg-manychat.png", bg: "#0E1722", accent: "#0084FF" },
+  { name: "Salesforce", logo: "assets/logos/salesforce.svg", bg: "#0B1B2B", accent: "#00A1E0" },
+  { name: "HubSpot", logo: "assets/logos/hubspot.svg", bg: "#221512", accent: "#FF7A59" },
+  { name: "Zoho CRM", logo: "assets/logos/zoho.svg", bg: "#241314", accent: "#E42527" },
+  { name: "Make", logo: "assets/logos/make.svg", bg: "#1B1228", accent: "#A855F7" },
+  { name: "ERP/POS", logo: "assets/logos/erp-pos.svg", bg: "#0B1E26", accent: "#2FD4E4" },
+  { name: "Sheets", logo: "assets/logos/googlesheets.svg", bg: "#0E2116", accent: "#34A853" },
+  { name: "WhatsApp", logo: "assets/logos/whatsapp.svg", bg: "#0B2418", accent: "#25D366" },
+  { name: "Shopify", logo: "assets/logos/shopify.svg", bg: "#162210", accent: "#95BF47" },
+  { name: "Dialogflow", logo: "assets/logos/dialogflow.svg", bg: "#24180B", accent: "#FF9800" },
+  { name: "Copilot", logo: "assets/logos/fav-copilot.png", bg: "#141A29", accent: "#60A5FA" },
+  { name: "Vodafone", logo: "assets/logos/vodafone.svg", bg: "#240C0E", accent: "#E60000" },
+  { name: "Anthropic", logo: "assets/logos/anthropic.svg", bg: "#1E1B18", accent: "#F2F2F2" },
+  { name: "Microsoft", logo: "assets/logos/microsoft.svg", bg: "#141820", accent: "#00A4EF" },
+  { name: "Udemy", logo: "assets/logos/udemy.svg", bg: "#1E1328", accent: "#A435F0" },
+  { name: "LinkedIn", logo: "assets/logos/linkedin.svg", bg: "#0B1829", accent: "#0A66C2" },
 ];
 
 export const FAQS = [
@@ -351,7 +370,7 @@ export const WORKS = [
     summary:
       "أنظمة CRM، أتمتة، شات بوتس، متاجر إلكترونية، وحلول أعمال — مربوطة كلها في دورة مبيعات واحدة.",
     listTitle: "المنصات",
-    gridItems: PLATFORMS.map((p) => ({ name: p.name, sub: p.tag })),
+    gridItems: PLATFORMS.map((p) => ({ name: p.name, sub: p.tag, logo: p.logo })),
     tags: ["CRM", "Automation", "Chatbots", "ERP/POS", "Shopify"],
     ctaLabel: "احجز مكالمة 15 دقيقة",
     ctaHref: PROFILE.whatsappHref,
@@ -373,7 +392,7 @@ export const WORKS = [
     image: null,
     summary: "شهادات معتمدة في الذكاء الاصطناعي، الأتمتة، وحلول الأعمال الرقمية.",
     listTitle: "شهادات من",
-    gridItems: CERTS.map((c) => ({ name: c.name, sub: c.sub })),
+    gridItems: CERTS.map((c) => ({ name: c.name, sub: c.sub, logo: c.logo })),
     tags: ["Anthropic", "Microsoft", "Make", "Udemy", "LinkedIn", "Vodafone"],
     ctaLabel: "افتح السيرة الذاتية",
     ctaHref: PROFILE.cvHref,
