@@ -54,7 +54,18 @@ html[data-theme="light"] .box { background: var(--drawer-bg); border-color: var(
 html[data-theme="light"] .desc, html[data-theme="light"] .body, html[data-theme="light"] .d-list span.tx, html[data-theme="light"] .d-faq p, html[data-theme="light"] .exp-list li, html[data-theme="light"] .c-sub { color: rgba(17, 18, 22, 0.78); }
 html[data-theme="light"] .p-visual.anim-host { background: radial-gradient(circle at 50% 0%, rgba(8, 127, 148, 0.12), rgba(236, 234, 228, 0.95) 75%); border-color: var(--line); }
 html[data-theme="light"] .anim-portrait { background: radial-gradient(circle at 50% 40%, rgba(8, 127, 148, 0.14), rgba(235, 233, 226, 0.95) 75%); }
-html[data-theme="light"] .d-grid li, html[data-theme="light"] .d-faq, html[data-theme="light"] .fq-card, html[data-theme="light"] .rep-card, html[data-theme="light"] .f-step, html[data-theme="light"] .w-tile, html[data-theme="light"] .f-logo, html[data-theme="light"] .kb-col { background: rgba(17, 18, 22, 0.045); border-color: var(--line); }
+html[data-theme="light"] .d-grid li, html[data-theme="light"] .d-faq, html[data-theme="light"] .fq-card, html[data-theme="light"] .rep-card, html[data-theme="light"] .f-step, html[data-theme="light"] .kb-col { background: rgba(17, 18, 22, 0.045); border-color: var(--line); }
+html[data-theme="light"] .w-tile, html[data-theme="light"] .f-logo, html[data-theme="light"] .o-logo, html[data-theme="light"] .d-grid .g-ico {
+  background: #ffffff;
+  border-color: rgba(17, 18, 22, 0.12);
+  box-shadow: 0 4px 12px rgba(17, 18, 22, 0.08);
+}
+html[data-theme="light"] img[src*="anthropic.svg"],
+html[data-theme="light"] img[src*="notion.svg"],
+html[data-theme="light"] img[src*="github.svg"],
+html[data-theme="light"] img[src*="openai.svg"] {
+  filter: brightness(0.12);
+}
 html[data-theme="light"] .p-cta { background: rgba(17, 18, 22, 0.04); border-color: var(--line); }
 html[data-theme="light"] .p-cta-btn, html[data-theme="light"] .link, html[data-theme="light"] #back, html[data-theme="light"] .copy-link.done, html[data-theme="light"] .chip input:checked + span { background: #111216; color: #fff; border-color: #111216; }
 html[data-theme="light"] #back span { color: #fff; }

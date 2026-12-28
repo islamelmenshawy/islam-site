@@ -103,7 +103,10 @@ function drawImageContain(ctx, img, cx, cy, maxW, maxH) {
   ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
 }
 
-function buildAtlas(loadedLogos = {}) {
+const LIGHT_INVERT_LOGOS = ["anthropic.svg", "notion.svg", "github.svg", "openai.svg"];
+
+function buildAtlas(loadedLogos = {}, theme = currentTheme) {
+  const isLight = theme === "light";
   const cv = document.createElement("canvas");
   cv.width = GRID * TILE_PX;
   cv.height = GRID * TILE_PX;
@@ -137,34 +140,64 @@ function buildAtlas(loadedLogos = {}) {
     const x = gx * TILE_PX;
     const y = gy * TILE_PX;
 
-    // Use real official brand logos for the first BRAND_TILES.length tiles (16 tiles)
+    // Use real official brand logos for the first BRAND_TILES.length tiles (35 tiles)
     const brand = i < BRAND_TILES.length ? BRAND_TILES[i] : null;
     const logoImg = brand ? loadedLogos[brand.logo] : null;
     if (brand && logoImg) {
-      const grad = ctx.createLinearGradient(x, y, x + TILE_PX, y + TILE_PX);
-      grad.addColorStop(0, brand.bg);
-      grad.addColorStop(1, "#090a0d");
-      ctx.fillStyle = grad;
-      ctx.fillRect(x, y, TILE_PX, TILE_PX);
-
       ctx.save();
-      ctx.strokeStyle = brand.accent + "44";
-      ctx.lineWidth = 4;
-      roundRect(ctx, x + 10, y + 10, TILE_PX - 20, TILE_PX - 20, 26);
-      ctx.stroke();
+      if (isLight) {
+        // Crisp white card background in light mode
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(x, y, TILE_PX, TILE_PX);
 
-      const rg = ctx.createRadialGradient(
-        x + TILE_PX / 2, y + TILE_PX * 0.42, 8,
-        x + TILE_PX / 2, y + TILE_PX * 0.42, 95
-      );
-      rg.addColorStop(0, brand.accent + "30");
-      rg.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = rg;
-      ctx.fillRect(x, y, TILE_PX, TILE_PX);
+        const rg = ctx.createRadialGradient(
+          x + TILE_PX / 2, y + TILE_PX * 0.42, 8,
+          x + TILE_PX / 2, y + TILE_PX * 0.42, 110
+        );
+        rg.addColorStop(0, brand.accent + "18");
+        rg.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = rg;
+        ctx.fillRect(x, y, TILE_PX, TILE_PX);
 
-      drawImageContain(ctx, logoImg, x + TILE_PX / 2, y + TILE_PX * 0.42, 94, 94);
+        ctx.strokeStyle = "rgba(17,18,22,0.12)";
+        ctx.lineWidth = 4;
+        roundRect(ctx, x + 8, y + 8, TILE_PX - 16, TILE_PX - 16, 26);
+        ctx.stroke();
 
-      ctx.fillStyle = "#F2F2F2";
+        const needsDarkChip = LIGHT_INVERT_LOGOS.some((f) => brand.logo.endsWith(f));
+        if (needsDarkChip) {
+          ctx.fillStyle = "#141518";
+          roundRect(ctx, x + TILE_PX / 2 - 58, y + TILE_PX * 0.42 - 58, 116, 116, 28);
+          ctx.fill();
+        }
+        drawImageContain(ctx, logoImg, x + TILE_PX / 2, y + TILE_PX * 0.42, needsDarkChip ? 76 : 94, needsDarkChip ? 76 : 94);
+
+        ctx.fillStyle = "#111216";
+      } else {
+        const grad = ctx.createLinearGradient(x, y, x + TILE_PX, y + TILE_PX);
+        grad.addColorStop(0, brand.bg);
+        grad.addColorStop(1, "#090a0d");
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, TILE_PX, TILE_PX);
+
+        ctx.strokeStyle = brand.accent + "44";
+        ctx.lineWidth = 4;
+        roundRect(ctx, x + 10, y + 10, TILE_PX - 20, TILE_PX - 20, 26);
+        ctx.stroke();
+
+        const rg = ctx.createRadialGradient(
+          x + TILE_PX / 2, y + TILE_PX * 0.42, 8,
+          x + TILE_PX / 2, y + TILE_PX * 0.42, 95
+        );
+        rg.addColorStop(0, brand.accent + "30");
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = rg;
+        ctx.fillRect(x, y, TILE_PX, TILE_PX);
+
+        drawImageContain(ctx, logoImg, x + TILE_PX / 2, y + TILE_PX * 0.42, 94, 94);
+
+        ctx.fillStyle = "#F2F2F2";
+      }
       ctx.font = "700 22px 'Cairo', 'Inter', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -816,7 +849,7 @@ async function initScene() {
   );
   savedLogos = loadedLogos;
   setLoad(0.28);
-  const atlasTex = buildAtlas(loadedLogos);
+  const atlasTex = buildAtlas(loadedLogos, currentTheme);
   setLoad(0.4);
 
   const portraitImg = await loadImage("assets/portrait-cutout.png?v=2");
@@ -1672,6 +1705,13 @@ function applyTheme(theme) {
     const b = $(s);
     if (b) { b.textContent = icon; b.title = title; }
   });
+  // Live-rebuild floating 3D icon atlas so light mode immediately shows white-backed cards
+  if (cloudMat && Object.keys(savedLogos).length) {
+    const oldAtlas = cloudMat.uniforms.uAtlas.value;
+    cloudMat.uniforms.uAtlas.value = buildAtlas(savedLogos, currentTheme);
+    cloudMat.needsUpdate = true;
+    if (oldAtlas && oldAtlas.dispose) oldAtlas.dispose();
+  }
 }
 
 function applyLang(lang, redrawCards = true) {
