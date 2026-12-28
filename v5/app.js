@@ -26,12 +26,17 @@ const mnav = $("#mnav");
 const menuBtn = $("#menu-btn");
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const DPR = Math.min(devicePixelRatio || 1, 2);
+const isMobile = matchMedia("(max-width: 860px)").matches || navigator.maxTouchPoints > 1;
+let rafId = 0;
+let pointerDirty = false;
+let lastRaycastT = 0;
+const DPR = Math.min(devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
 const setLoad = (p) => loaderEl.style.setProperty("--p", Math.max(0, Math.min(1, p)).toFixed(3));
 
 // ---------- live Cairo clock ----------
 function updateClock() {
+  if (document.hidden) return;
   const fmt = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Africa/Cairo",
     hour: "2-digit",
@@ -60,7 +65,7 @@ const rand = mulberry32(20261228);
 // ---------- Three.js setup ----------
 const renderer = new THREE.WebGLRenderer({
   canvas,
-  antialias: DPR < 1.5,
+  antialias: !isMobile && DPR < 1.5,
   alpha: true,
   powerPreference: "high-performance",
 });
@@ -116,11 +121,15 @@ function buildStudioEnv(isLight) {
   return rt;
 }
 
+let lastEnvLight = null;
+let lastAtlasTheme = null;
 function updateStudioEnv(isLight) {
+  if (currentEnvRT && lastEnvLight === isLight) return;
   const next = buildStudioEnv(isLight);
   scene.environment = next.texture;
   if (currentEnvRT) currentEnvRT.dispose();
   currentEnvRT = next;
+  lastEnvLight = isLight;
 }
 updateStudioEnv(currentTheme === "light");
 
@@ -232,10 +241,12 @@ const LIGHT_INVERT_LOGOS = ["anthropic.svg", "notion.svg", "github.svg", "openai
 
 function buildAtlas(loadedLogos = {}, theme = currentTheme) {
   const isLight = theme === "light";
+  const atlasScale = isMobile ? 0.625 : 0.875;
   const cv = document.createElement("canvas");
-  cv.width = GRID * TILE_PX;
-  cv.height = GRID * TILE_PX;
+  cv.width = Math.round(GRID * TILE_PX * atlasScale);
+  cv.height = Math.round(GRID * TILE_PX * atlasScale);
   const ctx = cv.getContext("2d");
+  ctx.scale(atlasScale, atlasScale);
 
   const palettes = [
     ["#0A1E3C", "#2FD4E4", "#F3EFE4"],
@@ -742,12 +753,14 @@ function drawCardIllustration(ctx, work, loadedLogos) {
 }
 
 function drawWorkCardTexture(work, loadedLogos = {}) {
+  const texScale = isMobile ? 0.75 : 1;
   const w = 800;
   const h = 600;
   const cv = document.createElement("canvas");
-  cv.width = w;
-  cv.height = h;
+  cv.width = Math.round(w * texScale);
+  cv.height = Math.round(h * texScale);
   const ctx = cv.getContext("2d");
+  if (texScale !== 1) ctx.scale(texScale, texScale);
 
   const { bg1, bg2, glow, ink, badge } = work.accent;
   const g = ctx.createLinearGradient(0, 0, w, h);
@@ -821,11 +834,6 @@ function drawWorkCardTexture(work, loadedLogos = {}) {
   ctx.fillStyle = glow;
   ctx.fillText(UI[currentLang].cardHint, tx, h - 78);
 
-  // Store PNG preview for glass drawer fallback
-  try {
-    workCardDataUrls[work.id] = cv.toDataURL("image/png");
-  } catch {}
-
   const tex = new THREE.CanvasTexture(cv);
   tex.minFilter = THREE.LinearFilter;
   tex.magFilter = THREE.LinearFilter;
@@ -869,8 +877,8 @@ function loadImage(src) {
 }
 
 function samplePortrait(img) {
-  const cols = 88;
-  const rows = 110;
+  const cols = isMobile ? 44 : 64;
+  const rows = isMobile ? 56 : 80;
   const cv = document.createElement("canvas");
   cv.width = cols;
   cv.height = rows;
@@ -1015,57 +1023,120 @@ async function waitFonts() {
   if (!document.fonts || !document.fonts.ready) return;
   await Promise.race([
     document.fonts.ready,
-    new Promise((r) => setTimeout(r, 2000)),
+    new Promise((r) => setTimeout(r, 800)),
   ]);
 }
 
 async function initScene() {
-  setLoad(0.1);
-  await waitFonts();
-  setLoad(0.18);
+  setLoad(0.05);
+  // ---- Phase 0: start ALL fetches in parallel immediately ----
+  const portraitPromise = loadImage("assets/portrait-cutout.webp");
+  const haloPromise = loadGLB("assets/models/portrait_halo.glb");
+  const chipPromise = isMobile ? Promise.resolve(null) : loadGLB("assets/models/icon_chip.glb");
+  const cardPromise = loadGLB("assets/models/card_frame.glb");
+  const corePromise = loadGLB("assets/models/ai_core.glb");
+  const gatePromise = loadGLB("assets/models/tunnel_gate.glb");
   const loadedLogos = {};
-  await Promise.allSettled(
-    BRAND_TILES.map(async (b) => {
-      try {
-        loadedLogos[b.logo] = await loadImage(b.logo);
-      } catch {}
-    })
-  );
+  const logosPromise = Promise.allSettled(BRAND_TILES.map(async (b) => {
+    try { loadedLogos[b.logo] = await loadImage(b.logo); } catch {}
+  }));
+  const fontsPromise = waitFonts();
+
+  // ---- Phase 1: Hero Ready (dismiss loader ASAP) ----
+  const portraitImg = await portraitPromise;
+  setLoad(0.35);
+
+  const halfH = Math.tan(THREE.MathUtils.degToRad(FOV * 0.5)) * CAM_Z;
+  const pAspect = portraitImg.naturalWidth / portraitImg.naturalHeight || 0.8;
+  const maxPW = halfH * (innerWidth / innerHeight) * 2 * 0.92;
+  let pViewH = halfH * 1.92;
+  let pViewW = pViewH * pAspect;
+  if (pViewW > maxPW) { pViewW = maxPW; pViewH = pViewW / pAspect; }
+  const pTex = new THREE.Texture(portraitImg);
+  pTex.minFilter = THREE.LinearFilter;
+  pTex.magFilter = THREE.LinearFilter;
+  pTex.needsUpdate = true;
+  portraitMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    uniforms: { uTex: { value: pTex }, uMix: { value: 0 }, uSoft: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uTex; uniform float uMix; uniform float uSoft; varying vec2 vUv; void main() { vec4 tex = texture2D(uTex, vUv); float bottomFade = smoothstep(0.0, 0.14, vUv.y); float scrollFade = 1.0 - smoothstep(0.0, 0.42, uMix); float a = tex.a * bottomFade * scrollFade; if (a < 0.01) discard; vec3 col = pow(tex.rgb, vec3(0.96)) * 1.05; col *= mix(1.0, 0.65, uSoft); gl_FragColor = vec4(col, a); }`,
+  });
+  const coreAccent = currentTheme === "light" ? 0x087f94 : 0x2fd4e4;
+  portraitRimMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    uniforms: { uTex: { value: pTex }, uMix: { value: 0 }, uColor: { value: new THREE.Color(coreAccent) } },
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uTex; uniform float uMix; uniform vec3 uColor; varying vec2 vUv; void main() { float a = texture2D(uTex, vUv).a; float bottomFade = smoothstep(0.0, 0.16, vUv.y); float scrollFade = 1.0 - smoothstep(0.0, 0.36, uMix); float outA = a * bottomFade * scrollFade * 0.28; if (outA < 0.01) discard; gl_FragColor = vec4(uColor, outA); }`,
+  });
+  portraitRim = new THREE.Mesh(new THREE.PlaneGeometry(pViewW * 1.03, pViewH * 1.03), portraitRimMat);
+  portraitRim.position.set(0, -0.02 * pViewH, -16);
+  portraitRim.renderOrder = 9;
+  fieldGroup.add(portraitRim);
+
+  portraitPlane = new THREE.Mesh(new THREE.PlaneGeometry(pViewW, pViewH), portraitMat);
+  portraitPlane.position.set(0, -0.02 * pViewH, 0);
+  portraitPlane.renderOrder = 10;
+  fieldGroup.add(portraitPlane);
+
+  // Sculpted halo (non-blocking)
+  haloPromise.then((haloGltf) => {
+    if (!haloGltf) return;
+    const haloScale = Math.min(pViewW, pViewH) / 118;
+    portraitHalo = haloGltf.scene.clone(true);
+    portraitHalo.scale.setScalar(haloScale);
+    portraitHalo.position.set(0, -0.02 * pViewH, -24);
+    portraitHaloMats = [];
+    portraitHalo.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        const cloned = obj.material.clone();
+        cloned.transparent = true;
+        cloned.depthWrite = false;
+        const isAccent = (obj.material.name || "").includes("Accent");
+        if (isAccent) { cloned.color.setHex(coreAccent); if (cloned.emissive) cloned.emissive.setHex(coreAccent); }
+        obj.material = cloned;
+        obj.renderOrder = 8;
+        portraitHaloMats.push({ mat: cloned, maxOp: isAccent ? 0.85 : 0.72, isAccent });
+      }
+    });
+    fieldGroup.add(portraitHalo);
+  });
+
+  buildFlightRail();
+  setLoad(1);
+  requestAnimationFrame(() => {
+    loaderEl.classList.add("done");
+    animateSignature();
+    applyInitialQuery();
+  });
+
+  // ---- Phase 2: Background Corridor Build ----
+  await Promise.all([logosPromise, chipPromise, cardPromise, corePromise, gatePromise, fontsPromise]);
   savedLogos = loadedLogos;
-  setLoad(0.28);
+  lastAtlasTheme = currentTheme;
+
+  // atlas
   const atlasTex = buildAtlas(loadedLogos, currentTheme);
-  setLoad(0.4);
-
-  const portraitImg = await loadImage("assets/portrait-cutout.png?v=2");
-  setLoad(0.58);
-
-  // Load sculpted Blender 5.3 GLB assets in parallel (graceful fallback if unavailable)
-  const [chipGltf, cardGltf, coreGltf, haloGltf, gateGltf] = await Promise.all([
-    loadGLB("assets/models/icon_chip.glb"),
-    loadGLB("assets/models/card_frame.glb"),
-    loadGLB("assets/models/ai_core.glb"),
-    loadGLB("assets/models/portrait_halo.glb"),
-    loadGLB("assets/models/tunnel_gate.glb"),
-  ]);
-  setLoad(0.72);
-
+  // dust / env already done at startup; just ensure env
+  // cloud mesh
   const portraitCells = samplePortrait(portraitImg);
-  const tunnelCells = buildTunnelCells(620);
+  const tunnelCells = buildTunnelCells(isMobile ? 260 : 440);
   const allCells = portraitCells.concat(tunnelCells);
-  setLoad(0.8);
 
-  // True 3D chamfered icon chips from Blender 5.3 (fallback: BoxGeometry)
   let planeGeo = null;
-  if (chipGltf) {
+  const chipGltf = isMobile ? null : await chipPromise;
+  if (!isMobile && chipGltf) {
     chipGltf.scene.traverse((obj) => {
       if (!planeGeo && obj.isMesh && obj.geometry) {
         planeGeo = obj.geometry.clone();
         planeGeo.center();
         const uvAttr = planeGeo.getAttribute("uv");
         if (uvAttr) {
-          for (let i = 0; i < uvAttr.count; i++) {
-            uvAttr.setY(i, 1 - uvAttr.getY(i));
-          }
+          for (let i = 0; i < uvAttr.count; i++) uvAttr.setY(i, 1 - uvAttr.getY(i));
           uvAttr.needsUpdate = true;
         }
       }
@@ -1077,110 +1148,19 @@ async function initScene() {
   const aTint = new Float32Array(count * 3);
   const aLum = new Float32Array(count);
   const aTunnel = new Float32Array(count);
-
   const dummy = new THREE.Object3D();
   cloudMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: {
-      uAtlas: { value: atlasTex },
-      uGrid: { value: GRID },
-      uMix: { value: 0 },
-      uSoft: { value: 0 },
-      uProgress: { value: 0 },
-    },
-    vertexShader: /* glsl */ `
-      attribute float aTile;
-      attribute vec3 aTint;
-      attribute float aLum;
-      attribute float aTunnel;
-      uniform float uGrid;
-      uniform float uMix;
-      uniform float uProgress;
-      varying vec2 vUv;
-      varying vec2 vLocal;
-      varying vec3 vTint;
-      varying float vLum;
-      varying float vFade;
-      varying float vTunnel;
-      varying float vIsSide;
-      varying float vShade;
-      varying float vNearBlur;
-      varying float vBias;
-      void main() {
-        vec4 wp = instanceMatrix * vec4(position, 1.0);
-        float expand = 1.0 + uProgress * uProgress * 1.55 * aTunnel;
-        wp.xy *= expand;
-        vec4 mv = viewMatrix * modelMatrix * wp;
-        float d = -mv.z;
-        float s = length(instanceMatrix[1].xyz);
-        vFade = smoothstep(s * 0.9, s * 2.8, d) * (1.0 - smoothstep(420.0, 980.0, d));
-        // tunnel cards fade in cleanly once you start scrolling away from portrait
-        vFade *= mix(1.0, smoothstep(0.08, 0.48, uMix), aTunnel);
-        vNearBlur = 1.0 - smoothstep(16.0, 110.0, d);
-        vBias = vNearBlur * 4.8;
-        float gx = mod(aTile, uGrid);
-        float gy = floor(aTile / uGrid);
-        vec2 pad = vec2(0.02 + vNearBlur * 0.04);
-        vec2 inset = mix(pad, 1.0 - pad, uv);
-        vUv = vec2((gx + inset.x) / uGrid, 1.0 - (gy + 1.0 - inset.y) / uGrid);
-        vLocal = uv;
-        vTint = aTint;
-        vLum = aLum;
-        vTunnel = aTunnel;
-        vIsSide = abs(normal.z) < 0.5 ? 1.0 : 0.0;
-        vec3 nrm = normalize(mat3(modelMatrix * instanceMatrix) * normal);
-        vShade = 0.65 + 0.35 * max(dot(nrm, normalize(vec3(0.4, 0.7, 1.0))), 0.0);
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform sampler2D uAtlas;
-      uniform float uMix;
-      uniform float uSoft;
-      varying vec2 vUv;
-      varying vec2 vLocal;
-      varying vec3 vTint;
-      varying float vLum;
-      varying float vFade;
-      varying float vTunnel;
-      varying float vIsSide;
-      varying float vShade;
-      varying float vNearBlur;
-      varying float vBias;
-      void main() {
-        vec2 q = abs(vLocal - 0.5) - vec2(0.5 - 0.14);
-        float dist = length(max(q, 0.0)) - 0.14;
-        float feather = 0.02 + vNearBlur * 0.18;
-        float roundMask = mix(1.0 - smoothstep(-feather, feather, dist), 1.0, vIsSide);
-        float alpha = roundMask * vFade * (1.0 - vNearBlur * 0.35);
-        // zero mosaic occlusion at rest so the real photo is 100% crisp; burst vivid on scroll
-        alpha *= mix(smoothstep(0.04, 0.36, uMix), 1.0, vTunnel);
-        if (alpha < 0.02) discard;
-        vec3 tex = texture2D(uAtlas, vUv, vBias).rgb;
-        // at rest (uMix=0): crisp, bright portrait with subtle micro-card mosaic texture
-        vec3 texMod = mix(vec3(1.0), tex * 1.35, 0.38);
-        vec3 portraitCol = vTint * texMod * (0.55 + 0.65 * vLum);
-        vec3 faceCol = mix(portraitCol, tex * 0.96, clamp(uMix * 1.45 + vTunnel, 0.0, 1.0));
-        vec3 sideCol = mix(faceCol * 0.55, vec3(0.18, 0.83, 0.89), 0.32) * vShade;
-        vec3 col = mix(faceCol * (0.82 + 0.18 * vShade), sideCol, vIsSide);
-        col *= mix(1.0, 0.42, uSoft);
-        gl_FragColor = vec4(col, alpha);
-      }
-    `,
+    uniforms: { uAtlas: { value: atlasTex }, uGrid: { value: GRID }, uMix: { value: 0 }, uSoft: { value: 0 }, uProgress: { value: 0 } },
+    vertexShader: `attribute float aTile; attribute vec3 aTint; attribute float aLum; attribute float aTunnel; uniform float uGrid; uniform float uMix; uniform float uProgress; varying vec2 vUv; varying vec2 vLocal; varying vec3 vTint; varying float vLum; varying float vFade; varying float vTunnel; varying float vIsSide; varying float vShade; varying float vNearBlur; varying float vBias; void main() { vec4 wp = instanceMatrix * vec4(position, 1.0); float expand = 1.0 + uProgress * uProgress * 1.55 * aTunnel; wp.xy *= expand; vec4 mv = viewMatrix * modelMatrix * wp; float d = -mv.z; float s = length(instanceMatrix[1].xyz); vFade = smoothstep(s * 0.9, s * 2.8, d) * (1.0 - smoothstep(420.0, 980.0, d)); vFade *= mix(1.0, smoothstep(0.08, 0.48, uMix), aTunnel); vNearBlur = 1.0 - smoothstep(16.0, 110.0, d); vBias = vNearBlur * 4.8; float gx = mod(aTile, uGrid); float gy = floor(aTile / uGrid); vec2 pad = vec2(0.02 + vNearBlur * 0.04); vec2 inset = mix(pad, 1.0 - pad, uv); vUv = vec2((gx + inset.x) / uGrid, 1.0 - (gy + 1.0 - inset.y) / uGrid); vLocal = uv; vTint = aTint; vLum = aLum; vTunnel = aTunnel; vIsSide = abs(normal.z) < 0.5 ? 1.0 : 0.0; vec3 nrm = normalize(mat3(modelMatrix * instanceMatrix) * normal); vShade = 0.65 + 0.35 * max(dot(nrm, normalize(vec3(0.4, 0.7, 1.0))), 0.0); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform sampler2D uAtlas; uniform float uMix; uniform float uSoft; varying vec2 vUv; varying vec2 vLocal; varying vec3 vTint; varying float vLum; varying float vFade; varying float vTunnel; varying float vIsSide; varying float vShade; varying float vNearBlur; varying float vBias; void main() { vec2 q = abs(vLocal - 0.5) - vec2(0.5 - 0.14); float dist = length(max(q, 0.0)) - 0.14; float feather = 0.02 + vNearBlur * 0.18; float roundMask = mix(1.0 - smoothstep(-feather, feather, dist), 1.0, vIsSide); float alpha = roundMask * vFade * (1.0 - vNearBlur * 0.35); alpha *= mix(smoothstep(0.04, 0.36, uMix), 1.0, vTunnel); if (alpha < 0.02) discard; vec3 tex = texture2D(uAtlas, vUv, vBias).rgb; vec3 texMod = mix(vec3(1.0), tex * 1.35, 0.38); vec3 portraitCol = vTint * texMod * (0.55 + 0.65 * vLum); vec3 faceCol = mix(portraitCol, tex * 0.96, clamp(uMix * 1.45 + vTunnel, 0.0, 1.0)); vec3 sideCol = mix(faceCol * 0.55, vec3(0.18, 0.83, 0.89), 0.32) * vShade; vec3 col = mix(faceCol * (0.82 + 0.18 * vShade), sideCol, vIsSide); col *= mix(1.0, 0.42, uSoft); gl_FragColor = vec4(col, alpha); }`,
   });
-
-  cloudMesh = new THREE.InstancedMesh(planeGeo, cloudMat, count);
   for (let i = 0; i < count; i++) {
     const c = allCells[i];
     dummy.position.set(c.x, c.y, c.z);
     if (c.isTunnel) {
-      // Subtle 3D tilt so floating icon chips catch light and show depth
-      dummy.rotation.set(
-        (rand() - 0.5) * 0.46,
-        (rand() - 0.5) * 0.58,
-        (rand() - 0.5) * 0.24
-      );
+      dummy.rotation.set((rand() - 0.5) * 0.46, (rand() - 0.5) * 0.58, (rand() - 0.5) * 0.24);
       dummy.scale.set(c.s * 1.06, c.s * 0.96, c.s * 1.0);
     } else {
       dummy.rotation.set(0, 0, 0);
@@ -1200,218 +1180,23 @@ async function initScene() {
   planeGeo.setAttribute("aTint", new THREE.InstancedBufferAttribute(aTint, 3));
   planeGeo.setAttribute("aLum", new THREE.InstancedBufferAttribute(aLum, 1));
   planeGeo.setAttribute("aTunnel", new THREE.InstancedBufferAttribute(aTunnel, 1));
+  cloudMesh.visible = false;
   fieldGroup.add(cloudMesh);
 
-  // Interconnected constellation link lines between floating 3D tunnel icons
+  // network lines
   const builtLinks = buildTunnelLinks(tunnelCells);
   networkLines = builtLinks.lines;
   networkMat = builtLinks.mat;
   fieldGroup.add(networkLines);
 
-  // Full background-removed portrait cutout (crystal clear & complete at rest, dissolves into 3D mosaic on scroll)
-  const halfH = Math.tan(THREE.MathUtils.degToRad(FOV * 0.5)) * CAM_Z;
-  const pAspect = portraitImg.naturalWidth / portraitImg.naturalHeight || 0.8;
-  const maxPW = halfH * (innerWidth / innerHeight) * 2 * 0.92;
-  let pViewH = halfH * 1.92;
-  let pViewW = pViewH * pAspect;
-  if (pViewW > maxPW) {
-    pViewW = maxPW;
-    pViewH = pViewW / pAspect;
-  }
-  const pTex = new THREE.Texture(portraitImg);
-  pTex.minFilter = THREE.LinearFilter;
-  pTex.magFilter = THREE.LinearFilter;
-  pTex.needsUpdate = true;
-  portraitMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    uniforms: {
-      uTex: { value: pTex },
-      uMix: { value: 0 },
-      uSoft: { value: 0 },
-    },
-    vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform sampler2D uTex;
-      uniform float uMix;
-      uniform float uSoft;
-      varying vec2 vUv;
-      void main() {
-        vec4 tex = texture2D(uTex, vUv);
-        float bottomFade = smoothstep(0.0, 0.14, vUv.y);
-        float scrollFade = 1.0 - smoothstep(0.0, 0.42, uMix);
-        float a = tex.a * bottomFade * scrollFade;
-        if (a < 0.01) discard;
-        vec3 col = pow(tex.rgb, vec3(0.96)) * 1.05;
-        col *= mix(1.0, 0.65, uSoft);
-        gl_FragColor = vec4(col, a);
-      }
-    `,
-  });
-  // 3D depth rim silhouette behind the portrait for true parallax relief
-  portraitRimMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    uniforms: {
-      uTex: { value: pTex },
-      uMix: { value: 0 },
-      uColor: { value: new THREE.Color(currentTheme === "light" ? 0x087f94 : 0x2fd4e4) },
-    },
-    vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform sampler2D uTex;
-      uniform float uMix;
-      uniform vec3 uColor;
-      varying vec2 vUv;
-      void main() {
-        float a = texture2D(uTex, vUv).a;
-        float bottomFade = smoothstep(0.0, 0.16, vUv.y);
-        float scrollFade = 1.0 - smoothstep(0.0, 0.36, uMix);
-        float outA = a * bottomFade * scrollFade * 0.28;
-        if (outA < 0.01) discard;
-        gl_FragColor = vec4(uColor, outA);
-      }
-    `,
-  });
-  portraitRim = new THREE.Mesh(new THREE.PlaneGeometry(pViewW * 1.03, pViewH * 1.03), portraitRimMat);
-  portraitRim.position.set(0, -0.02 * pViewH, -16);
-  portraitRim.renderOrder = 9;
-  fieldGroup.add(portraitRim);
-
-  portraitPlane = new THREE.Mesh(new THREE.PlaneGeometry(pViewW, pViewH), portraitMat);
-  portraitPlane.position.set(0, -0.02 * pViewH, 0);
-  portraitPlane.renderOrder = 10;
-  fieldGroup.add(portraitPlane);
-
-  // Sculpted Blender 5.3 concentric halo behind portrait cutout
-  const coreAccent = currentTheme === "light" ? 0x087f94 : 0x2fd4e4;
-  if (haloGltf) {
-    portraitHalo = haloGltf.scene.clone(true);
-    const haloScale = Math.min(pViewW, pViewH) / 118;
-    portraitHalo.scale.setScalar(haloScale);
-    portraitHalo.position.set(0, -0.02 * pViewH, -24);
-    portraitHaloMats = [];
-    portraitHalo.traverse((obj) => {
-      if (obj.isMesh && obj.material) {
-        const cloned = obj.material.clone();
-        cloned.transparent = true;
-        cloned.depthWrite = false;
-        const isAccent = (obj.material.name || "").includes("Accent");
-        if (isAccent) {
-          cloned.color.setHex(coreAccent);
-          if (cloned.emissive) cloned.emissive.setHex(coreAccent);
-        }
-        obj.material = cloned;
-        obj.renderOrder = 8;
-        portraitHaloMats.push({ mat: cloned, maxOp: isAccent ? 0.85 : 0.72, isAccent });
-      }
-    });
-    fieldGroup.add(portraitHalo);
-  }
-
-  // Build 12 sculpted Blender 5.3 3D showcase cards along the center flight corridor
-  const screenGeo = new THREE.PlaneGeometry(45.4, 33.9);
-  const fallbackCardGeo = new THREE.BoxGeometry(46, 34.5, 2.2);
-  WORKS.forEach((rawWork, i) => {
-    const work = localizeWork(rawWork, currentLang);
-    const tex = drawWorkCardTexture(work, loadedLogos);
-    const faceMat = new THREE.MeshBasicMaterial({
-      map: tex,
-      transparent: true,
-      opacity: 1,
-      toneMapped: false,
-    });
-    const z = LANE_START_Z - i * LANE_STEP;
-    const x = i === 0 ? 0 : Math.sin(i * 1.45) * 18;
-    const y = i === 0 ? 1.5 : Math.cos(i * 1.15) * 8;
-    const meta = {
-      work,
-      index: i,
-      baseX: x,
-      baseY: y,
-      baseZ: z,
-      baseScale: 1,
-      hoverBoost: 0,
-      faceMat,
-      frameMats: [],
-    };
-
-    let cardObj;
-    if (cardGltf) {
-      cardObj = new THREE.Group();
-      const frame = cardGltf.scene.clone(true);
-      const trimColor = new THREE.Color(work.accent.glow);
-      frame.traverse((obj) => {
-        if (obj.isMesh && obj.material) {
-          const mat = obj.material.clone();
-          mat.transparent = true;
-          const mname = mat.name || "";
-          if (mname.includes("Accent")) {
-            mat.color.copy(trimColor);
-            if (mat.emissive) mat.emissive.copy(trimColor);
-            meta.frameMats.push({ mat, maxOp: 0.95, isAccent: true });
-          } else {
-            meta.frameMats.push({ mat, maxOp: 0.96, isAccent: false });
-          }
-          obj.material = mat;
-          obj.userData = meta;
-        }
-      });
-      cardObj.add(frame);
-
-      const frontScreen = new THREE.Mesh(screenGeo, faceMat);
-      frontScreen.position.z = 1.02;
-      frontScreen.userData = meta;
-
-      const backScreen = new THREE.Mesh(screenGeo, faceMat);
-      backScreen.position.z = -1.02;
-      backScreen.rotation.y = Math.PI;
-      backScreen.userData = meta;
-
-      cardObj.add(frontScreen, backScreen);
-    } else {
-      const edgeColor = new THREE.Color(work.accent.glow).multiplyScalar(0.55);
-      const edgeMat = new THREE.MeshBasicMaterial({
-        color: edgeColor,
-        transparent: true,
-        opacity: 0.9,
-      });
-      meta.frameMats.push({ mat: edgeMat, maxOp: 0.92, isAccent: true });
-      cardObj = new THREE.Mesh(fallbackCardGeo, [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]);
-    }
-
-    cardObj.position.set(x, y, z);
-    cardObj.userData = meta;
-    fieldGroup.add(cardObj);
-    laneMeshes.push(cardObj);
-    laneMeta.push({ work, mesh: cardObj, z });
-  });
-  updateLaneLayout();
-
-  // Sculpted Blender 5.3 3D core ("النواة") at the deep center end of the tunnel
-  const coreZ = CORE_Z;
-  coreLight.position.set(0, 0, coreZ + 32);
-  coreLight.position.set(0, 0, coreZ + 32);
+  // core group
+  const coreGltf = await corePromise;
+  coreLight.position.set(0, 0, CORE_Z + 32);
   coreGroup = new THREE.Group();
-  coreGroup.position.set(0, 0, coreZ);
+  coreGroup.position.set(0, 0, CORE_Z);
   coreGroup.visible = false;
   coreMats = [];
   coreSats = [];
-
   if (coreGltf) {
     const coreScene = coreGltf.scene.clone(true);
     coreScene.traverse((obj) => {
@@ -1421,18 +1206,9 @@ async function initScene() {
         mat.depthWrite = false;
         const mname = mat.name || "";
         const isAccent = mname.includes("Crystal") || mname.includes("Ring") || mname.includes("Sat");
-        if (isAccent) {
-          mat.color.setHex(coreAccent);
-          if (mat.emissive) mat.emissive.setHex(coreAccent);
-        }
+        if (isAccent) { mat.color.setHex(coreAccent); if (mat.emissive) mat.emissive.setHex(coreAccent); }
         obj.material = mat;
-        const maxOp = mname.includes("Crystal")
-          ? 0.92
-          : mname.includes("Sat")
-          ? 0.95
-          : mname.includes("Ring")
-          ? 0.78
-          : 0.85;
+        const maxOp = mname.includes("Crystal") ? 0.92 : mname.includes("Sat") ? 0.95 : mname.includes("Ring") ? 0.78 : 0.85;
         coreMats.push({ mat, maxOp, isAccent });
       }
       if (obj.name === "CoreCrystal") coreInner = obj;
@@ -1443,59 +1219,16 @@ async function initScene() {
       else if (obj.name && obj.name.startsWith("CoreSat")) coreSats.push(obj);
     });
     coreGroup.add(coreScene);
-  } else {
-    const coreInnerMat = new THREE.MeshBasicMaterial({
-      color: coreAccent,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-    });
-    coreInner = new THREE.Mesh(new THREE.IcosahedronGeometry(11, 2), coreInnerMat);
-
-    const coreShellMat = new THREE.MeshBasicMaterial({
-      color: coreAccent,
-      wireframe: true,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-    });
-    coreShell = new THREE.Mesh(new THREE.IcosahedronGeometry(20, 1), coreShellMat);
-
-    const coreRing1Mat = new THREE.MeshBasicMaterial({
-      color: coreAccent,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-    });
-    coreRing1 = new THREE.Mesh(new THREE.TorusGeometry(29, 0.28, 12, 72), coreRing1Mat);
-    coreRing1.rotation.x = Math.PI * 0.38;
-
-    const coreRing2Mat = new THREE.MeshBasicMaterial({
-      color: coreAccent,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-    });
-    coreRing2 = new THREE.Mesh(new THREE.TorusGeometry(37, 0.2, 12, 72), coreRing2Mat);
-    coreRing2.rotation.x = -Math.PI * 0.32;
-    coreRing2.rotation.y = Math.PI * 0.22;
-
-    coreMats = [
-      { mat: coreInnerMat, maxOp: 0.42, isAccent: true },
-      { mat: coreShellMat, maxOp: 0.38, isAccent: true },
-      { mat: coreRing1Mat, maxOp: 0.5, isAccent: true },
-      { mat: coreRing2Mat, maxOp: 0.36, isAccent: true },
-    ];
-    coreGroup.add(coreInner, coreShell, coreRing1, coreRing2);
   }
   fieldGroup.add(coreGroup);
 
-  // 7 architectural Blender 5.3 portal gates lining the flight corridor
+  // tunnel gates
+  const gateGltf = await gatePromise;
   tunnelGates = [];
   if (gateGltf) {
     const gateCount = 7;
     const gStartZ = LANE_START_Z + 45;
-    const gEndZ = coreZ + 65;
+    const gEndZ = CORE_Z + 65;
     for (let i = 0; i < gateCount; i++) {
       const t = gateCount > 1 ? i / (gateCount - 1) : 0;
       const gz = THREE.MathUtils.lerp(gStartZ, gEndZ, t);
@@ -1509,41 +1242,79 @@ async function initScene() {
           mat.transparent = true;
           mat.depthWrite = false;
           const isAccent = (mat.name || "").includes("Accent");
-          if (isAccent) {
-            mat.color.setHex(coreAccent);
-            if (mat.emissive) mat.emissive.setHex(coreAccent);
-          }
+          if (isAccent) { mat.color.setHex(coreAccent); if (mat.emissive) mat.emissive.setHex(coreAccent); }
           obj.material = mat;
           mats.push({ mat, maxOp: isAccent ? 0.72 : 0.42, isAccent });
         }
       });
       gate.visible = false;
       fieldGroup.add(gate);
-      tunnelGates.push({
-        group: gate,
-        mats,
-        baseZ: gz,
-        baseRotZ: gate.rotation.z,
-        speed: (i % 2 === 0 ? 1 : -1) * (0.00009 + i * 0.000012),
-      });
+      tunnelGates.push({ group: gate, mats, baseZ: gz, baseRotZ: gate.rotation.z, speed: (i % 2 === 0 ? 1 : -1) * (0.00009 + i * 0.000012) });
     }
   }
 
-  // 3D volumetric depth dust particles across the full corridor
-  const builtDust = buildDepthDust(850, coreZ - 60, 60);
+  // dust
+  const builtDust = buildDepthDust(isMobile ? 260 : 520, CORE_Z - 60, 60);
   dustPoints = builtDust.pts;
   dustMat = builtDust.mat;
   dustBounds = { zMin: builtDust.zMin, zMax: builtDust.zMax };
   fieldGroup.add(dustPoints);
 
-  buildFlightRail();
+  // cards
+  const cardGltf = await cardPromise;
+  const screenGeo = new THREE.PlaneGeometry(45.4, 33.9);
+  const fallbackCardGeo = new THREE.BoxGeometry(46, 34.5, 2.2);
+  for (let i = 0; i < WORKS.length; i++) {
+    const rawWork = WORKS[i];
+    const work = localizeWork(rawWork, currentLang);
+    const tex = drawWorkCardTexture(work, loadedLogos);
+    const faceMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 1, toneMapped: false });
+    const z = LANE_START_Z - i * LANE_STEP;
+    const x = i === 0 ? 0 : Math.sin(i * 1.45) * 18;
+    const y = i === 0 ? 1.5 : Math.cos(i * 1.15) * 8;
+    const meta = { work, index: i, baseX: x, baseY: y, baseZ: z, baseScale: 1, hoverBoost: 0, faceMat, frameMats: [] };
+    let cardObj;
+    if (cardGltf) {
+      cardObj = new THREE.Group();
+      const frame = cardGltf.scene.clone(true);
+      const trimColor = new THREE.Color(work.accent.glow);
+      frame.traverse((obj) => {
+        if (obj.isMesh && obj.material) {
+          const mat = obj.material.clone();
+          mat.transparent = true;
+          const mname = mat.name || "";
+          if (mname.includes("Accent")) { mat.color.copy(trimColor); if (mat.emissive) mat.emissive.copy(trimColor); meta.frameMats.push({ mat, maxOp: 0.95, isAccent: true }); }
+          else { meta.frameMats.push({ mat, maxOp: 0.96, isAccent: false }); }
+          obj.material = mat;
+          obj.userData = meta;
+        }
+      });
+      cardObj.add(frame);
+      const frontScreen = new THREE.Mesh(screenGeo, faceMat);
+      frontScreen.position.z = 1.02;
+      frontScreen.userData = meta;
+      const backScreen = new THREE.Mesh(screenGeo, faceMat);
+      backScreen.position.z = -1.02;
+      backScreen.rotation.y = Math.PI;
+      backScreen.userData = meta;
+      cardObj.add(frontScreen, backScreen);
+    } else {
+      const edgeColor = new THREE.Color(work.accent.glow).multiplyScalar(0.55);
+      const edgeMat = new THREE.MeshBasicMaterial({ color: edgeColor, transparent: true, opacity: 0.9 });
+      meta.frameMats.push({ mat: edgeMat, maxOp: 0.92, isAccent: true });
+      cardObj = new THREE.Mesh(fallbackCardGeo, [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]);
+    }
+    cardObj.position.set(x, y, z);
+    cardObj.userData = meta;
+    fieldGroup.add(cardObj);
+    laneMeshes.push(cardObj);
+    laneMeta.push({ work, mesh: cardObj, z });
+    if (i % 3 === 2) await new Promise((r) => requestAnimationFrame(r));
+  }
+  updateLaneLayout();
 
-  setLoad(1);
-  setTimeout(() => {
-    loaderEl.classList.add("done");
-    animateSignature();
-    applyInitialQuery();
-  }, 360);
+  // re-run deep link if needed
+  applyInitialQuery();
 }
 
 // ---------- 5. Liquid-ink Signature Animation ----------
@@ -1700,6 +1471,11 @@ window.addEventListener("pointermove", (e) => {
   pointer.sy = e.clientY;
   mouseNDC.x = pointer.x;
   mouseNDC.y = pointer.y;
+  pointerDirty = true;
+  if (!hudEl.hidden) {
+    hudEl.style.left = `${e.clientX}px`;
+    hudEl.style.top = `${e.clientY}px`;
+  }
 
   // Head radial mask follows subtle center
   const sig = $("#sig");
@@ -1840,6 +1616,7 @@ function tick(now) {
     cloudMat.uniforms.uSoft.value +=
       ((viewState !== "closed" ? 1 : 0) - cloudMat.uniforms.uSoft.value) * (1 - Math.exp(-dt * 6));
   }
+  if (cloudMesh) cloudMesh.visible = scrollMix > 0.01;
   if (portraitMat && portraitPlane) {
     portraitMat.uniforms.uMix.value = scrollMix;
     portraitMat.uniforms.uSoft.value = cloudMat ? cloudMat.uniforms.uSoft.value : 0;
@@ -2008,7 +1785,9 @@ function tick(now) {
   updateRailActive(currentScroll, progress, bestIdx);
 
   // Raycast lane cards & interactive AI Core on hover while flying
-  if (currentScroll > 65 && viewState === "closed" && innerWidth > 640) {
+  if (currentScroll > 65 && viewState === "closed" && innerWidth > 640 && (pointerDirty || Math.abs(scrollVel) > 0.2) && (now - lastRaycastT > 50)) {
+    pointerDirty = false;
+    lastRaycastT = now;
     raycaster.setFromCamera(mouseNDC, camera);
     const hits = raycaster.intersectObjects(
       laneMeshes.filter((m) => m.visible),
@@ -2052,7 +1831,7 @@ function tick(now) {
   }
 
   renderer.render(scene, camera);
-  requestAnimationFrame(tick);
+  if (!document.hidden) rafId = rafId = requestAnimationFrame(tick); else rafId = 0;
 }
 requestAnimationFrame(tick);
 
@@ -2168,7 +1947,7 @@ function renderAnimatedVisual(work) {
   }
   if (work.id === "b2b-experience") {
     return `<div class="anim-stage anim-portrait">
-      <img class="p-hero-img" src="assets/portrait-cutout.png?v=2" alt="${work.title}">
+      <img class="p-hero-img" src="assets/portrait-cutout.webp" alt="${work.title}">
       <div class="p-hud-badge"><b>+10 YRS</b><span>ERP · POS · E-COM</span></div>
     </div>`;
   }
@@ -2380,10 +2159,10 @@ function renderLists() {
   });
 }
 
-function applyTheme(theme) {
+function applyTheme(theme, persist = false) {
   currentTheme = theme === "light" ? "light" : "dark";
   document.documentElement.dataset.theme = currentTheme;
-  try { localStorage.setItem("islam_theme", currentTheme); } catch {}
+  if (persist) { try { localStorage.setItem("islam_theme", currentTheme); } catch {} }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", currentTheme === "light" ? "#f5f4f0" : "#0a0a0b");
   const logo = $("#site-logo");
@@ -2403,7 +2182,8 @@ function applyTheme(theme) {
     if (b) { b.textContent = icon; b.title = title; }
   });
   // Live-rebuild floating 3D icon atlas so light mode immediately shows white-backed cards
-  if (cloudMat && Object.keys(savedLogos).length) {
+  if (cloudMat && Object.keys(savedLogos).length && lastAtlasTheme !== currentTheme) {
+    lastAtlasTheme = currentTheme;
     const oldAtlas = cloudMat.uniforms.uAtlas.value;
     cloudMat.uniforms.uAtlas.value = buildAtlas(savedLogos, currentTheme);
     cloudMat.needsUpdate = true;
@@ -2454,9 +2234,9 @@ function applyTheme(theme) {
   }
 }
 
-function applyLang(lang, redrawCards = true) {
+function applyLang(lang, redrawCards = true, persist = false) {
   currentLang = lang === "en" ? "en" : "ar";
-  try { localStorage.setItem("islam_lang", currentLang); } catch {}
+  if (persist) { try { localStorage.setItem("islam_lang", currentLang); } catch {} }
   const t = UI[currentLang];
   document.documentElement.lang = currentLang;
   document.documentElement.dir = currentLang === "en" ? "ltr" : "rtl";
@@ -2589,15 +2369,9 @@ function applyLang(lang, redrawCards = true) {
     const raw = WORKS.find((w) => w.id === activeWorkId);
     if (raw) openWork(raw, false);
   }
-  applyTheme(currentTheme);
+  const _title = currentTheme === "light" ? UI[currentLang].themeDarkTitle : UI[currentLang].themeLightTitle;
+  ["#theme-toggle", "#theme-toggle-m"].forEach((s) => { const b = $(s); if (b) b.title = _title; });
 }
-
-["#lang-toggle", "#lang-toggle-m"].forEach((s) =>
-  $(s)?.addEventListener("click", () => applyLang(currentLang === "ar" ? "en" : "ar", true))
-);
-["#theme-toggle", "#theme-toggle-m"].forEach((s) =>
-  $(s)?.addEventListener("click", () => applyTheme(currentTheme === "dark" ? "light" : "dark"))
-);
 
 // ---------- Quick-Jump 3D Flight Rail ----------
 function buildFlightRail() {
@@ -2807,6 +2581,8 @@ function applyInitialQuery() {
 
 // Safety net: never leave the loader stuck on slow networks or edge errors
 setTimeout(() => loaderEl.classList.add("done"), 5000);
+
+document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(rafId); rafId = 0; } else if (!rafId) { lastT = performance.now(); rafId = requestAnimationFrame(tick); } });
 
 initScene().catch((err) => {
   console.error("Failed to initialize 3D cosmos:", err);

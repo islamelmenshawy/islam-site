@@ -981,6 +981,9 @@ body.far .social { bottom: calc(var(--pad) + 56px); }
   .mnav-facts .k { color: var(--mute); }
 
   .hero .lead { display: none; }
+  .mnav, .box { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  #sig-stroke, #sig-stroke-soft, #sig-tip { filter: none; }
+  .logo, .ld-mark img { will-change: transform; }
   .hero-row { justify-content: flex-end; margin-bottom: 10px; }
   .start { padding: 0; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .start span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

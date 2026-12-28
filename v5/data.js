@@ -168,7 +168,7 @@ export const WORKS = [
       ink: "#F3EFE4",
       badge: "جاهز في 5 أيام",
     },
-    image: "assets/3d/offer.png",
+    image: "assets/3d/offer.webp",
     summary:
       "مش بوت بيردّ على أسئلة. فريق وكلاء بيشتغل على بيانات شركتك، وأنا اللي ببنيه وبسلّمه لك شغّال في خمسة أيام.",
     note: "الإشارة والتأهيل وأول رسالة والردود والمتابعة — كلها بتتنفّذ بوكلاء ذكاء اصطناعى، مش بشخص بيبعت بإيده.",
@@ -196,7 +196,7 @@ export const WORKS = [
       ink: "#F6EFE4",
       badge: "01 — إكستنشنز الشعر",
     },
-    image: "assets/3d/work.png",
+    image: "assets/3d/work.webp",
     summary: "بوت مبيعات على إنستجرام وواتساب، وموقع Shopify كامل للبراند.",
     built:
       "بوت بلغتين عربي وإنجليزي: أسعار وطولات وحجز، ومتجر Shopify كامل.",
@@ -231,7 +231,7 @@ export const WORKS = [
       ink: "#EDF6F7",
       badge: "02 — برنامج صحي، لبنان",
     },
-    image: "assets/3d/data.png",
+    image: "assets/3d/data.webp",
     summary:
       "أتمتة ManyChat مربوطة بـ CRM على Google Sheets، وموقع الحجز بتاعهم.",
     built:
@@ -468,7 +468,7 @@ export const WORKS = [
       ink: "#F2F2F2",
       badge: "FAQ",
     },
-    image: "assets/3d/faq.png",
+    image: "assets/3d/faq.webp",
     summary: "إجابات مباشرة على أكتر أسئلة بتتسأل قبل ما نبدأ.",
     listTitle: "الأسئلة",
     faqs: FAQS,
