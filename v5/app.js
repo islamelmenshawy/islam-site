@@ -1,6 +1,6 @@
 // Islam Elmenshawy — 3D Portrait Cosmos (faithful replica of Vadim Carazan's interactive experience)
 import * as THREE from "three";
-import { PROFILE, ABOUT, WORKS, BRAND_TILES } from "./data.js";
+import { PROFILE, ABOUT, WORKS, AI_TOOLS, PLATFORMS, CERTS, BRAND_TILES } from "./data.js";
 
 THREE.ColorManagement.enabled = false;
 
@@ -256,8 +256,324 @@ function buildAtlas(loadedLogos = {}) {
   return tex;
 }
 
-// ---------- 2. High-res 800x600 Featured Lane Cards (11 WORKS) ----------
-function drawWorkCardTexture(work) {
+// ---------- 2. High-res 800x600 Featured Lane Cards (11 WORKS) with bespoke illustrations ----------
+const workCardDataUrls = {};
+
+function drawLogoTile(ctx, loadedLogos, path, cx, cy, size, bg = "rgba(255,255,255,0.08)", border = "rgba(255,255,255,0.16)") {
+  ctx.save();
+  ctx.fillStyle = bg;
+  roundRect(ctx, cx - size / 2, cy - size / 2, size, size, Math.round(size * 0.24));
+  ctx.fill();
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  const img = loadedLogos[path];
+  if (img) drawImageContain(ctx, img, cx, cy, size * 0.62, size * 0.62);
+  ctx.restore();
+}
+
+function drawCardIllustration(ctx, work, loadedLogos) {
+  const glow = work.accent.glow;
+  ctx.save();
+  // Soft panel container on left half (x: 42..354, y: 128..524)
+  const px = 42, py = 128, pw = 312, ph = 396;
+  ctx.fillStyle = "rgba(255,255,255,0.045)";
+  roundRect(ctx, px, py, pw, ph, 22);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.1)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  const cx = px + pw / 2;
+  const cy = py + ph / 2;
+  ctx.direction = "ltr";
+
+  if (work.id === "ai-sales-team") {
+    // 6-node glowing AI pipeline diagram
+    const pts = [
+      [cx - 82, py + 76, "01"],
+      [cx + 82, py + 76, "02"],
+      [cx + 82, py + 196, "03"],
+      [cx + 82, py + 316, "04"],
+      [cx - 82, py + 316, "05"],
+      [cx - 82, py + 196, "06"],
+    ];
+    ctx.strokeStyle = glow + "88";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.closePath();
+    ctx.stroke();
+    // center AI hub
+    ctx.fillStyle = glow + "24";
+    ctx.beginPath();
+    ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = glow;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = "#F3EFE4";
+    ctx.font = "800 26px 'Cairo', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("AI", cx, cy);
+    pts.forEach(([x, y, num]) => {
+      ctx.fillStyle = "#0A1E3C";
+      ctx.beginPath();
+      ctx.arc(x, y, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = glow;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#F3EFE4";
+      ctx.font = "700 20px 'Instrument Serif', serif";
+      ctx.fillText(num, x, y + 1);
+    });
+  } else if (work.id === "baytree") {
+    // Sleek phone chat mockup + real Shopify, WhatsApp, Instagram logos
+    ctx.fillStyle = "rgba(12,12,14,0.9)";
+    roundRect(ctx, cx - 84, py + 26, 168, 254, 24);
+    ctx.fill();
+    ctx.strokeStyle = glow + "77";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // chat bubbles
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    roundRect(ctx, cx - 64, py + 62, 108, 34, 10);
+    ctx.fill();
+    ctx.fillStyle = glow + "cc";
+    roundRect(ctx, cx - 44, py + 110, 108, 42, 10);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    roundRect(ctx, cx - 64, py + 166, 98, 34, 10);
+    ctx.fill();
+    ctx.fillStyle = "#25D366";
+    roundRect(ctx, cx - 40, py + 214, 104, 34, 10);
+    ctx.fill();
+    ctx.fillStyle = "#0a0a0b";
+    ctx.font = "700 13px 'Cairo', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("AR / EN BOT", cx + 12, py + 231);
+    drawLogoTile(ctx, loadedLogos, "assets/logos/instagram.svg", cx - 76, py + 336, 56);
+    drawLogoTile(ctx, loadedLogos, "assets/logos/whatsapp.svg", cx, py + 336, 56);
+    drawLogoTile(ctx, loadedLogos, "assets/logos/shopify.svg", cx + 76, py + 336, 56);
+  } else if (work.id === "iqs") {
+    // Automation flowchart: Ad -> ManyChat -> Sheets CRM -> Booking
+    const ys = [py + 64, py + 158, py + 252, py + 340];
+    ctx.strokeStyle = glow + "aa";
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(cx, ys[i] + 24);
+      ctx.lineTo(cx, ys[i + 1] - 24);
+      ctx.stroke();
+    }
+    const steps = [
+      { y: ys[0], label: "AD LEAD", logo: "assets/logos/meta.svg" },
+      { y: ys[1], label: "MANYCHAT", logo: "assets/logos/lg-manychat.png" },
+      { y: ys[2], label: "SHEETS CRM", logo: "assets/logos/googlesheets.svg" },
+      { y: ys[3], label: "4-Q BOOKING", logo: "assets/logos/erp-pos.svg" },
+    ];
+    steps.forEach((s) => {
+      ctx.fillStyle = "rgba(10,16,22,0.85)";
+      roundRect(ctx, cx - 118, s.y - 24, 236, 48, 14);
+      ctx.fill();
+      ctx.strokeStyle = glow + "66";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      drawLogoTile(ctx, loadedLogos, s.logo, cx - 86, s.y, 34, "rgba(255,255,255,0.06)", "transparent");
+      ctx.fillStyle = "#F2F2F2";
+      ctx.font = "700 17px 'Cairo', sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(s.label, cx - 56, s.y + 1);
+    });
+  } else if (work.id === "signals-qualification") {
+    // Radar rings + target blips + qualification bars
+    for (let k = 1; k <= 4; k++) {
+      ctx.strokeStyle = glow + (k === 1 ? "aa" : "44");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, py + 150, k * 28, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    const blips = [[cx + 38, py + 124], [cx - 48, py + 170], [cx + 22, py + 196]];
+    blips.forEach(([bx, by]) => {
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(bx, by, 6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // Lead score meter bars
+    const bars = [0.92, 0.72, 0.45];
+    bars.forEach((val, idx) => {
+      const by = py + 294 + idx * 32;
+      ctx.fillStyle = "rgba(255,255,255,0.1)";
+      roundRect(ctx, cx - 105, by, 210, 14, 7);
+      ctx.fill();
+      ctx.fillStyle = glow;
+      roundRect(ctx, cx - 105, by, 210 * val, 14, 7);
+      ctx.fill();
+    });
+  } else if (work.id === "first-message-replies") {
+    // Layered smart reply cards with check badges
+    const cards = [
+      { y: py + 54, w: 224, accent: glow },
+      { y: py + 168, w: 244, accent: "#3AE07C" },
+      { y: py + 282, w: 224, accent: "#58B9FF" },
+    ];
+    cards.forEach((c) => {
+      ctx.fillStyle = "rgba(18,22,28,0.9)";
+      roundRect(ctx, cx - c.w / 2, c.y, c.w, 82, 16);
+      ctx.fill();
+      ctx.strokeStyle = c.accent + "77";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      roundRect(ctx, cx - c.w / 2 + 18, c.y + 24, c.w * 0.56, 10, 5);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.14)";
+      roundRect(ctx, cx - c.w / 2 + 18, c.y + 46, c.w * 0.76, 10, 5);
+      ctx.fill();
+      ctx.fillStyle = c.accent;
+      ctx.beginPath();
+      ctx.arc(cx + c.w / 2 - 22, c.y + 28, 9, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (work.id === "followup-pipeline") {
+    // Mini 3-column Kanban pipeline board + trend line
+    const colsX = [cx - 98, cx - 22, cx + 54];
+    colsX.forEach((kx, ci) => {
+      ctx.fillStyle = "rgba(255,255,255,0.05)";
+      roundRect(ctx, kx - 30, py + 44, 64, 210, 10);
+      ctx.fill();
+      const n = 3 - ci * 0;
+      for (let r = 0; r < (ci === 2 ? 2 : 3); r++) {
+        ctx.fillStyle = ci === 2 ? glow : "rgba(255,255,255,0.2)";
+        roundRect(ctx, kx - 22, py + 58 + r * 54, 48, 38, 8);
+        ctx.fill();
+      }
+    });
+    // upward trend line
+    ctx.strokeStyle = glow;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 108, py + 344);
+    ctx.lineTo(cx - 32, py + 312);
+    ctx.lineTo(cx + 34, py + 324);
+    ctx.lineTo(cx + 106, py + 278);
+    ctx.stroke();
+  } else if (work.id === "b2b-experience") {
+    // +10 YRS ring + ERP / POS / E-COM + Vodafone logo
+    ctx.strokeStyle = glow + "88";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx, py + 114, 68, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#F3EFE4";
+    ctx.font = "800 38px 'Cairo', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("+10", cx, py + 104);
+    ctx.font = "600 16px 'Cairo', sans-serif";
+    ctx.fillStyle = glow;
+    ctx.fillText("YEARS B2B", cx, py + 138);
+    const pills = ["ERP", "POS", "E-COM"];
+    pills.forEach((p, idx) => {
+      const bx = cx - 92 + idx * 92;
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      roundRect(ctx, bx - 38, py + 224, 76, 42, 12);
+      ctx.fill();
+      ctx.fillStyle = "#F3EFE4";
+      ctx.font = "700 16px 'Cairo', sans-serif";
+      ctx.fillText(p, bx, py + 245);
+    });
+    drawLogoTile(ctx, loadedLogos, "assets/logos/vodafone.svg", cx, py + 332, 62);
+  } else if (work.id === "ai-tools") {
+    // Crisp 3x4 grid of all 12 real official AI tool logos inside glowing dark tiles
+    const cols = 3;
+    const gap = 80;
+    const startX = cx - gap;
+    const startY = py + 68;
+    AI_TOOLS.forEach((t, idx) => {
+      const r = Math.floor(idx / cols);
+      const c = idx % cols;
+      drawLogoTile(ctx, loadedLogos, t.logo, startX + c * gap, startY + r * 84, 62, "rgba(18,16,36,0.9)", glow + "55");
+    });
+  } else if (work.id === "platforms") {
+    // Crisp 3x4 grid of all 12 real official platform logos
+    const cols = 3;
+    const gap = 80;
+    const startX = cx - gap;
+    const startY = py + 68;
+    PLATFORMS.forEach((p, idx) => {
+      const r = Math.floor(idx / cols);
+      const c = idx % cols;
+      drawLogoTile(ctx, loadedLogos, p.logo, startX + c * gap, startY + r * 84, 62);
+    });
+  } else if (work.id === "certifications") {
+    // Crisp 2x3 grid of all 6 real official certification logos
+    const cols = 2;
+    const gapX = 118;
+    const gapY = 108;
+    const startX = cx - gapX / 2;
+    const startY = py + 90;
+    CERTS.forEach((cert, idx) => {
+      const r = Math.floor(idx / cols);
+      const c = idx % cols;
+      drawLogoTile(ctx, loadedLogos, cert.logo, startX + c * gapX, startY + r * gapY, 82);
+    });
+  } else if (work.id === "faq") {
+    // Stacked Q&A cards with ? and checkmark badges
+    for (let i = 0; i < 4; i++) {
+      const y = py + 38 + i * 86;
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      roundRect(ctx, cx - 122, y, 244, 66, 14);
+      ctx.fill();
+      ctx.strokeStyle = i % 2 === 0 ? glow + "55" : "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = glow;
+      ctx.font = "800 22px 'Cairo', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(i % 2 === 0 ? "?" : "✓", cx - 90, y + 33);
+      ctx.fillStyle = "rgba(255,255,255,0.32)";
+      roundRect(ctx, cx - 60, y + 20, 150, 10, 5);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      roundRect(ctx, cx - 60, y + 38, 112, 8, 4);
+      ctx.fill();
+    }
+  } else if (work.id === "contact-call") {
+    // Glowing 15 MIN timer ring + WhatsApp & LinkedIn real logos
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(cx, py + 148, 86, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = glow;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(cx, py + 148, 86, -Math.PI / 2, Math.PI * 0.85);
+    ctx.stroke();
+    ctx.fillStyle = "#F2FBF6";
+    ctx.font = "800 50px 'Cairo', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("15", cx, py + 136);
+    ctx.fillStyle = glow;
+    ctx.font = "700 18px 'Cairo', sans-serif";
+    ctx.fillText("MINUTES", cx, py + 178);
+    drawLogoTile(ctx, loadedLogos, "assets/logos/whatsapp.svg", cx - 48, py + 318, 66);
+    drawLogoTile(ctx, loadedLogos, "assets/logos/linkedin.svg", cx + 48, py + 318, 66);
+  }
+
+  ctx.restore();
+}
+
+function drawWorkCardTexture(work, loadedLogos = {}) {
   const w = 800;
   const h = 600;
   const cv = document.createElement("canvas");
@@ -273,8 +589,8 @@ function drawWorkCardTexture(work) {
   ctx.fillRect(0, 0, w, h);
 
   // subtle radial glow
-  const rg = ctx.createRadialGradient(w * 0.22, h * 0.22, 20, w * 0.22, h * 0.22, 420);
-  rg.addColorStop(0, glow + "44");
+  const rg = ctx.createRadialGradient(w * 0.22, h * 0.25, 20, w * 0.22, h * 0.25, 420);
+  rg.addColorStop(0, glow + "40");
   rg.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = rg;
   ctx.fillRect(0, 0, w, h);
@@ -285,12 +601,15 @@ function drawWorkCardTexture(work) {
   roundRect(ctx, 18, 18, w - 36, h - 36, 26);
   ctx.stroke();
 
+  // Draw bespoke illustration on the left side (x: 42..354)
+  drawCardIllustration(ctx, work, loadedLogos);
+
   // top badge pill (right-aligned for RTL)
   ctx.direction = "rtl";
-  ctx.font = "600 24px 'Cairo', sans-serif";
-  const bw = ctx.measureText(badge).width + 44;
+  ctx.font = "600 22px 'Cairo', sans-serif";
+  const bw = ctx.measureText(badge).width + 40;
   ctx.fillStyle = "rgba(255,255,255,0.1)";
-  roundRect(ctx, w - 52 - bw, 52, bw, 46, 23);
+  roundRect(ctx, w - 48 - bw, 46, bw, 44, 22);
   ctx.fill();
   ctx.strokeStyle = glow + "88";
   ctx.lineWidth = 1.5;
@@ -298,38 +617,40 @@ function drawWorkCardTexture(work) {
   ctx.fillStyle = glow;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
-  ctx.fillText(badge, w - 74, 76);
+  ctx.fillText(badge, w - 68, 69);
 
   // large index numeral (top-left)
   ctx.direction = "ltr";
-  ctx.font = "italic 400 72px 'Instrument Serif', Georgia, serif";
+  ctx.font = "italic 400 66px 'Instrument Serif', Georgia, serif";
   ctx.fillStyle = "rgba(255,255,255,0.28)";
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillText(work.index, 52, 42);
+  ctx.fillText(work.index, 48, 36);
 
-  // subtle accent bar
+  // Right-side RTL text strictly inside x: 382..752 (maxWidth = 370) so it NEVER overlaps illustration
   ctx.fillStyle = glow;
-  roundRect(ctx, w - 130, 210, 78, 5, 3);
+  roundRect(ctx, w - 120, 178, 72, 5, 3);
   ctx.fill();
 
-  // Arabic title (wrapped safely)
   ctx.direction = "rtl";
   ctx.fillStyle = ink;
   ctx.textAlign = "right";
   ctx.textBaseline = "top";
-  ctx.font = "800 54px 'Cairo', sans-serif";
-  wrapText(ctx, work.title, w - 52, 236, w - 104, 72, 2);
+  ctx.font = "800 44px 'Cairo', sans-serif";
+  wrapText(ctx, work.title, w - 48, 200, 370, 58, 3);
 
-  // Summary text
-  ctx.font = "400 26px 'Cairo', sans-serif";
+  ctx.font = "400 22px 'Cairo', sans-serif";
   ctx.fillStyle = "rgba(242,242,242,0.78)";
-  wrapText(ctx, work.summary, w - 52, 396, w - 104, 40, 2);
+  wrapText(ctx, work.summary, w - 48, 378, 370, 34, 3);
 
-  // bottom footer hint
-  ctx.font = "600 21px 'Cairo', sans-serif";
+  ctx.font = "600 20px 'Cairo', sans-serif";
   ctx.fillStyle = glow;
-  ctx.fillText("اضغط لعرض التفاصيل ←", w - 52, h - 76);
+  ctx.fillText("اضغط لعرض التفاصيل ←", w - 48, h - 78);
+
+  // Store PNG preview for glass drawer fallback
+  try {
+    workCardDataUrls[work.id] = cv.toDataURL("image/png");
+  } catch {}
 
   const tex = new THREE.CanvasTexture(cv);
   tex.minFilter = THREE.LinearFilter;
@@ -646,7 +967,7 @@ async function initScene() {
   // Build 11 featured lane cards along the center flight corridor
   const cardGeo = new THREE.PlaneGeometry(46, 34.5);
   WORKS.forEach((work, i) => {
-    const tex = drawWorkCardTexture(work);
+    const tex = drawWorkCardTexture(work, loadedLogos);
     const mat = new THREE.MeshBasicMaterial({
       map: tex,
       transparent: true,
@@ -971,11 +1292,12 @@ function openWork(work, fly = true) {
 
   const visualEl = $("#p-visual");
   visualEl.innerHTML = "";
-  if (work.image) {
-    const is3d = work.image.includes("/3d/");
+  const visualSrc = work.image || workCardDataUrls[work.id] || null;
+  if (visualSrc) {
+    const is3d = !!(work.image && work.image.includes("/3d/"));
     visualEl.className = "p-visual" + (is3d ? " contain" : "");
     const im = document.createElement("img");
-    im.src = work.image;
+    im.src = visualSrc;
     im.alt = work.title;
     visualEl.appendChild(im);
     visualEl.style.display = "block";

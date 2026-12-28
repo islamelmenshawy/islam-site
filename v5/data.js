@@ -81,6 +81,21 @@ export const CERTS = [
   { name: "Vodafone", sub: "Digital Business Essentials", logo: "assets/logos/vodafone.svg" },
 ];
 
+export const AI_TOOLS = [
+  { name: "ChatGPT / OpenAI", sub: "AI Models", logo: "assets/logos/openai.svg" },
+  { name: "Claude", sub: "Anthropic LLM", logo: "assets/logos/claude.svg" },
+  { name: "Google Gemini", sub: "Google AI", logo: "assets/logos/googlegemini.svg" },
+  { name: "Anthropic", sub: "AI API", logo: "assets/logos/anthropic.svg" },
+  { name: "Microsoft Copilot", sub: "AI Assistant", logo: "assets/logos/fav-copilot.png" },
+  { name: "Perplexity", sub: "AI Research", logo: "assets/logos/perplexity.svg" },
+  { name: "Hugging Face", sub: "Open Models", logo: "assets/logos/huggingface.svg" },
+  { name: "Dialogflow", sub: "Conversational AI", logo: "assets/logos/dialogflow.svg" },
+  { name: "n8n", sub: "AI Agents", logo: "assets/logos/n8n.svg" },
+  { name: "Make", sub: "AI Automation", logo: "assets/logos/make.svg" },
+  { name: "Zapier", sub: "AI Workflows", logo: "assets/logos/zapier.svg" },
+  { name: "ManyChat", sub: "AI Chatbots", logo: "assets/logos/lg-manychat.png" },
+];
+
 export const BRAND_TILES = [
   { name: "ManyChat", logo: "assets/logos/lg-manychat.png", bg: "#0E1722", accent: "#0084FF" },
   { name: "Salesforce", logo: "assets/logos/salesforce.svg", bg: "#0B1B2B", accent: "#00A1E0" },
@@ -98,6 +113,25 @@ export const BRAND_TILES = [
   { name: "Microsoft", logo: "assets/logos/microsoft.svg", bg: "#141820", accent: "#00A4EF" },
   { name: "Udemy", logo: "assets/logos/udemy.svg", bg: "#1E1328", accent: "#A435F0" },
   { name: "LinkedIn", logo: "assets/logos/linkedin.svg", bg: "#0B1829", accent: "#0A66C2" },
+  { name: "n8n", logo: "assets/logos/n8n.svg", bg: "#241118", accent: "#EA4B71" },
+  { name: "Zapier", logo: "assets/logos/zapier.svg", bg: "#24150B", accent: "#FF4F00" },
+  { name: "Gemini", logo: "assets/logos/googlegemini.svg", bg: "#1A1626", accent: "#8E75B2" },
+  { name: "Claude", logo: "assets/logos/claude.svg", bg: "#241914", accent: "#D97757" },
+  { name: "Perplexity", logo: "assets/logos/perplexity.svg", bg: "#0E2122", accent: "#20B2AA" },
+  { name: "Instagram", logo: "assets/logos/instagram.svg", bg: "#24111A", accent: "#E4405F" },
+  { name: "Messenger", logo: "assets/logos/messenger.svg", bg: "#0B192B", accent: "#0084FF" },
+  { name: "Telegram", logo: "assets/logos/telegram.svg", bg: "#0C1D29", accent: "#26A5E4" },
+  { name: "Meta", logo: "assets/logos/meta.svg", bg: "#0B1829", accent: "#0081FB" },
+  { name: "Notion", logo: "assets/logos/notion.svg", bg: "#18181B", accent: "#F2F2F2" },
+  { name: "Airtable", logo: "assets/logos/airtable.svg", bg: "#0E1D28", accent: "#18BFFF" },
+  { name: "Stripe", logo: "assets/logos/stripe.svg", bg: "#151428", accent: "#635BFF" },
+  { name: "Woo", logo: "assets/logos/woocommerce.svg", bg: "#1E1424", accent: "#96588A" },
+  { name: "Gmail", logo: "assets/logos/gmail.svg", bg: "#241312", accent: "#EA4335" },
+  { name: "Python", logo: "assets/logos/python.svg", bg: "#111D29", accent: "#3776AB" },
+  { name: "GitHub", logo: "assets/logos/github.svg", bg: "#16181D", accent: "#F2F2F2" },
+  { name: "Analytics", logo: "assets/logos/googleanalytics.svg", bg: "#24190C", accent: "#E37400" },
+  { name: "OpenAI", logo: "assets/logos/openai.svg", bg: "#141619", accent: "#F2F2F2" },
+  { name: "HuggingFace", logo: "assets/logos/huggingface.svg", bg: "#24200E", accent: "#FFD21E" },
 ];
 
 export const FAQS = [
@@ -353,8 +387,31 @@ export const WORKS = [
     ctaHref: PROFILE.cvHref,
   },
   {
-    id: "platforms",
+    id: "ai-tools",
     index: "008",
+    title: "أدوات الـ AI",
+    subtitle: "أدوات الذكاء الاصطناعي · 12 أداة",
+    category: "أدوات الـ AI",
+    selected: true,
+    accent: {
+      bg1: "#121024",
+      bg2: "#080712",
+      glow: "#2FD4E4",
+      ink: "#F2F4FF",
+      badge: "أدوات الـ AI",
+    },
+    image: null,
+    summary:
+      "كل أدوات الذكاء الاصطناعي والوكلاء والأتمتة اللي بشتغل عليها في بناء فرق المبيعات الذكية.",
+    listTitle: "أدوات الـ AI",
+    gridItems: AI_TOOLS.map((t) => ({ name: t.name, sub: t.sub, logo: t.logo })),
+    tags: ["ChatGPT", "Claude", "Gemini", "Copilot", "n8n", "Make"],
+    ctaLabel: "احجز مكالمة 15 دقيقة",
+    ctaHref: PROFILE.whatsappHref,
+  },
+  {
+    id: "platforms",
+    index: "009",
     title: "المنصات والأدوات",
     subtitle: "بيشتغل عليها · 12 منصة",
     category: "الأدوات",
@@ -377,7 +434,7 @@ export const WORKS = [
   },
   {
     id: "certifications",
-    index: "009",
+    index: "010",
     title: "الشهادات والاعتمادات",
     subtitle: "شهادات من · 6 جهات",
     category: "الشهادات",
@@ -399,7 +456,7 @@ export const WORKS = [
   },
   {
     id: "faq",
-    index: "010",
+    index: "011",
     title: "أسئلة بتتكرر",
     subtitle: "FAQ · 4 إجابات واضحة",
     category: "أسئلة شائعة",
@@ -421,7 +478,7 @@ export const WORKS = [
   },
   {
     id: "contact-call",
-    index: "011",
+    index: "012",
     title: "احجز مكالمة 15 دقيقة",
     subtitle: "تواصل مباشر · ابدأ الآن",
     category: "تواصل",
