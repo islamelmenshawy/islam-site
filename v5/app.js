@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 import { PROFILE, ABOUT, WORKS, AI_TOOLS, PLATFORMS, CERTS, BRAND_TILES } from "./data.js";
 import { UI, ABOUT_EN, localizeWork } from "./i18n.js";
-import { sfx } from "./sfx.js";
+import { sfx } from "./sfx.js?v=9";
 
 let currentLang = (() => {
   try { return localStorage.getItem("islam_lang") === "en" ? "en" : "ar"; } catch { return "ar"; }
@@ -1613,6 +1613,7 @@ function tick(now) {
   // Portrait breakup factor & tunnel progress toward the 3D core
   const scrollMix = THREE.MathUtils.clamp((currentScroll - 14) / 110, 0, 1);
   const progress = THREE.MathUtils.clamp(currentScroll / MAX_SCROLL, 0, 1);
+  sfx.updateScroll(scrollVel, progress);
   const expand = 1 + progress * progress * 1.55;
   if (cloudMat) {
     cloudMat.uniforms.uMix.value = scrollMix;
