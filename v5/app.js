@@ -330,8 +330,8 @@ function loadImage(src) {
 }
 
 function samplePortrait(img) {
-  const cols = 56;
-  const rows = 70;
+  const cols = 88;
+  const rows = 110;
   const cv = document.createElement("canvas");
   cv.width = cols;
   cv.height = rows;
@@ -341,7 +341,7 @@ function samplePortrait(img) {
 
   const cells = [];
   const halfH = Math.tan(THREE.MathUtils.degToRad(FOV * 0.5)) * CAM_Z;
-  const viewH = halfH * 1.48;
+  const viewH = halfH * 1.66;
   const viewW = viewH * (img.naturalWidth / img.naturalHeight || 0.8);
 
   for (let y = 0; y < rows; y++) {
@@ -356,11 +356,11 @@ function samplePortrait(img) {
       const nx = (x / (cols - 1) - 0.5) * 2;
       const ny = (y / (rows - 1) - 0.44) * 2;
       const dist = Math.sqrt(nx * nx * 1.15 + ny * ny * 0.92);
-      const mask = 1 - THREE.MathUtils.smoothstep(dist, 0.58, 1.02);
+      const mask = 1 - THREE.MathUtils.smoothstep(dist, 0.56, 0.96);
 
-      // boost contrast for crisp halftone likeness
-      const tone = Math.pow(Math.max(0, lum), 0.88) * mask;
-      if (tone < 0.085) continue;
+      // crisp halftone tone with clean background cutoff
+      const tone = Math.pow(Math.max(0, lum), 0.78) * mask;
+      if (tone < 0.12) continue;
 
       const px = (x / (cols - 1) - 0.5) * viewW;
       const py = -(y / (rows - 1) - 0.48) * viewH;
@@ -373,11 +373,11 @@ function samplePortrait(img) {
         x: px * rayScale,
         y: py * rayScale,
         z,
-        s: (1.05 + tone * 2.1) * rayScale,
-        r: Math.min(1, r * 1.1 + 0.06),
-        g: Math.min(1, g * 1.1 + 0.06),
-        b: Math.min(1, b * 1.1 + 0.08),
-        lum: Math.min(1, tone * 1.35),
+        s: (0.68 + tone * 1.15) * rayScale,
+        r: Math.min(1, r * 1.12 + 0.04),
+        g: Math.min(1, g * 1.12 + 0.04),
+        b: Math.min(1, b * 1.12 + 0.04),
+        lum: Math.min(1, tone * 1.25),
         tile: Math.floor(rand() * GRID * GRID),
         isTunnel: 0,
       });
@@ -433,7 +433,7 @@ async function initScene() {
   const atlasTex = buildAtlas();
   setLoad(0.35);
 
-  const portraitImg = await loadImage("assets/portrait-520.jpg");
+  const portraitImg = await loadImage("assets/portrait-880.jpg");
   setLoad(0.65);
 
   const portraitCells = samplePortrait(portraitImg);
@@ -506,9 +506,10 @@ async function initScene() {
         float alpha = (1.0 - smoothstep(-0.02, 0.02, dist)) * vFade;
         if (alpha < 0.02) discard;
         vec3 tex = texture2D(uAtlas, vUv).rgb;
-        // at rest (uMix=0): blend vivid tile colors with portrait luminance for crisp halftone face
-        vec3 portraitCol = mix(tex * vLum * 0.72, vTint * vLum * 1.15, 0.58);
-        vec3 col = mix(portraitCol, tex * 0.95, clamp(uMix * 1.4 + vTunnel, 0.0, 1.0));
+        // at rest (uMix=0): crisp, bright portrait with subtle micro-card mosaic texture
+        vec3 texMod = mix(vec3(1.0), tex * 1.35, 0.38);
+        vec3 portraitCol = vTint * texMod * (0.55 + 0.65 * vLum);
+        vec3 col = mix(portraitCol, tex * 0.96, clamp(uMix * 1.45 + vTunnel, 0.0, 1.0));
         col *= mix(1.0, 0.42, uSoft);
         gl_FragColor = vec4(col, alpha);
       }
@@ -520,7 +521,7 @@ async function initScene() {
     const c = allCells[i];
     dummy.position.set(c.x, c.y, c.z);
     dummy.rotation.set(0, 0, 0);
-    dummy.scale.set(c.s * 1.12, c.s * 0.92, 1);
+    dummy.scale.set(c.s * 1.06, c.s * 0.96, 1);
     dummy.updateMatrix();
     cloudMesh.setMatrixAt(i, dummy.matrix);
     aTile[i] = c.tile;
