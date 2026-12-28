@@ -1,6 +1,20 @@
 <!doctype html>
 <html lang="en" dir="ltr">
-<head>
+<head><script>(function(){
+  var r=document.documentElement;
+  try {
+    var st = localStorage.getItem("islam_theme");
+    if (!st) st = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    r.dataset.theme = st;
+    var sl = localStorage.getItem("islam_lang");
+    if (!sl) {
+      var nav = navigator.languages && navigator.languages.length ? navigator.languages[0] : (navigator.language || "ar");
+      sl = nav.toLowerCase().startsWith("ar") ? "ar" : "en";
+    }
+    r.lang = sl;
+    r.dir = sl === "en" ? "ltr" : "rtl";
+  } catch(e){}
+})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Islam Elmenshawy — CV | AI Sales Systems Architect</title>
@@ -969,10 +983,10 @@
     requestAnimationFrame(step);
   }
 
-  function applyCvTheme(t) {
+  function applyCvTheme(t, persist = false) {
     curTheme = t === 'light' ? 'light' : 'dark';
     document.documentElement.dataset.theme = curTheme;
-    try { localStorage.setItem('islam_theme', curTheme); } catch (e) {}
+    if (persist) try { localStorage.setItem('islam_theme', curTheme); } catch (e) {}
     var logo = document.getElementById('cv-logo');
     if (logo) logo.src = curTheme === 'light' ? '../assets/logo-navy.png' : '../assets/logo-cream.png';
     var src = logo ? logo.previousElementSibling : null;
@@ -984,13 +998,13 @@
   }
 
   var hasRenderedOnce = false;
-  function applyCvLang(lang) {
+  function applyCvLang(lang, persist = false) {
     curLang = lang === 'ar' ? 'ar' : 'en';
     var d = CV_DATA[curLang];
     document.documentElement.lang = curLang;
     document.documentElement.dir = curLang === 'ar' ? 'rtl' : 'ltr';
     document.title = d.pageTitle;
-    try { localStorage.setItem('islam_lang', curLang); } catch (e) {}
+    if (persist) try { localStorage.setItem('islam_lang', curLang); } catch (e) {}
 
     var setText = function(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
     setText('brand-nm', d.brandNm);
@@ -1086,16 +1100,20 @@
     hasRenderedOnce = true;
   }
 
-  applyCvLang(curLang);
-  applyCvTheme(curTheme);
+  applyCvLang(curLang, false);
+  applyCvTheme(curTheme, false);
 
   ['cv-theme-btn', 'cv-theme-btn-m'].forEach(function(id){
     var el = document.getElementById(id);
-    if (el) el.addEventListener('click', function(){ applyCvTheme(curTheme === 'dark' ? 'light' : 'dark'); });
+    if (el) el.addEventListener('click', function(){ applyCvTheme(curTheme === 'dark' ? 'light' : 'dark', true); });
   });
   ['cv-lang-btn', 'cv-lang-btn-m'].forEach(function(id){
     var el = document.getElementById(id);
-    if (el) el.addEventListener('click', function(){ applyCvLang(curLang === 'en' ? 'ar' : 'en'); });
+    if (el) el.addEventListener('click', function(){ applyCvLang(curLang === 'en' ? 'ar' : 'en', true); });
+  });
+
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function(e){
+    if (!localStorage.getItem('islam_theme')) applyCvTheme(e.matches ? 'light' : 'dark', false);
   });
 
   function updateClock(){

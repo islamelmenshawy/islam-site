@@ -21,7 +21,23 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="style.css">
-<script>(function(){var r=document.documentElement;function z(){r.style.setProperty("--z",Math.max(1,Math.min(innerWidth/1600,innerHeight/900)).toFixed(3))}z();addEventListener("resize",z)})()</script>
+<script>(function(){
+  var r=document.documentElement;
+  function z(){r.style.setProperty("--z",Math.max(1,Math.min(innerWidth/1600,innerHeight/900)).toFixed(3))}
+  z(); addEventListener("resize",z);
+  try {
+    var st = localStorage.getItem("islam_theme");
+    if (!st) st = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    r.dataset.theme = st;
+    var sl = localStorage.getItem("islam_lang");
+    if (!sl) {
+      var nav = navigator.languages && navigator.languages.length ? navigator.languages[0] : (navigator.language || "ar");
+      sl = nav.toLowerCase().startsWith("ar") ? "ar" : "en";
+    }
+    r.lang = sl;
+    r.dir = sl === "en" ? "ltr" : "rtl";
+  } catch(e){}
+})();</script>
 </head>
 <body>
 

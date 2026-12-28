@@ -2628,8 +2628,19 @@ function updateRailActive(scroll, progress, cardIdx) {
   });
 }
 
-applyTheme(currentTheme);
-applyLang(currentLang, false);
+["#lang-toggle", "#lang-toggle-m"].forEach((s) =>
+  $(s)?.addEventListener("click", () => applyLang(currentLang === "ar" ? "en" : "ar", true, true))
+);
+["#theme-toggle", "#theme-toggle-m"].forEach((s) =>
+  $(s)?.addEventListener("click", () => applyTheme(currentTheme === "dark" ? "light" : "dark", true))
+);
+
+window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+  if (!localStorage.getItem("islam_theme")) applyTheme(e.matches ? "light" : "dark", false);
+});
+
+applyTheme(currentTheme, false);
+applyLang(currentLang, false, false);
 
 // Wire nav controls
 $("#home").addEventListener("click", (e) => {
