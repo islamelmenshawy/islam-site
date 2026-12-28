@@ -67,6 +67,8 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(DPR);
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
 
 const scene = new THREE.Scene();
 const CAM_Z = 220;
@@ -76,6 +78,101 @@ camera.position.set(0, 0, CAM_Z);
 
 const fieldGroup = new THREE.Group();
 scene.add(fieldGroup);
+
+// ---------- Procedural PBR Studio Environment (PMREM) ----------
+const pmremGenerator = new THREE.PMREMGenerator(renderer);
+pmremGenerator.compileEquirectangularShader();
+let currentEnvRT = null;
+
+function buildStudioEnv(isLight) {
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(isLight ? 0xe8edf2 : 0x05080f);
+
+  const addPanel = (color, intensity, w, h, pos, rot) => {
+    const mat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(color).multiplyScalar(intensity),
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    mesh.position.set(...pos);
+    mesh.rotation.set(...rot);
+    envScene.add(mesh);
+  };
+
+  // Overhead softbox
+  addPanel(0xffffff, isLight ? 1.8 : 2.6, 20, 20, [0, 14, 0], [Math.PI / 2, 0, 0]);
+  // Warm-white key panel
+  addPanel(0xfff5e8, isLight ? 1.6 : 2.2, 16, 12, [14, 6, 12], [0, -Math.PI * 0.75, 0]);
+  // Cool cyan rim panel
+  addPanel(isLight ? 0x087f94 : 0x2fd4e4, isLight ? 2.0 : 3.2, 14, 14, [-14, 3, -6], [0, Math.PI * 0.5, 0]);
+  // Subtle floor bounce
+  addPanel(isLight ? 0xcfdbe6 : 0x162436, 0.9, 28, 28, [0, -14, 0], [-Math.PI / 2, 0, 0]);
+
+  const rt = pmremGenerator.fromScene(envScene, 0.04);
+  envScene.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  });
+  return rt;
+}
+
+function updateStudioEnv(isLight) {
+  const next = buildStudioEnv(isLight);
+  scene.environment = next.texture;
+  if (currentEnvRT) currentEnvRT.dispose();
+  currentEnvRT = next;
+}
+updateStudioEnv(currentTheme === "light");
+
+// ---------- Volumetric Depth Dust / Energy Particles ----------
+function makeGlowSprite() {
+  const cv = document.createElement("canvas");
+  cv.width = 64;
+  cv.height = 64;
+  const ctx = cv.getContext("2d");
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.28, "rgba(255,255,255,0.65)");
+  g.addColorStop(0.7, "rgba(255,255,255,0.12)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function buildDepthDust(count, zMin, zMax) {
+  const positions = new Float32Array(count * 3);
+  const zSpan = zMax - zMin;
+  for (let i = 0; i < count; i++) {
+    const t = rand();
+    // Concentrate slightly closer toward the core end
+    const z = zMax - Math.pow(t, 0.85) * zSpan;
+    const angle = rand() * Math.PI * 2;
+    const minR = 24 + (1 - t) * 18;
+    const radius = minR + rand() * 195;
+    positions[i * 3] = Math.cos(angle) * radius;
+    positions[i * 3 + 1] = Math.sin(angle) * radius * 0.78;
+    positions[i * 3 + 2] = z;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({
+    map: makeGlowSprite(),
+    color: currentTheme === "light" ? 0x087f94 : 0x7ef2ff,
+    size: 2.8,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: currentTheme === "light" ? 0.34 : 0.52,
+    depthWrite: false,
+    blending: currentTheme === "light" ? THREE.NormalBlending : THREE.AdditiveBlending,
+    toneMapped: false,
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.renderOrder = -2;
+  return { pts, mat, zMin, zMax };
+}
 
 // ---------- PBR Studio Lighting for Blender 5.3 GLB Models ----------
 const hemiLight = new THREE.HemisphereLight(0xffffff, 0x162233, 1.1);
@@ -905,6 +1002,13 @@ let coreRing2 = null;
 let coreRing3 = null;
 let coreSats = [];
 let coreMats = [];
+let tunnelGates = [];
+let dustPoints = null;
+let dustMat = null;
+let dustBounds = { zMin: -1600, zMax: 60 };
+let hoveredCore = false;
+let currentFov = FOV;
+let activeRailIdx = -1;
 
 async function waitFonts() {
   if (!document.fonts || !document.fonts.ready) return;
@@ -935,11 +1039,12 @@ async function initScene() {
   setLoad(0.58);
 
   // Load sculpted Blender 5.3 GLB assets in parallel (graceful fallback if unavailable)
-  const [chipGltf, cardGltf, coreGltf, haloGltf] = await Promise.all([
+  const [chipGltf, cardGltf, coreGltf, haloGltf, gateGltf] = await Promise.all([
     loadGLB("assets/models/icon_chip.glb"),
     loadGLB("assets/models/card_frame.glb"),
     loadGLB("assets/models/ai_core.glb"),
     loadGLB("assets/models/portrait_halo.glb"),
+    loadGLB("assets/models/tunnel_gate.glb"),
   ]);
   setLoad(0.72);
 
@@ -1220,11 +1325,22 @@ async function initScene() {
       map: tex,
       transparent: true,
       opacity: 1,
+      toneMapped: false,
     });
     const z = LANE_START_Z - i * LANE_STEP;
     const x = i === 0 ? 0 : Math.sin(i * 1.45) * 18;
     const y = i === 0 ? 1.5 : Math.cos(i * 1.15) * 8;
-    const meta = { work, index: i, baseX: x, baseY: y, baseZ: z, faceMat, frameMats: [] };
+    const meta = {
+      work,
+      index: i,
+      baseX: x,
+      baseY: y,
+      baseZ: z,
+      baseScale: 1,
+      hoverBoost: 0,
+      faceMat,
+      frameMats: [],
+    };
 
     let cardObj;
     if (cardGltf) {
@@ -1364,6 +1480,54 @@ async function initScene() {
     coreGroup.add(coreInner, coreShell, coreRing1, coreRing2);
   }
   fieldGroup.add(coreGroup);
+
+  // 7 architectural Blender 5.3 portal gates lining the flight corridor
+  tunnelGates = [];
+  if (gateGltf) {
+    const gateCount = 7;
+    const gStartZ = LANE_START_Z + 45;
+    const gEndZ = coreZ + 65;
+    for (let i = 0; i < gateCount; i++) {
+      const t = gateCount > 1 ? i / (gateCount - 1) : 0;
+      const gz = THREE.MathUtils.lerp(gStartZ, gEndZ, t);
+      const gate = gateGltf.scene.clone(true);
+      gate.position.set(0, 0, gz);
+      gate.rotation.z = (i % 2 === 0 ? 1 : -1) * (i * 0.24);
+      const mats = [];
+      gate.traverse((obj) => {
+        if (obj.isMesh && obj.material) {
+          const mat = obj.material.clone();
+          mat.transparent = true;
+          mat.depthWrite = false;
+          const isAccent = (mat.name || "").includes("Accent");
+          if (isAccent) {
+            mat.color.setHex(coreAccent);
+            if (mat.emissive) mat.emissive.setHex(coreAccent);
+          }
+          obj.material = mat;
+          mats.push({ mat, maxOp: isAccent ? 0.72 : 0.42, isAccent });
+        }
+      });
+      gate.visible = false;
+      fieldGroup.add(gate);
+      tunnelGates.push({
+        group: gate,
+        mats,
+        baseZ: gz,
+        baseRotZ: gate.rotation.z,
+        speed: (i % 2 === 0 ? 1 : -1) * (0.00009 + i * 0.000012),
+      });
+    }
+  }
+
+  // 3D volumetric depth dust particles across the full corridor
+  const builtDust = buildDepthDust(850, coreZ - 60, 60);
+  dustPoints = builtDust.pts;
+  dustMat = builtDust.mat;
+  dustBounds = { zMin: builtDust.zMin, zMax: builtDust.zMax };
+  fieldGroup.add(dustPoints);
+
+  buildFlightRail();
 
   setLoad(1);
   setTimeout(() => {
@@ -1538,11 +1702,26 @@ window.addEventListener("pointermove", (e) => {
   }
 });
 
+function pickCoreAt(clientX, clientY) {
+  if (!coreGroup || !coreGroup.visible || viewState !== "closed") return false;
+  const ndc = new THREE.Vector2(
+    (clientX / innerWidth) * 2 - 1,
+    -(clientY / innerHeight) * 2 + 1
+  );
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObjects([coreGroup], true);
+  return hits.length > 0 && hits[0].distance < 340;
+}
+
 canvas.addEventListener("click", (e) => {
   if (performance.now() - lastTapTime < 450) return; // avoid duplicate touch->click
   const hit = pickCardAt(e.clientX, e.clientY) || (currentScroll > 60 ? hoveredWork : null);
   if (hit && hit.work) {
     openWork(hit.work);
+    return;
+  }
+  if (hoveredCore || pickCoreAt(e.clientX, e.clientY)) {
+    setBoxView("contact");
   }
 });
 
@@ -1576,6 +1755,7 @@ function updateLaneLayout() {
   laneMeshes.forEach((m, i) => {
     const rawX = i === 0 ? 0 : Math.sin(i * 1.45) * 18;
     const rawY = i === 0 ? 1.5 : Math.cos(i * 1.15) * 8;
+    m.userData.baseScale = cardScale;
     m.scale.set(cardScale, cardScale, 1);
     m.userData.baseX = rawX * spreadX;
     m.userData.baseY = isCompact ? rawY * spreadY + 2.5 : rawY;
@@ -1600,9 +1780,18 @@ function tick(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
 
-  // Smooth damped scroll flight
+  // Smooth damped scroll flight + scroll-velocity FOV feel
   const damp = reduced ? 1 : 1 - Math.exp(-dt * 6.5);
   currentScroll += (targetScroll - currentScroll) * damp;
+  const scrollVel = targetScroll - currentScroll;
+  const targetFov = reduced
+    ? FOV
+    : FOV + THREE.MathUtils.clamp(Math.abs(scrollVel) * 0.035, 0, 5.5);
+  currentFov += (targetFov - currentFov) * (1 - Math.exp(-dt * 7));
+  if (Math.abs(camera.fov - currentFov) > 0.02) {
+    camera.fov = currentFov;
+    camera.updateProjectionMatrix();
+  }
 
   const camZ = CAM_Z - currentScroll;
   const boxOffsetX =
@@ -1611,6 +1800,10 @@ function tick(now) {
   camera.position.y += (pointer.y * 7 - camera.position.y) * (1 - Math.exp(-dt * 5));
   camera.position.z = camZ;
   camera.lookAt(boxOffsetX * 0.45, 0, camZ - 140);
+  if (!reduced) {
+    const bankTarget = -pointer.x * 0.018 + THREE.MathUtils.clamp(scrollVel * 0.00018, -0.022, 0.022);
+    camera.rotation.z += (bankTarget - camera.rotation.z) * (1 - Math.exp(-dt * 5));
+  }
 
   // Portrait breakup factor & tunnel progress toward the 3D core
   const scrollMix = THREE.MathUtils.clamp((currentScroll - 14) / 110, 0, 1);
@@ -1685,6 +1878,46 @@ function tick(now) {
     }
   }
 
+  // Animate architectural Blender tunnel portal gates
+  if (tunnelGates.length) {
+    const soft = cloudMat ? cloudMat.uniforms.uSoft.value : 0;
+    tunnelGates.forEach((g) => {
+      const d = camZ - g.baseZ;
+      const distFade =
+        THREE.MathUtils.smoothstep(d, 18, 95) *
+        (1 - THREE.MathUtils.smoothstep(d, 380, 620));
+      const gateOp = distFade * THREE.MathUtils.smoothstep(scrollMix, 0.06, 0.45) * (1 - soft * 0.55);
+      g.group.visible = gateOp > 0.01;
+      if (g.group.visible) {
+        g.group.rotation.z = g.baseRotZ + now * g.speed;
+        const gateScale = 1 + (expand - 1) * 0.28;
+        g.group.scale.setScalar(gateScale);
+        g.mats.forEach((m) => {
+          m.mat.opacity = gateOp * m.maxOp;
+        });
+      }
+    });
+  }
+
+  // Gently drift volumetric depth dust particles
+  if (dustPoints && dustMat) {
+    const soft = cloudMat ? cloudMat.uniforms.uSoft.value : 0;
+    const baseDustOp = currentTheme === "light" ? 0.34 : 0.52;
+    dustMat.opacity = baseDustOp * (0.35 + scrollMix * 0.65) * (1 - soft * 0.5);
+    dustPoints.rotation.z = now * 0.000045;
+    if (!reduced) {
+      const posAttr = dustPoints.geometry.getAttribute("position");
+      const arr = posAttr.array;
+      const dz = dt * 10;
+      const span = dustBounds.zMax - dustBounds.zMin;
+      for (let i = 2; i < arr.length; i += 3) {
+        arr[i] += dz;
+        if (arr[i] > dustBounds.zMax) arr[i] -= span;
+      }
+      posAttr.needsUpdate = true;
+    }
+  }
+
   // Toggle body states matching Vadim's CSS hooks
   document.body.classList.toggle("away", currentScroll > 36);
   document.body.classList.toggle("far", currentScroll > 105);
@@ -1698,8 +1931,15 @@ function tick(now) {
   let bestDist = Infinity;
   laneMeshes.forEach((m, i) => {
     const d = camZ - m.position.z;
+    // Hover lift & forward pop
+    const isHov = hoveredWork && hoveredWork.index === i ? 1 : 0;
+    m.userData.hoverBoost = (m.userData.hoverBoost || 0) + (isHov - (m.userData.hoverBoost || 0)) * (1 - Math.exp(-dt * 9));
+    const hb = m.userData.hoverBoost;
+    const bs = m.userData.baseScale || 1;
+    m.scale.set(bs * (1 + hb * 0.055), bs * (1 + hb * 0.055), 1 + hb * 0.06);
     // gentle 3D floating motion + tilt showing real slab thickness
     m.position.y = m.userData.baseY + Math.sin(now * 0.001 + i) * 0.9;
+    m.position.z = m.userData.baseZ + hb * 4.5;
     m.rotation.y = Math.sin(now * 0.0007 + i * 1.3) * 0.16 + pointer.x * 0.12;
     m.rotation.x = Math.cos(now * 0.0006 + i * 0.9) * 0.06 - pointer.y * 0.07;
     m.rotation.z = Math.sin(now * 0.0005 + i) * 0.02;
@@ -1713,6 +1953,9 @@ function tick(now) {
       if (m.userData.frameMats) {
         m.userData.frameMats.forEach((fm) => {
           fm.mat.opacity = op * fm.maxOp;
+          if (fm.isAccent && fm.mat.emissiveIntensity !== undefined) {
+            fm.mat.emissiveIntensity = 1.6 + hb * 1.4;
+          }
         });
       }
     } else if (Array.isArray(m.material)) {
@@ -1737,7 +1980,9 @@ function tick(now) {
     $("#seen").textContent = `${activeIndex + 1} ${UI[currentLang].of} ${WORKS.length}`;
   }
 
-  // Raycast lane cards on hover while flying
+  updateRailActive(currentScroll, progress, bestIdx);
+
+  // Raycast lane cards & interactive AI Core on hover while flying
   if (currentScroll > 65 && viewState === "closed" && innerWidth > 640) {
     raycaster.setFromCamera(mouseNDC, camera);
     const hits = raycaster.intersectObjects(
@@ -1746,18 +1991,37 @@ function tick(now) {
     );
     if (hits.length > 0 && hits[0].distance < 240 && hits[0].object.userData?.work) {
       hoveredWork = hits[0].object.userData;
+      hoveredCore = false;
       canvas.classList.add("hot");
       hudEl.hidden = false;
       hudLabel.textContent = `${hoveredWork.work.index} · ${hoveredWork.work.title}`;
       hudEl.style.left = `${pointer.sx}px`;
       hudEl.style.top = `${pointer.sy}px`;
+    } else if (coreGroup && coreGroup.visible) {
+      const cHits = raycaster.intersectObjects([coreGroup], true);
+      if (cHits.length > 0 && cHits[0].distance < 340) {
+        hoveredWork = null;
+        hoveredCore = true;
+        canvas.classList.add("hot");
+        hudEl.hidden = false;
+        hudLabel.textContent = currentLang === "en" ? "CORE · Contact Me" : "النواة · تواصل معي";
+        hudEl.style.left = `${pointer.sx}px`;
+        hudEl.style.top = `${pointer.sy}px`;
+      } else {
+        hoveredWork = null;
+        hoveredCore = false;
+        canvas.classList.remove("hot");
+        hudEl.hidden = true;
+      }
     } else {
       hoveredWork = null;
+      hoveredCore = false;
       canvas.classList.remove("hot");
       hudEl.hidden = true;
     }
   } else {
     hoveredWork = null;
+    hoveredCore = false;
     canvas.classList.remove("hot");
     hudEl.hidden = true;
   }
@@ -2121,10 +2385,26 @@ function applyTheme(theme) {
     if (oldAtlas && oldAtlas.dispose) oldAtlas.dispose();
   }
   const accentHex = currentTheme === "light" ? 0x087f94 : 0x2fd4e4;
+  updateStudioEnv(currentTheme === "light");
   hemiLight.intensity = currentTheme === "light" ? 1.45 : 1.1;
   hemiLight.groundColor.setHex(currentTheme === "light" ? 0xdde6ee : 0x162233);
   rimLight.color.setHex(accentHex);
   coreLight.color.setHex(accentHex);
+  if (dustMat) {
+    dustMat.color.setHex(currentTheme === "light" ? 0x087f94 : 0x7ef2ff);
+    dustMat.blending = currentTheme === "light" ? THREE.NormalBlending : THREE.AdditiveBlending;
+    dustMat.needsUpdate = true;
+  }
+  if (tunnelGates.length) {
+    tunnelGates.forEach((g) => {
+      g.mats.forEach((m) => {
+        if (m.isAccent) {
+          m.mat.color.setHex(accentHex);
+          if (m.mat.emissive) m.mat.emissive.setHex(accentHex);
+        }
+      });
+    });
+  }
   if (networkMat) {
     networkMat.color.setHex(accentHex);
   }
@@ -2255,6 +2535,7 @@ function applyLang(lang, redrawCards = true) {
   });
 
   renderLists();
+  buildFlightRail();
 
   // Update active flybar
   if (laneMeta[activeIndex]) {
@@ -2292,6 +2573,51 @@ function applyLang(lang, redrawCards = true) {
 ["#theme-toggle", "#theme-toggle-m"].forEach((s) =>
   $(s)?.addEventListener("click", () => applyTheme(currentTheme === "dark" ? "light" : "dark"))
 );
+
+// ---------- Quick-Jump 3D Flight Rail ----------
+function buildFlightRail() {
+  const rail = $("#flight-rail");
+  if (!rail) return;
+  rail.innerHTML = "";
+  const isEn = currentLang === "en";
+
+  const addDot = (label, target, isSpecial = false) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rail-dot" + (isSpecial ? " rail-special" : "");
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+    btn.innerHTML = `<span class="rail-tip">${label}</span><i></i>`;
+    btn.addEventListener("click", () => {
+      closeBox();
+      targetScroll = clampScroll(target);
+    });
+    rail.appendChild(btn);
+  };
+
+  addDot(isEn ? "00 · Portrait" : "00 · البورتريه", 0, true);
+  WORKS.forEach((rawWork, i) => {
+    const lw = localizeWork(rawWork, currentLang);
+    const zTarget = CAM_Z - (LANE_START_Z - i * LANE_STEP) - 90;
+    addDot(`${lw.index} · ${lw.title}`, zTarget);
+  });
+  addDot(isEn ? "✦ · Core" : "✦ · النواة", MAX_SCROLL, true);
+  activeRailIdx = -1;
+}
+
+function updateRailActive(scroll, progress, cardIdx) {
+  const rail = $("#flight-rail");
+  if (!rail || !rail.children.length) return;
+  let idx = 0;
+  if (scroll < 65) idx = 0;
+  else if (progress > 0.9) idx = WORKS.length + 1;
+  else idx = Math.min(WORKS.length, Math.max(1, cardIdx + 1));
+  if (idx === activeRailIdx) return;
+  activeRailIdx = idx;
+  Array.from(rail.children).forEach((el, i) => {
+    el.classList.toggle("active", i === idx);
+  });
+}
 
 applyTheme(currentTheme);
 applyLang(currentLang, false);
