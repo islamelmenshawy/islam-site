@@ -821,6 +821,21 @@ body.far .social { bottom: calc(var(--pad) + 56px); }
   .v-project .ic-back { display: none; }
   .v-project .ic-x { display: block; }
   .copy-toast { bottom: calc(var(--pad) + 12px); }
+
+  /* Responsive animated stages inside opened drawer cards on mobile */
+  .anim-stage { padding: 12px; min-height: 150px; }
+  .flow-steps { flex-wrap: wrap; gap: 8px; }
+  .f-arrow { display: none; }
+  .f-step { min-width: 72px; flex: 1 1 40%; }
+  .anim-radar { flex-direction: column; gap: 12px; }
+  .radar-svg { width: 112px; height: 112px; }
+  .qual-bars { width: 100%; }
+  .anim-faq { grid-template-columns: 1fr; }
+  .anim-call { flex-direction: column; gap: 12px; }
+  .float-logos { flex-direction: row; }
+  .anim-chat { flex-direction: column; }
+  .anim-orbit { min-height: 180px; }
+  .o-logo { transform: rotate(calc(var(--i) * 60deg)) translate(66px) rotate(calc(var(--i) * -60deg)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -911,8 +911,14 @@ async function initScene() {
 
   // Full background-removed portrait cutout (crystal clear & complete at rest, dissolves into 3D mosaic on scroll)
   const halfH = Math.tan(THREE.MathUtils.degToRad(FOV * 0.5)) * CAM_Z;
-  const pViewH = halfH * 1.92;
-  const pViewW = pViewH * (portraitImg.naturalWidth / portraitImg.naturalHeight || 0.8);
+  const pAspect = portraitImg.naturalWidth / portraitImg.naturalHeight || 0.8;
+  const maxPW = halfH * (innerWidth / innerHeight) * 2 * 0.92;
+  let pViewH = halfH * 1.92;
+  let pViewW = pViewH * pAspect;
+  if (pViewW > maxPW) {
+    pViewW = maxPW;
+    pViewH = pViewW / pAspect;
+  }
   const pTex = new THREE.Texture(portraitImg);
   pTex.minFilter = THREE.LinearFilter;
   pTex.magFilter = THREE.LinearFilter;
@@ -974,6 +980,7 @@ async function initScene() {
     laneMeshes.push(mesh);
     laneMeta.push({ work, mesh, z });
   });
+  updateLaneLayout();
 
   setLoad(1);
   setTimeout(() => {
@@ -1063,14 +1070,38 @@ window.addEventListener(
 );
 
 let touchY = null;
+let touchStartX = 0;
+let touchStartY = 0;
+let touchMoved = false;
+let lastTapTime = 0;
+
+function pickCardAt(clientX, clientY) {
+  if (currentScroll <= 45 || viewState !== "closed") return null;
+  const ndc = new THREE.Vector2(
+    (clientX / innerWidth) * 2 - 1,
+    -(clientY / innerHeight) * 2 + 1
+  );
+  raycaster.setFromCamera(ndc, camera);
+  const visible = laneMeshes.filter((m) => m.visible);
+  const hits = raycaster.intersectObjects(visible, false);
+  if (hits.length > 0 && hits[0].distance < 320) {
+    return hits[0].object.userData;
+  }
+  return null;
+}
+
 window.addEventListener(
   "touchstart",
   (e) => {
-    if (e.target.closest(".box") || e.target.closest(".mnav")) {
+    if (e.target.closest(".box") || e.target.closest(".mnav") || e.target.closest(".topbar") || e.target.closest(".flybar") || e.target.closest(".start")) {
       touchY = null;
       return;
     }
-    touchY = e.touches[0].clientY;
+    const t = e.touches[0];
+    touchY = t.clientY;
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    touchMoved = false;
   },
   { passive: true }
 );
@@ -1078,12 +1109,32 @@ window.addEventListener(
   "touchmove",
   (e) => {
     if (touchY === null) return;
-    const ny = e.touches[0].clientY;
-    const dy = touchY - ny;
-    touchY = ny;
+    const t = e.touches[0];
+    if (Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) > 10) {
+      touchMoved = true;
+    }
+    const dy = touchY - t.clientY;
+    touchY = t.clientY;
     targetScroll = clampScroll(targetScroll + dy * 1.15);
   },
   { passive: true }
+);
+window.addEventListener(
+  "touchend",
+  (e) => {
+    if (touchY === null) return;
+    const wasTap = !touchMoved;
+    touchY = null;
+    if (wasTap && e.target === canvas) {
+      const hit = pickCardAt(touchStartX, touchStartY);
+      if (hit && hit.work) {
+        lastTapTime = performance.now();
+        e.preventDefault();
+        openWork(hit.work);
+      }
+    }
+  },
+  { passive: false }
 );
 
 window.addEventListener("pointermove", (e) => {
@@ -1104,9 +1155,11 @@ window.addEventListener("pointermove", (e) => {
   }
 });
 
-canvas.addEventListener("click", () => {
-  if (hoveredWork && currentScroll > 60) {
-    openWork(hoveredWork.work);
+canvas.addEventListener("click", (e) => {
+  if (performance.now() - lastTapTime < 450) return; // avoid duplicate touch->click
+  const hit = pickCardAt(e.clientX, e.clientY) || (currentScroll > 60 ? hoveredWork : null);
+  if (hit && hit.work) {
+    openWork(hit.work);
   }
 });
 
@@ -1126,12 +1179,34 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
+function updateLaneLayout() {
+  if (!laneMeshes.length) return;
+  const aspect = innerWidth / Math.max(1, innerHeight);
+  const visHAtFocus = 2 * Math.tan(THREE.MathUtils.degToRad(FOV * 0.5)) * 90;
+  const visWAtFocus = visHAtFocus * aspect;
+  const isCompact = innerWidth <= 860 || visWAtFocus < 54;
+  // Scale 46x34.5 card to fit ~86% of visible width on mobile phones
+  const cardScale = isCompact ? Math.min(1, (visWAtFocus * 0.86) / 46) : 1;
+  const spreadX = isCompact ? 0.08 : 1;
+  const spreadY = isCompact ? 0.28 : 1;
+
+  laneMeshes.forEach((m, i) => {
+    const rawX = i === 0 ? 0 : Math.sin(i * 1.45) * 18;
+    const rawY = i === 0 ? 1.5 : Math.cos(i * 1.15) * 8;
+    m.scale.set(cardScale, cardScale, 1);
+    m.userData.baseX = rawX * spreadX;
+    m.userData.baseY = isCompact ? rawY * spreadY + 2.5 : rawY;
+    m.position.x = m.userData.baseX;
+  });
+}
+
 function resize() {
   const w = innerWidth;
   const h = innerHeight;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
+  updateLaneLayout();
 }
 window.addEventListener("resize", resize);
 resize();
