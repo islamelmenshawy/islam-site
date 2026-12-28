@@ -1030,7 +1030,7 @@ async function waitFonts() {
 async function initScene() {
   setLoad(0.05);
   // ---- Phase 0: start ALL fetches in parallel immediately ----
-  const portraitPromise = loadImage("assets/portrait-cutout.webp");
+  const portraitPromise = loadImage("assets/portrait-cutout.webp").catch(() => loadImage("assets/portrait-cutout.png?v=2"));
   const haloPromise = loadGLB("assets/models/portrait_halo.glb");
   const chipPromise = isMobile ? Promise.resolve(null) : loadGLB("assets/models/icon_chip.glb");
   const cardPromise = loadGLB("assets/models/card_frame.glb");
@@ -1149,13 +1149,15 @@ async function initScene() {
   const aLum = new Float32Array(count);
   const aTunnel = new Float32Array(count);
   const dummy = new THREE.Object3D();
+
   cloudMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     uniforms: { uAtlas: { value: atlasTex }, uGrid: { value: GRID }, uMix: { value: 0 }, uSoft: { value: 0 }, uProgress: { value: 0 } },
     vertexShader: `attribute float aTile; attribute vec3 aTint; attribute float aLum; attribute float aTunnel; uniform float uGrid; uniform float uMix; uniform float uProgress; varying vec2 vUv; varying vec2 vLocal; varying vec3 vTint; varying float vLum; varying float vFade; varying float vTunnel; varying float vIsSide; varying float vShade; varying float vNearBlur; varying float vBias; void main() { vec4 wp = instanceMatrix * vec4(position, 1.0); float expand = 1.0 + uProgress * uProgress * 1.55 * aTunnel; wp.xy *= expand; vec4 mv = viewMatrix * modelMatrix * wp; float d = -mv.z; float s = length(instanceMatrix[1].xyz); vFade = smoothstep(s * 0.9, s * 2.8, d) * (1.0 - smoothstep(420.0, 980.0, d)); vFade *= mix(1.0, smoothstep(0.08, 0.48, uMix), aTunnel); vNearBlur = 1.0 - smoothstep(16.0, 110.0, d); vBias = vNearBlur * 4.8; float gx = mod(aTile, uGrid); float gy = floor(aTile / uGrid); vec2 pad = vec2(0.02 + vNearBlur * 0.04); vec2 inset = mix(pad, 1.0 - pad, uv); vUv = vec2((gx + inset.x) / uGrid, 1.0 - (gy + 1.0 - inset.y) / uGrid); vLocal = uv; vTint = aTint; vLum = aLum; vTunnel = aTunnel; vIsSide = abs(normal.z) < 0.5 ? 1.0 : 0.0; vec3 nrm = normalize(mat3(modelMatrix * instanceMatrix) * normal); vShade = 0.65 + 0.35 * max(dot(nrm, normalize(vec3(0.4, 0.7, 1.0))), 0.0); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform sampler2D uAtlas; uniform float uMix; uniform float uSoft; varying vec2 vUv; varying vec2 vLocal; varying vec3 vTint; varying float vLum; varying float vFade; varying float vTunnel; varying float vIsSide; varying float vShade; varying float vNearBlur; varying float vBias; void main() { vec2 q = abs(vLocal - 0.5) - vec2(0.5 - 0.14); float dist = length(max(q, 0.0)) - 0.14; float feather = 0.02 + vNearBlur * 0.18; float roundMask = mix(1.0 - smoothstep(-feather, feather, dist), 1.0, vIsSide); float alpha = roundMask * vFade * (1.0 - vNearBlur * 0.35); alpha *= mix(smoothstep(0.04, 0.36, uMix), 1.0, vTunnel); if (alpha < 0.02) discard; vec3 tex = texture2D(uAtlas, vUv, vBias).rgb; vec3 texMod = mix(vec3(1.0), tex * 1.35, 0.38); vec3 portraitCol = vTint * texMod * (0.55 + 0.65 * vLum); vec3 faceCol = mix(portraitCol, tex * 0.96, clamp(uMix * 1.45 + vTunnel, 0.0, 1.0)); vec3 sideCol = mix(faceCol * 0.55, vec3(0.18, 0.83, 0.89), 0.32) * vShade; vec3 col = mix(faceCol * (0.82 + 0.18 * vShade), sideCol, vIsSide); col *= mix(1.0, 0.42, uSoft); gl_FragColor = vec4(col, alpha); }`,
-  });
+  })
+  cloudMesh = new THREE.InstancedMesh(planeGeo, cloudMat, count);
   for (let i = 0; i < count; i++) {
     const c = allCells[i];
     dummy.position.set(c.x, c.y, c.z);
@@ -1309,7 +1311,7 @@ async function initScene() {
     fieldGroup.add(cardObj);
     laneMeshes.push(cardObj);
     laneMeta.push({ work, mesh: cardObj, z });
-    if (i % 3 === 2) await new Promise((r) => requestAnimationFrame(r));
+    if (i % 3 === 2) { updateLaneLayout(); await new Promise((r) => requestAnimationFrame(r)); }
   }
   updateLaneLayout();
 
@@ -1785,9 +1787,10 @@ function tick(now) {
   updateRailActive(currentScroll, progress, bestIdx);
 
   // Raycast lane cards & interactive AI Core on hover while flying
-  if (currentScroll > 65 && viewState === "closed" && innerWidth > 640 && (pointerDirty || Math.abs(scrollVel) > 0.2) && (now - lastRaycastT > 50)) {
-    pointerDirty = false;
-    lastRaycastT = now;
+  if (currentScroll > 65 && viewState === "closed" && innerWidth > 640) {
+    if ((pointerDirty || Math.abs(scrollVel) > 0.2) && (now - lastRaycastT > 50)) {
+      pointerDirty = false;
+      lastRaycastT = now;
     raycaster.setFromCamera(mouseNDC, camera);
     const hits = raycaster.intersectObjects(
       laneMeshes.filter((m) => m.visible),
@@ -1823,6 +1826,7 @@ function tick(now) {
       canvas.classList.remove("hot");
       hudEl.hidden = true;
     }
+    }
   } else {
     hoveredWork = null;
     hoveredCore = false;
@@ -1831,7 +1835,7 @@ function tick(now) {
   }
 
   renderer.render(scene, camera);
-  if (!document.hidden) rafId = rafId = requestAnimationFrame(tick); else rafId = 0;
+  if (!document.hidden) rafId = requestAnimationFrame(tick); else rafId = 0;
 }
 requestAnimationFrame(tick);
 
