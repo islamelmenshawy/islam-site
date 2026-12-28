@@ -921,7 +921,7 @@ function samplePortrait(img) {
 function buildTunnelCells(count) {
   const arr = [];
   const zStart = -90;
-  const zSpan = Math.abs(LANE_START_Z) + WORKS.length * LANE_STEP + 420;
+  const zSpan = Math.abs(CORE_Z) + 260;
   for (let i = 0; i < count; i++) {
     const angle = rand() * Math.PI * 2;
     const radius = 58 + rand() * 145;
@@ -980,7 +980,8 @@ function buildTunnelLinks(nodes) {
 // ---------- 4. Scene Assembly ----------
 const LANE_START_Z = -195;
 const LANE_STEP = 108;
-const MAX_SCROLL = Math.abs(LANE_START_Z) + (WORKS.length - 1) * LANE_STEP + 60;
+const CORE_Z = LANE_START_Z - (WORKS.length - 1) * LANE_STEP - 155;
+const MAX_SCROLL = CAM_Z - (CORE_Z + 110);
 
 let laneMeshes = [];
 let laneMeta = [];
@@ -1060,6 +1061,13 @@ async function initScene() {
       if (!planeGeo && obj.isMesh && obj.geometry) {
         planeGeo = obj.geometry.clone();
         planeGeo.center();
+        const uvAttr = planeGeo.getAttribute("uv");
+        if (uvAttr) {
+          for (let i = 0; i < uvAttr.count; i++) {
+            uvAttr.setY(i, 1 - uvAttr.getY(i));
+          }
+          uvAttr.needsUpdate = true;
+        }
       }
     });
   }
@@ -1395,7 +1403,8 @@ async function initScene() {
   updateLaneLayout();
 
   // Sculpted Blender 5.3 3D core ("النواة") at the deep center end of the tunnel
-  const coreZ = LANE_START_Z - (WORKS.length - 1) * LANE_STEP - 95;
+  const coreZ = CORE_Z;
+  coreLight.position.set(0, 0, coreZ + 32);
   coreLight.position.set(0, 0, coreZ + 32);
   coreGroup = new THREE.Group();
   coreGroup.position.set(0, 0, coreZ);
@@ -1851,7 +1860,7 @@ function tick(now) {
     networkLines.visible = networkMat.opacity > 0.005;
   }
   if (coreGroup) {
-    const coreVis = THREE.MathUtils.smoothstep(progress, 0.62, 0.96);
+    const coreVis = THREE.MathUtils.smoothstep(progress, 0.78, 0.97);
     coreGroup.visible = coreVis > 0.01;
     if (coreGroup.visible) {
       const soft = cloudMat ? cloudMat.uniforms.uSoft.value : 0;
@@ -2275,7 +2284,7 @@ function openWork(rawWork, fly = true) {
       li.style.setProperty("--i", idx);
       li.innerHTML = `<span class="n">${it.num}</span><div>${
         it.title ? `<strong>${it.title}</strong>` : ""
-      }<span class="tx">${it.desc}</span></div>`;
+      }<span class="tx">${it.desc.replace(/(\+\d[\d\s-]+)/g, '<bdi dir="ltr">$1</bdi>')}</span></div>`;
       ul.appendChild(li);
     });
     detailsEl.appendChild(ul);
@@ -2610,7 +2619,7 @@ function updateRailActive(scroll, progress, cardIdx) {
   if (!rail || !rail.children.length) return;
   let idx = 0;
   if (scroll < 65) idx = 0;
-  else if (progress > 0.9) idx = WORKS.length + 1;
+  else if (progress > 0.94) idx = WORKS.length + 1;
   else idx = Math.min(WORKS.length, Math.max(1, cardIdx + 1));
   if (idx === activeRailIdx) return;
   activeRailIdx = idx;

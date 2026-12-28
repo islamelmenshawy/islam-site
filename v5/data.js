@@ -495,8 +495,8 @@ export const WORKS = [
       "نشوف لو فريق مبيعات بالذكاء الاصطناعي ينفع في شركتك، وإيه أول حاجة تتعمل.",
     listTitle: "قنوات التواصل",
     items: [
-      { num: "01", title: "واتساب", desc: "أسرع رد مباشر — " + PROFILE.phone },
-      { num: "02", title: "اتصال مباشر", desc: PROFILE.phone },
+      { num: "01", title: "واتساب", desc: "أسرع رد مباشر — \u2066" + PROFILE.phone + "\u2069" },
+      { num: "02", title: "اتصال مباشر", desc: "\u2066" + PROFILE.phone + "\u2069" },
       { num: "03", title: "البريد الإلكتروني", desc: PROFILE.email },
       { num: "04", title: "LinkedIn", desc: "linkedin.com/in/islam-elmenshawy" },
     ],
