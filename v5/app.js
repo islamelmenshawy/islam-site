@@ -768,7 +768,7 @@ function buildTunnelCells(count) {
 
 // ---------- 4. Scene Assembly ----------
 const LANE_START_Z = -195;
-const LANE_STEP = 82;
+const LANE_STEP = 108;
 const MAX_SCROLL = Math.abs(LANE_START_Z) + (WORKS.length - 1) * LANE_STEP + 60;
 
 let laneMeshes = [];
