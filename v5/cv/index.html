@@ -92,7 +92,7 @@
   .brand img { width: 28px; height: auto; display: block; flex: none; }
   .brand-txt .nm { font-weight: 700; font-size: 14.5px; line-height: 1.25; }
   .brand-txt .rl { font-size: 11px; color: var(--mute); line-height: 1.3; white-space: nowrap; }
-  .nav { display: flex; align-items: center; gap: 18px; direction: rtl; }
+  .nav { display: flex; align-items: center; gap: 18px; }
   .nav a, .nav button.print-btn {
     font-size: 13.5px;
     color: var(--mute);
@@ -143,7 +143,6 @@
     border-top: 1px solid var(--line);
     padding: 12px var(--pad) 18px;
     background: rgba(16, 16, 18, 0.96);
-    direction: rtl;
   }
   .mnav.open { display: flex; flex-direction: column; gap: 6px; }
   .mnav a, .mnav button {
@@ -154,7 +153,7 @@
     text-decoration: none;
     font-size: 15px;
     font-weight: 600;
-    text-align: right;
+    text-align: start;
   }
   .mnav a[aria-current="page"] { color: var(--accent); }
 
@@ -247,7 +246,7 @@
   }
   .sec-head .n { font-family: var(--serif); font-size: 28px; color: var(--accent); line-height: 1; }
   .sec-head h2 { font-size: clamp(22px, 3vw, 30px); font-weight: 800; line-height: 1.2; }
-  .sec-head .ar { margin-left: auto; font-size: 13px; color: var(--mute); font-weight: 600; }
+  .sec-head .ar { margin-inline-start: auto; font-size: 13px; color: var(--mute); font-weight: 600; }
   .card {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -302,11 +301,11 @@
   .comp li:first-child { border-top: 0; padding-top: 0; }
 
   /* Timeline */
-  .tl { position: relative; padding-left: 26px; display: flex; flex-direction: column; gap: 16px; }
+  .tl { position: relative; padding-inline-start: 26px; display: flex; flex-direction: column; gap: 16px; }
   .tl::before {
     content: "";
     position: absolute;
-    left: 6px;
+    inset-inline-start: 6px;
     top: 10px;
     bottom: 10px;
     width: 2px;
@@ -314,7 +313,7 @@
   }
   .tl .draw {
     position: absolute;
-    left: 6px;
+    inset-inline-start: 6px;
     top: 10px;
     bottom: 10px;
     width: 2px;
@@ -328,7 +327,7 @@
   .role::before {
     content: "";
     position: absolute;
-    left: -25px;
+    inset-inline-start: -25px;
     top: 26px;
     width: 12px;
     height: 12px;
@@ -342,6 +341,7 @@
     box-shadow: 0 0 12px rgba(47, 212, 228, 0.7);
   }
   .role .when { font-size: 11.5px; letter-spacing: 0.08em; font-weight: 700; color: var(--accent); }
+  html[dir="rtl"] .role .when, html[dir="rtl"] .eyebrow, html[dir="rtl"] .comp .card h3, html[dir="rtl"] .cert h3 { letter-spacing: 0; }
   .role h3 { font-size: clamp(17px, 2.2vw, 20px); font-weight: 800; margin-top: 2px; }
   .role .org { font-size: 13px; color: var(--mute); margin: 2px 0 10px; }
   .role ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
@@ -349,13 +349,13 @@
     font-size: 14px;
     color: rgba(242, 242, 242, 0.82);
     line-height: 1.65;
-    padding-left: 16px;
+    padding-inline-start: 16px;
     position: relative;
   }
   .role li::before {
     content: "";
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     top: 0.72em;
     width: 6px;
     height: 1.5px;
@@ -465,7 +465,7 @@
     .sec-head .n, .role .when, .comp .card h3, .cert h3, .stat em { color: #000 !important; }
     .subtitle, .contact-row, .contact-row a, .summary-text, .comp li, .role li, .role .org, .cert li, .stat > span, .early { color: #111 !important; }
     .tl::before, .tl .draw, .role::before { display: none !important; }
-    .tl { padding-left: 0; }
+    .tl { padding-inline-start: 0; }
     .js .rv { opacity: 1 !important; transform: none !important; }
     .hero-photo { width: 96px; height: 120px; border-color: #ccc !important; box-shadow: none !important; }
     .chip { border-color: #aaa !important; color: #000 !important; background: #fff !important; }
@@ -484,32 +484,34 @@
         <img id="cv-logo" src="../assets/logo-cream.png" alt="Islam Elmenshawy" width="66" height="120">
       </picture>
       <div class="brand-txt">
-        <div class="nm">Islam Elmenshawy</div>
-        <div class="rl">AI Sales Systems Architect · Automation Solutions Consultant</div>
+        <div class="nm" id="brand-nm">Islam Elmenshawy</div>
+        <div class="rl" id="brand-rl">AI Sales Systems Architect · Automation Solutions Consultant</div>
       </div>
     </a>
-    <nav class="nav" aria-label="التنقل">
-      <a href="../">الرئيسية</a>
-      <a href="../?open=selected">المختار</a>
-      <a href="../?open=about">مين أنا</a>
-      <a href="../?open=contact">تواصل</a>
-      <a href="./" aria-current="page">السيرة</a>
+    <nav class="nav" aria-label="Navigation">
+      <a href="../" data-nav="home">Home</a>
+      <a href="../?open=selected" data-nav="selected">Selected</a>
+      <a href="../?open=about" data-nav="about">About</a>
+      <a href="../?open=contact" data-nav="contact">Contact</a>
+      <a href="./" aria-current="page" data-nav="cv">CV</a>
+      <button type="button" class="pill-btn" id="cv-lang-btn" aria-label="Switch language">عربي</button>
       <button type="button" class="pill-btn" id="cv-theme-btn" aria-label="Toggle light/dark mode">☀</button>
       <span class="clock-pill"><time class="clock"></time></span>
-      <button type="button" class="print-pill" onclick="window.print()">طباعة / PDF</button>
+      <button type="button" class="print-pill" id="cv-print-btn" onclick="window.print()">Print / PDF</button>
     </nav>
-    <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="mnav" aria-label="فتح القائمة">
+    <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="mnav" aria-label="Open menu">
       <span></span><span></span><span></span>
     </button>
   </div>
   <div class="mnav" id="mnav">
-    <a href="../">الرئيسية</a>
-    <a href="../?open=selected">المختار</a>
-    <a href="../?open=about">مين أنا</a>
-    <a href="../?open=contact">تواصل</a>
-    <a href="./" aria-current="page">السيرة الذاتية</a>
-    <button type="button" onclick="window.print()">طباعة / PDF</button>
-    <button type="button" id="cv-theme-btn-m">☀ الوضع الفاتح / الداكن</button>
+    <a href="../" data-nav="home">Home</a>
+    <a href="../?open=selected" data-nav="selected">Selected</a>
+    <a href="../?open=about" data-nav="about">About</a>
+    <a href="../?open=contact" data-nav="contact">Contact</a>
+    <a href="./" aria-current="page" data-nav="cv-full">Curriculum Vitae</a>
+    <button type="button" id="cv-print-btn-m" onclick="window.print()">Print / PDF</button>
+    <button type="button" id="cv-lang-btn-m">عربي / EN</button>
+    <button type="button" id="cv-theme-btn-m">☀ Light / Dark Mode</button>
   </div>
 </header>
 
@@ -518,19 +520,19 @@
   <section class="hero">
     <div class="hero-card">
       <div>
-        <div class="eyebrow">CURRICULUM VITAE <span lang="ar" dir="rtl">السيرة الذاتية</span></div>
-        <h1>Islam Elmenshawy</h1>
-        <p class="subtitle">AI Sales Systems Architect | Automation Solutions Consultant</p>
+        <div class="eyebrow" id="hero-eyebrow">CURRICULUM VITAE <span lang="ar" dir="rtl">السيرة الذاتية</span></div>
+        <h1 id="hero-name">Islam Elmenshawy</h1>
+        <p class="subtitle" id="hero-subtitle">AI Sales Systems Architect | Automation Solutions Consultant</p>
         <div class="contact-row">
-          <span>Egypt</span>
-          <a href="tel:+201069452610">+20 1069452610</a>
-          <a href="mailto:islam.elmenshawy@gmail.com">islam.elmenshawy@gmail.com</a>
-          <a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener">linkedin.com/in/islam-elmenshawy</a>
+          <span id="hero-loc">Egypt</span>
+          <a href="tel:+201069452610" dir="ltr">+20 1069452610</a>
+          <a href="mailto:islam.elmenshawy@gmail.com" dir="ltr">islam.elmenshawy@gmail.com</a>
+          <a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener" dir="ltr">linkedin.com/in/islam-elmenshawy</a>
         </div>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9" target="_blank" rel="noopener">Book 15-min call</a>
-          <button type="button" class="btn btn-ghost" onclick="window.print()">Download / Print PDF</button>
-          <a class="btn btn-ghost" href="../">Back to 3D Portfolio</a>
+          <a class="btn btn-primary" id="hero-cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9" target="_blank" rel="noopener">Book 15-min call</a>
+          <button type="button" class="btn btn-ghost" id="hero-print" onclick="window.print()">Download / Print PDF</button>
+          <a class="btn btn-ghost" id="hero-back" href="../">Back to 3D Portfolio</a>
         </div>
       </div>
       <div class="hero-photo">
@@ -540,225 +542,40 @@
   </section>
 
   <section class="block">
-    <div class="sec-head rv"><span class="n">01</span><h2>Summary</h2><span class="ar" lang="ar" dir="rtl">الملخص</span></div>
+    <div class="sec-head rv"><span class="n">01</span><h2 id="s1-title">Summary</h2><span class="ar" id="s1-sub">الملخص</span></div>
     <div class="card rv">
-      <p class="summary-text">
-        AI-driven Sales Systems Architect with 10+ years of experience transforming front-line sales operations into scalable
-        revenue systems across F&amp;B, SaaS, telecom and e-commerce. Spearheads CRM, chatbot and ERP/POS integrations that deliver
-        measurable uplifts including 35%+ operational efficiency improvements, 40.7% growth in memberships and up to 80% revenue
-        increase. Bridges the gap between sales leadership and technical implementation by designing automation architectures
-        across ManyChat, WhatsApp, CRM and analytics stacks. Fluent in both 'revenue language' and 'code language', partnering
-        with cross-functional teams to build predictable, data-driven sales funnels.
-      </p>
-      <div class="stats">
-        <div class="stat"><b><span class="count" data-to="10" data-dec="0">10</span><em>+</em></b><span>years in front-line sales and sales systems</span></div>
-        <div class="stat"><b><span class="count" data-to="35" data-dec="0">35</span><em>%+</em></b><span>operational efficiency improvements</span></div>
-        <div class="stat"><b><span class="count" data-to="40.7" data-dec="1">40.7</span><em>%</em></b><span>growth in memberships</span></div>
-        <div class="stat"><b><span class="count" data-to="80" data-dec="0">80</span><em>%</em></b><span>revenue increase, up to</span></div>
-      </div>
+      <p class="summary-text" id="summary-text"></p>
+      <div class="stats" id="stats-grid"></div>
     </div>
   </section>
 
   <section class="block">
-    <div class="sec-head rv"><span class="n">02</span><h2>Core competencies</h2><span class="ar" lang="ar" dir="rtl">الكفاءات</span></div>
-    <div class="comp">
-      <div class="card rv">
-        <h3>AI &amp; AUTOMATION</h3>
-        <ul>
-          <li>AI Sales Systems Architecture &amp; Integration</li>
-          <li>CRM &amp; Chatbot Engineering (ManyChat, WhatsApp)</li>
-          <li>DM Automation &amp; Funnel Optimization</li>
-          <li>ERP &amp; POS Integration</li>
-        </ul>
-      </div>
-      <div class="card rv">
-        <h3>REVENUE &amp; STRATEGY</h3>
-        <ul>
-          <li>RevOps &amp; Go-To-Market (GTM) Strategy</li>
-          <li>B2B/B2C Sales Process &amp; Buyer Psychology</li>
-          <li>Lead Generation &amp; Pipeline Management</li>
-          <li>Data-Driven Decision Making</li>
-        </ul>
-      </div>
-      <div class="card rv">
-        <h3>LEADERSHIP &amp; OPERATIONS</h3>
-        <ul>
-          <li>Sales Team Coaching &amp; Mentorship</li>
-          <li>Digital Transformation Projects</li>
-          <li>Cross-Functional Collaboration (Ops/IT)</li>
-          <li>Process Optimization &amp; Incident Management</li>
-        </ul>
-      </div>
-    </div>
+    <div class="sec-head rv"><span class="n">02</span><h2 id="s2-title">Core competencies</h2><span class="ar" id="s2-sub">الكفاءات</span></div>
+    <div class="comp" id="comp-grid"></div>
   </section>
 
   <section class="block">
-    <div class="sec-head rv"><span class="n">03</span><h2>Experience</h2><span class="ar" lang="ar" dir="rtl">الخبرة</span></div>
-    <div class="tl" id="tl">
-      <span class="draw" aria-hidden="true"></span>
-
-      <article class="card role cur rv">
-        <div class="when">SEP 2026 — PRESENT</div>
-        <h3>Senior Business Development Consultant</h3>
-        <div class="org">OSOSS | Egypt</div>
-        <ul>
-          <li>Identify and pursue high-value B2B opportunities across the Egyptian market through targeted prospecting, lead generation and qualification.</li>
-          <li>Assess client workflows and operational challenges to position tailored technology solutions (ERP, POS, CRM, e-commerce and AI automation), preparing commercial proposals.</li>
-          <li>Manage the sales pipeline, sales forecasting and CRM tracking from discovery and product demonstrations through contract negotiation and deal closure.</li>
-          <li>Build long-term relationships with key decision-makers, uncover upselling and cross-selling opportunities to grow client lifetime value, and partner with technical and implementation teams for smooth client onboarding.</li>
-        </ul>
-      </article>
-
-      <article class="card role rv">
-        <div class="when">2020 — PRESENT</div>
-        <h3>Messenger Marketing Expert / Agency Partner (ManyChat)</h3>
-        <div class="org">Self-employed</div>
-        <ul>
-          <li>ManyChat-certified Messenger Marketing Expert and Agency Partner designing and implementing chatbot strategies for client brands.</li>
-          <li>Analyze chatbot data and user interactions to improve performance, and run A/B tests to improve conversion rates.</li>
-          <li>Train client teams to use chatbots effectively in customer communications.</li>
-        </ul>
-      </article>
-
-      <article class="card role rv">
-        <div class="when">JUN 2026 — AUG 2026</div>
-        <h3>Senior Business Developer</h3>
-        <div class="org">IKEN Technology | Cairo, Egypt</div>
-        <ul>
-          <li>Drove B2C growth for Orders &amp; More, an Order Management and Delivery System (OMS/DMS) for F&amp;B brands, dark kitchens and D2C retailers across Egypt and Saudi Arabia.</li>
-          <li>Led end-to-end SaaS sales cycles from prospecting to closing, and built a qualified pipeline of SMB clients in F&amp;B and retail.</li>
-          <li>Ran product demonstrations and consultative selling sessions, and developed go-to-market strategies for new MENA segments.</li>
-        </ul>
-      </article>
-
-      <article class="card role rv">
-        <div class="when">SEP 2025 — JUN 2026</div>
-        <h3>F&amp;B Technology and Automation Solutions Consultant</h3>
-        <div class="org">Yalla Plus | Riyadh, Saudi Arabia</div>
-        <ul>
-          <li>Analyze F&amp;B clients’ operational processes to identify opportunities for digital transformation and automation across POS, inventory, CRM and logistics workflows.</li>
-          <li>Lead full-cycle automation projects, integrating ERP systems and AI tools to enhance data-driven decision-making and operational efficiency.</li>
-          <li>Present tailored automation solutions to clients, provide technical specifications, and manage deployment, training, and supervise adoption to ensure seamless integration and maximum ROI.</li>
-        </ul>
-      </article>
-
-      <article class="card role rv">
-        <div class="when">JAN 2025 — JUL 2025</div>
-        <h3>Sales Team Leader</h3>
-        <div class="org">BETA Sporting Club | October Gardens</div>
-        <ul>
-          <li>Led and supervised a team of 5 representatives, achieving a 70% increase in monthly membership targets through strategic coaching.</li>
-          <li>Developed innovative sales strategies resulting in a 60% rise in new member acquisition within 6 months.</li>
-          <li>Optimized sales processes, contributing to an 80% increase in overall club revenue.</li>
-        </ul>
-      </article>
-
-      <article class="card role rv">
-        <div class="when">JUL 2023 — JAN 2025</div>
-        <h3>Sales Team Leader</h3>
-        <div class="org">Estadat | Cairo, Egypt</div>
-        <ul>
-          <li>Orchestrated membership expansion across City Club branches, driving a 40.7% increase in new memberships (611 vs 301 YoY).</li>
-          <li>Translated membership surge into an estimated 60% increase in revenue, based on average membership value.</li>
-          <li>Managed the sales team and sales forecasting to consistently meet targets, and developed targeted marketing campaigns through market data analysis to attract high-value members.</li>
-        </ul>
-      </article>
-
-      <article class="card role rv">
-        <div class="when">APR 2020 — DEC 2022</div>
-        <h3>Senior Sales Software</h3>
-        <div class="org">ExpandCart | Remote</div>
-        <ul>
-          <li>Managed key accounts across Egypt, KSA, Kuwait, UAE, and EU, cultivating strong B2B client rapport for SaaS/e-commerce solutions.</li>
-          <li>Proactively identified new sales opportunities, tracking targets to drive substantial business expansion in the GCC region.</li>
-        </ul>
-      </article>
-
-      <article class="card role rv">
-        <div class="when">NOV 2017 — DEC 2019</div>
-        <h3>Senior Sales Solutions SME &amp; SOHO</h3>
-        <div class="org">Vodafone | Egypt</div>
-        <ul>
-          <li>Sold B2B solutions (IoT, GPS, Cloud, Office365) to SMEs, building long-term client relationships.</li>
-          <li>Conducted market studies and submitted analytical reports to optimize sales strategy.</li>
-        </ul>
-      </article>
-
-      <div class="card early rv">
-        <b>Early Career (2005 – 2017):</b> Held roles including Data &amp; Business Solutions Representative (Vodafone), Retail Representative, Sales Representative (B.TECH), Technical Support Engineer (TE Data), and Export/Office Administration (El-Obour Industries). Focused on technical troubleshooting, customer service, and foundational sales operations.
-      </div>
-    </div>
-  </section>
-  <section class="block">
-    <div class="sec-head rv"><span class="n">04</span><h2>Selected automation &amp; technical projects</h2><span class="ar" lang="ar" dir="rtl">مشاريع مختارة</span></div>
-    <div class="card cert rv">
-      <h3>CRM &amp; AI AUTOMATION IMPLEMENTATION</h3>
-      <ul>
-        <li>Architected and integrated full-scale CRM and ERP systems for high-volume F&amp;B operations, automating POS and inventory tracking to eliminate data leaks.</li>
-        <li>Designed chatbot-driven DM funnels (Instagram/WhatsApp) to automate lead qualification and follow-ups, reducing manual response time and recovering lost revenue.</li>
-      </ul>
-    </div>
+    <div class="sec-head rv"><span class="n">03</span><h2 id="s3-title">Experience</h2><span class="ar" id="s3-sub">الخبرة</span></div>
+    <div class="tl" id="tl"></div>
   </section>
 
   <section class="block">
-    <div class="sec-head rv"><span class="n">05</span><h2>Skills, certifications &amp; education</h2><span class="ar" lang="ar" dir="rtl">المهارات والشهادات</span></div>
-    <div class="chips rv">
-      <span class="chip">ManyChat</span><span class="chip">Salesforce</span><span class="chip">HubSpot</span>
-      <span class="chip">Zoho CRM</span><span class="chip">ERP/POS Systems</span><span class="chip">API Integrations</span>
-      <span class="chip">MS Copilot</span><span class="chip">Make (Automation)</span><span class="chip">Excel Dashboards</span>
-      <span class="chip">Agile/Scrum</span><span class="chip">B2B Sales</span><span class="chip">RevOps</span>
-    </div>
+    <div class="sec-head rv"><span class="n">04</span><h2 id="s4-title">Selected automation &amp; technical projects</h2><span class="ar" id="s4-sub">مشاريع مختارة</span></div>
+    <div class="card cert rv" id="proj-card"></div>
+  </section>
 
-    <div class="grid2">
-      <div class="card cert rv">
-        <h3>AI &amp; AUTOMATION</h3>
-        <ul>
-          <li>Make Advanced (Make), Dec 2025</li>
-          <li>Generative AI for Sales with Microsoft 365 Copilot Professional Certificate (Microsoft), Sep 2025</li>
-          <li>Artificial Intelligence in Digital Marketing (Udemy), May 2020</li>
-          <li>Learn to Build Chatbots with Dialogflow (Udemy), Aug 2021</li>
-        </ul>
-        <h3 style="margin-top:20px">SALES &amp; MANAGEMENT</h3>
-        <ul>
-          <li>Scrum Master Certification + Agile Scrum Certification (Udemy), Dec 2025</li>
-          <li>Sales Management Foundations Professional Certificate (The Sales Management Association and LinkedIn), Sep 2025</li>
-          <li>Sales Management Foundations (LinkedIn), Sep 2025</li>
-          <li>Sales Coaching (LinkedIn), Sep 2025</li>
-          <li>Building and Managing a High-Performing Sales Team (LinkedIn), Sep 2025</li>
-          <li>PMP Preparation Course, 6th Edition, 42 PDUs (Udemy), Apr 2020</li>
-        </ul>
-      </div>
-      <div class="card cert rv" style="display:flex;flex-direction:column;gap:20px">
-        <div>
-          <h3>TECHNICAL &amp; DIGITAL</h3>
-          <ul>
-            <li>CCNA Routing and Switching</li>
-            <li>Microsoft Certified IT Professional (MCITP)</li>
-            <li>Google Ads Search &amp; Social Media Marketing</li>
-          </ul>
-        </div>
-        <div>
-          <h3>LANGUAGES</h3>
-          <div class="lang"><span><b>Arabic</b> — Native</span><span><b>English</b> — Full professional proficiency</span></div>
-        </div>
-        <div>
-          <h3>EDUCATION</h3>
-          <p style="font-size:14px;color:rgba(242,242,242,0.85);line-height:1.6">Bachelor’s Degree, Social Work<br><span style="color:var(--mute);font-size:13px">Higher Institute of Social Work (2003 – 2007)</span></p>
-        </div>
-        <div class="hero-actions" style="margin-top:auto">
-          <a class="btn btn-primary" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9" target="_blank" rel="noopener">احجز مكالمة 15 دقيقة</a>
-          <a class="btn btn-ghost" href="mailto:islam.elmenshawy@gmail.com">Email</a>
-        </div>
-      </div>
-    </div>
+  <section class="block">
+    <div class="sec-head rv"><span class="n">05</span><h2 id="s5-title">Skills, certifications &amp; education</h2><span class="ar" id="s5-sub">المهارات والشهادات</span></div>
+    <div class="chips rv" id="skills-chips"></div>
+    <div class="grid2" id="certs-grid"></div>
   </section>
 
 </main>
 
 <footer>
   <div class="wrap foot">
-    <span>Islam Elmenshawy · CV · © 2026</span>
-    <a href="../">العودة للموقع ثلاثي الأبعاد</a>
+    <span id="foot-copy">Islam Elmenshawy · CV · © 2026</span>
+    <a id="foot-back" href="../">Back to 3D Portfolio</a>
   </div>
 </footer>
 
@@ -766,7 +583,392 @@
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var curTheme = 'dark';
-  try { curTheme = localStorage.getItem('islam_theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
+  var curLang = 'en';
+  try {
+    curTheme = localStorage.getItem('islam_theme') === 'light' ? 'light' : 'dark';
+    var savedLang = localStorage.getItem('islam_lang');
+    curLang = savedLang === 'ar' ? 'ar' : 'en';
+  } catch (e) {}
+
+  var CV_DATA = {
+    en: {
+      pageTitle: 'Islam Elmenshawy — CV | AI Sales Systems Architect',
+      brandNm: 'Islam Elmenshawy',
+      brandRl: 'AI Sales Systems Architect · Automation Solutions Consultant',
+      nav: { home: 'Home', selected: 'Selected', about: 'About', contact: 'Contact', cv: 'CV', 'cv-full': 'Curriculum Vitae' },
+      printShort: 'Print / PDF',
+      printFull: 'Download / Print PDF',
+      langBtn: 'عربي',
+      langBtnM: '🌐 التبديل للعربية',
+      themeLightM: '☀ Light Mode',
+      themeDarkM: '☾ Dark Mode',
+      eyebrow: 'CURRICULUM VITAE <span lang="ar" dir="rtl">السيرة الذاتية</span>',
+      heroName: 'Islam Elmenshawy',
+      heroSubtitle: 'AI Sales Systems Architect | Automation Solutions Consultant',
+      heroLoc: 'Egypt',
+      heroCta: 'Book 15-min call',
+      heroBack: 'Back to 3D Portfolio',
+      menuLabel: 'Open menu',
+      s1: { title: 'Summary', sub: 'الملخص' },
+      summary: "AI-driven Sales Systems Architect with 10+ years of experience transforming front-line sales operations into scalable revenue systems across F&B, SaaS, telecom and e-commerce. Spearheads CRM, chatbot and ERP/POS integrations that deliver measurable uplifts including 35%+ operational efficiency improvements, 40.7% growth in memberships and up to 80% revenue increase. Bridges the gap between sales leadership and technical implementation by designing automation architectures across ManyChat, WhatsApp, CRM and analytics stacks. Fluent in both 'revenue language' and 'code language', partnering with cross-functional teams to build predictable, data-driven sales funnels.",
+      stats: [
+        { to: 10, dec: 0, suffix: '+', label: 'years in front-line sales and sales systems' },
+        { to: 35, dec: 0, suffix: '%+', label: 'operational efficiency improvements' },
+        { to: 40.7, dec: 1, suffix: '%', label: 'growth in memberships' },
+        { to: 80, dec: 0, suffix: '%', label: 'revenue increase, up to' }
+      ],
+      s2: { title: 'Core competencies', sub: 'الكفاءات' },
+      comp: [
+        {
+          h: 'AI & AUTOMATION',
+          items: [
+            'AI Sales Systems Architecture & Integration',
+            'CRM & Chatbot Engineering (ManyChat, WhatsApp)',
+            'DM Automation & Funnel Optimization',
+            'ERP & POS Integration'
+          ]
+        },
+        {
+          h: 'REVENUE & STRATEGY',
+          items: [
+            'RevOps & Go-To-Market (GTM) Strategy',
+            'B2B/B2C Sales Process & Buyer Psychology',
+            'Lead Generation & Pipeline Management',
+            'Data-Driven Decision Making'
+          ]
+        },
+        {
+          h: 'LEADERSHIP & OPERATIONS',
+          items: [
+            'Sales Team Coaching & Mentorship',
+            'Digital Transformation Projects',
+            'Cross-Functional Collaboration (Ops/IT)',
+            'Process Optimization & Incident Management'
+          ]
+        }
+      ],
+      s3: { title: 'Experience', sub: 'الخبرة' },
+      roles: [
+        {
+          cur: true,
+          when: 'SEP 2026 — PRESENT',
+          title: 'Senior Business Development Consultant',
+          org: 'OSOSS | Egypt',
+          bullets: [
+            'Identify and pursue high-value B2B opportunities across the Egyptian market through targeted prospecting, lead generation and qualification.',
+            'Assess client workflows and operational challenges to position tailored technology solutions (ERP, POS, CRM, e-commerce and AI automation), preparing commercial proposals.',
+            'Manage the sales pipeline, sales forecasting and CRM tracking from discovery and product demonstrations through contract negotiation and deal closure.',
+            'Build long-term relationships with key decision-makers, uncover upselling and cross-selling opportunities to grow client lifetime value, and partner with technical and implementation teams for smooth client onboarding.'
+          ]
+        },
+        {
+          when: '2020 — PRESENT',
+          title: 'Messenger Marketing Expert / Agency Partner (ManyChat)',
+          org: 'Self-employed',
+          bullets: [
+            'ManyChat-certified Messenger Marketing Expert and Agency Partner designing and implementing chatbot strategies for client brands.',
+            'Analyze chatbot data and user interactions to improve performance, and run A/B tests to improve conversion rates.',
+            'Train client teams to use chatbots effectively in customer communications.'
+          ]
+        },
+        {
+          when: 'JUN 2026 — AUG 2026',
+          title: 'Senior Business Developer',
+          org: 'IKEN Technology | Cairo, Egypt',
+          bullets: [
+            'Drove B2C growth for Orders & More, an Order Management and Delivery System (OMS/DMS) for F&B brands, dark kitchens and D2C retailers across Egypt and Saudi Arabia.',
+            'Led end-to-end SaaS sales cycles from prospecting to closing, and built a qualified pipeline of SMB clients in F&B and retail.',
+            'Ran product demonstrations and consultative selling sessions, and developed go-to-market strategies for new MENA segments.'
+          ]
+        },
+        {
+          when: 'SEP 2025 — JUN 2026',
+          title: 'F&B Technology and Automation Solutions Consultant',
+          org: 'Yalla Plus | Riyadh, Saudi Arabia',
+          bullets: [
+            "Analyze F&B clients' operational processes to identify opportunities for digital transformation and automation across POS, inventory, CRM and logistics workflows.",
+            'Lead full-cycle automation projects, integrating ERP systems and AI tools to enhance data-driven decision-making and operational efficiency.',
+            'Present tailored automation solutions to clients, provide technical specifications, and manage deployment, training, and supervise adoption to ensure seamless integration and maximum ROI.'
+          ]
+        },
+        {
+          when: 'JAN 2025 — JUL 2025',
+          title: 'Sales Team Leader',
+          org: 'BETA Sporting Club | October Gardens',
+          bullets: [
+            'Led and supervised a team of 5 representatives, achieving a 70% increase in monthly membership targets through strategic coaching.',
+            'Developed innovative sales strategies resulting in a 60% rise in new member acquisition within 6 months.',
+            'Optimized sales processes, contributing to an 80% increase in overall club revenue.'
+          ]
+        },
+        {
+          when: 'JUL 2023 — JAN 2025',
+          title: 'Sales Team Leader',
+          org: 'Estadat | Cairo, Egypt',
+          bullets: [
+            'Orchestrated membership expansion across City Club branches, driving a 40.7% increase in new memberships (611 vs 301 YoY).',
+            'Translated membership surge into an estimated 60% increase in revenue, based on average membership value.',
+            'Managed the sales team and sales forecasting to consistently meet targets, and developed targeted marketing campaigns through market data analysis to attract high-value members.'
+          ]
+        },
+        {
+          when: 'APR 2020 — DEC 2022',
+          title: 'Senior Sales Software',
+          org: 'ExpandCart | Remote',
+          bullets: [
+            'Managed key accounts across Egypt, KSA, Kuwait, UAE, and EU, cultivating strong B2B client rapport for SaaS/e-commerce solutions.',
+            'Proactively identified new sales opportunities, tracking targets to drive substantial business expansion in the GCC region.'
+          ]
+        },
+        {
+          when: 'NOV 2017 — DEC 2019',
+          title: 'Senior Sales Solutions SME & SOHO',
+          org: 'Vodafone | Egypt',
+          bullets: [
+            'Sold B2B solutions (IoT, GPS, Cloud, Office365) to SMEs, building long-term client relationships.',
+            'Conducted market studies and submitted analytical reports to optimize sales strategy.'
+          ]
+        }
+      ],
+      earlyLead: 'Early Career (2005 – 2017):',
+      earlyText: ' Held roles including Data & Business Solutions Representative (Vodafone), Retail Representative, Sales Representative (B.TECH), Technical Support Engineer (TE Data), and Export/Office Administration (El-Obour Industries). Focused on technical troubleshooting, customer service, and foundational sales operations.',
+      s4: { title: 'Selected automation & technical projects', sub: 'مشاريع مختارة' },
+      projHeading: 'CRM & AI AUTOMATION IMPLEMENTATION',
+      projItems: [
+        'Architected and integrated full-scale CRM and ERP systems for high-volume F&B operations, automating POS and inventory tracking to eliminate data leaks.',
+        'Designed chatbot-driven DM funnels (Instagram/WhatsApp) to automate lead qualification and follow-ups, reducing manual response time and recovering lost revenue.'
+      ],
+      s5: { title: 'Skills, certifications & education', sub: 'المهارات والشهادات' },
+      skills: ['ManyChat', 'Salesforce', 'HubSpot', 'Zoho CRM', 'ERP/POS Systems', 'API Integrations', 'MS Copilot', 'Make (Automation)', 'Excel Dashboards', 'Agile/Scrum', 'B2B Sales', 'RevOps'],
+      certAiHeading: 'AI & AUTOMATION',
+      certAi: [
+        'Make Advanced (Make), Dec 2025',
+        'Generative AI for Sales with Microsoft 365 Copilot Professional Certificate (Microsoft), Sep 2025',
+        'Artificial Intelligence in Digital Marketing (Udemy), May 2020',
+        'Learn to Build Chatbots with Dialogflow (Udemy), Aug 2021'
+      ],
+      certSalesHeading: 'SALES & MANAGEMENT',
+      certSales: [
+        'Scrum Master Certification + Agile Scrum Certification (Udemy), Dec 2025',
+        'Sales Management Foundations Professional Certificate (The Sales Management Association and LinkedIn), Sep 2025',
+        'Sales Management Foundations (LinkedIn), Sep 2025',
+        'Sales Coaching (LinkedIn), Sep 2025',
+        'Building and Managing a High-Performing Sales Team (LinkedIn), Sep 2025',
+        'PMP Preparation Course, 6th Edition, 42 PDUs (Udemy), Apr 2020'
+      ],
+      certTechHeading: 'TECHNICAL & DIGITAL',
+      certTech: [
+        'CCNA Routing and Switching',
+        'Microsoft Certified IT Professional (MCITP)',
+        'Google Ads Search & Social Media Marketing'
+      ],
+      langHeading: 'LANGUAGES',
+      langs: ['<b>Arabic</b> — Native', '<b>English</b> — Full professional proficiency'],
+      eduHeading: 'EDUCATION',
+      eduTitle: "Bachelor's Degree, Social Work",
+      eduOrg: 'Higher Institute of Social Work (2003 – 2007)',
+      emailBtn: 'Email',
+      footCopy: 'Islam Elmenshawy · CV · © 2026',
+      footBack: 'Back to 3D Portfolio'
+    },
+    ar: {
+      pageTitle: 'إسلام المنشاوي — السيرة الذاتية | مهندس أنظمة مبيعات بالذكاء الاصطناعي',
+      brandNm: 'إسلام المنشاوي',
+      brandRl: 'مهندس أنظمة مبيعات بالذكاء الاصطناعي · مستشار حلول أتمتة',
+      nav: { home: 'الرئيسية', selected: 'المختار', about: 'مين أنا', contact: 'تواصل', cv: 'السيرة', 'cv-full': 'السيرة الذاتية' },
+      printShort: 'طباعة / PDF',
+      printFull: 'تحميل / طباعة PDF',
+      langBtn: 'EN',
+      langBtnM: '🌐 Switch to English',
+      themeLightM: '☀ الوضع الفاتح',
+      themeDarkM: '☾ الوضع الداكن',
+      eyebrow: 'السيرة الذاتية <span lang="en" dir="ltr">CURRICULUM VITAE</span>',
+      heroName: 'إسلام المنشاوي',
+      heroSubtitle: 'مهندس أنظمة مبيعات بالذكاء الاصطناعي | مستشار حلول أتمتة',
+      heroLoc: 'مصر',
+      heroCta: 'احجز مكالمة 15 دقيقة',
+      heroBack: 'العودة للموقع ثلاثي الأبعاد',
+      menuLabel: 'فتح القائمة',
+      s1: { title: 'الملخص المهني', sub: 'Summary' },
+      summary: 'مهندس أنظمة مبيعات مدعوم بالذكاء الاصطناعي بخبرة تتجاوز 10 سنوات في تحويل عمليات المبيعات المباشرة إلى أنظمة إيرادات قابلة للتوسّع في قطاعات F&B وSaaS والاتصالات والتجارة الإلكترونية. يقود تكاملات CRM والشات بوتس وأنظمة ERP/POS لتحقيق نتائج ملموسة تشمل تحسّناً يتجاوز 35% في الكفاءة التشغيلية، ونمو العضويات بنسبة 40.7%، وزيادة الإيرادات حتى 80%. يربط بين قيادة المبيعات والتنفيذ التقني عبر تصميم هياكل أتمتة متكاملة باستخدام ManyChat وWhatsApp وأنظمة CRM والتحليلات، ويتقن لغة الإيرادات ولغة الكود لبناء مسارات مبيعات واضحة ومبنية على البيانات.',
+      stats: [
+        { to: 10, dec: 0, suffix: '+', label: 'سنوات في المبيعات المباشرة وأنظمة المبيعات' },
+        { to: 35, dec: 0, suffix: '%+', label: 'تحسّن في الكفاءة التشغيلية' },
+        { to: 40.7, dec: 1, suffix: '%', label: 'نمو في العضويات' },
+        { to: 80, dec: 0, suffix: '%', label: 'زيادة في الإيرادات (تصل إلى)' }
+      ],
+      s2: { title: 'الكفاءات الأساسية', sub: 'Core Competencies' },
+      comp: [
+        {
+          h: 'الذكاء الاصطناعي والأتمتة',
+          items: [
+            'تصميم وتكامل أنظمة المبيعات بالذكاء الاصطناعي',
+            'هندسة الـ CRM والشات بوتس (ManyChat، WhatsApp)',
+            'أتمتة الرسائل المباشرة وتحسين مسارات التحويل',
+            'تكامل أنظمة ERP وPOS'
+          ]
+        },
+        {
+          h: 'الإيرادات والاستراتيجية',
+          items: [
+            'استراتيجيات RevOps ودخول السوق (GTM)',
+            'عمليات مبيعات B2B/B2C وسيكولوجية المشتري',
+            'توليد العملاء المحتملين وإدارة البايبلاين',
+            'اتخاذ القرار المبني على البيانات'
+          ]
+        },
+        {
+          h: 'القيادة والعمليات',
+          items: [
+            'تدريب وتوجيه فرق المبيعات',
+            'مشاريع التحول الرقمي',
+            'التعاون بين الفرق (العمليات وتقنية المعلومات)',
+            'تحسين العمليات وإدارة المشكلات التشغيلية'
+          ]
+        }
+      ],
+      s3: { title: 'الخبرة العملية', sub: 'Experience' },
+      roles: [
+        {
+          cur: true,
+          when: 'سبتمبر 2026 — الحالي',
+          title: 'مستشار تطوير أعمال أول (Senior Business Development Consultant)',
+          org: 'OSOSS | مصر',
+          bullets: [
+            'تحديد واقتناص فرص B2B عالية القيمة في السوق المصري من خلال الاستهداف وتوليد العملاء المحتملين وتأهيلهم.',
+            'تحليل سير العمل والتحديات التشغيلية للعملاء لاقتراح حلول تقنية مخصّصة (ERP، POS، CRM، التجارة الإلكترونية، وأتمتة الذكاء الاصطناعي) وإعداد العروض التجارية.',
+            'إدارة البايبلاين وتوقعات المبيعات وتتبع CRM بدءاً من الاستكشاف والعروض التوضيحية حتى التفاوض وإغلاق الصفقات.',
+            'بناء علاقات طويلة المدى مع صُنّاع القرار، واكتشاف فرص البيع الإضافي والمتقاطع (Upselling / Cross-selling) لزيادة القيمة الدائمة للعميل، والتنسيق مع فرق التنفيذ لبدء عمل سلس.'
+          ]
+        },
+        {
+          when: '2020 — الحالي',
+          title: 'خبير تسويق بالماسنجر / شريك وكالة (ManyChat)',
+          org: 'عمل حر',
+          bullets: [
+            'خبير تسويق بالماسنجر وشريك وكالة معتمد من ManyChat في تصميم وتنفيذ استراتيجيات الشات بوتس للعلامات التجارية.',
+            'تحليل بيانات الشات بوت وتفاعلات المستخدمين لتحسين الأداء، وإجراء اختبارات A/B لرفع معدلات التحويل.',
+            'تدريب فرق العملاء على الاستخدام الفعّال للشات بوتس في التواصل مع العملاء.'
+          ]
+        },
+        {
+          when: 'يونيو 2026 — أغسطس 2026',
+          title: 'مطور أعمال أول (Senior Business Developer)',
+          org: 'IKEN Technology | القاهرة، مصر',
+          bullets: [
+            'قيادة نمو المبيعات لنظام Orders & More لإدارة الطلبات والتوصيل (OMS/DMS) لعلامات F&B والمطابخ السحابية وتجار التجزئة D2C في مصر والسعودية.',
+            'إدارة دورات مبيعات SaaS الكاملة من الاستهداف حتى الإغلاق، وبناء بايبلاين مؤهل من الشركات الصغيرة والمتوسطة في F&B والتجزئة.',
+            'تقديم عروض المنتجات وجلسات البيع الاستشاري، وتطوير استراتيجيات دخول السوق لشرائح جديدة في المنطقة.'
+          ]
+        },
+        {
+          when: 'سبتمبر 2025 — يونيو 2026',
+          title: 'مستشار تقنيات الأغذية وحلول الأتمتة (F&B)',
+          org: 'Yalla Plus | الرياض، السعودية',
+          bullets: [
+            'تحليل العمليات التشغيلية لعملاء F&B لاكتشاف فرص التحول الرقمي والأتمتة في نقاط البيع والمخزون وCRM واللوجستيات.',
+            'قيادة مشاريع الأتمتة الكاملة ودمج أنظمة ERP وأدوات الذكاء الاصطناعي لتعزيز القرارات المبنية على البيانات والكفاءة التشغيلية.',
+            'تقديم حلول أتمتة مخصّصة مع المواصفات الفنية، وإدارة النشر والتدريب والإشراف على التبني لتحقيق أعلى عائد على الاستثمار.'
+          ]
+        },
+        {
+          when: 'يناير 2025 — يوليو 2025',
+          title: 'قائد فريق مبيعات (Sales Team Leader)',
+          org: 'BETA Sporting Club | حدائق أكتوبر',
+          bullets: [
+            'قيادة والإشراف على فريق من 5 ممثلي مبيعات، وتحقيق زيادة بنسبة 70% في أهداف العضويات الشهرية عبر التدريب الاستراتيجي.',
+            'تطوير استراتيجيات مبيعات مبتكرة أدت لارتفاع اكتساب الأعضاء الجدد بنسبة 60% خلال 6 أشهر.',
+            'تحسين عمليات المبيعات مما ساهم في زيادة إجمالي إيرادات النادي بنسبة 80%.'
+          ]
+        },
+        {
+          when: 'يوليو 2023 — يناير 2025',
+          title: 'قائد فريق مبيعات (Sales Team Leader)',
+          org: 'Estadat | القاهرة، مصر',
+          bullets: [
+            'قيادة توسّع العضويات في فروع City Club وتحقيق نمو بنسبة 40.7% في العضويات الجديدة (611 مقابل 301 سنوياً).',
+            'ترجمة نمو العضويات إلى زيادة تقديرية بنسبة 60% في الإيرادات بناءً على متوسط قيمة العضوية.',
+            'إدارة فريق المبيعات وتوقعات المبيعات لتحقيق المستهدفات باستمرار، وتطوير حملات تسويقية موجّهة عبر تحليل بيانات السوق لجذب الأعضاء ذوي القيمة العالية.'
+          ]
+        },
+        {
+          when: 'أبريل 2020 — ديسمبر 2022',
+          title: 'أخصائي مبيعات برمجيات أول (Senior Sales Software)',
+          org: 'ExpandCart | عن بُعد',
+          bullets: [
+            'إدارة الحسابات الرئيسية في مصر والسعودية والكويت والإمارات والاتحاد الأوروبي وبناء علاقات B2B قوية لحلول SaaS والتجارة الإلكترونية.',
+            'اكتشاف فرص بيع جديدة بشكل استباقي ومتابعة الأهداف لدفع توسّع ملحوظ في منطقة الخليج.'
+          ]
+        },
+        {
+          when: 'نوفمبر 2017 — ديسمبر 2019',
+          title: 'أخصائي أول حلول مبيعات الشركات (SME & SOHO)',
+          org: 'Vodafone | مصر',
+          bullets: [
+            'بيع حلول B2B (IoT، GPS، Cloud، Office365) للشركات الصغيرة والمتوسطة وبناء علاقات عملاء طويلة الأمد.',
+            'إجراء دراسات سوق وتقديم تقارير تحليلية لتحسين استراتيجية المبيعات.'
+          ]
+        }
+      ],
+      earlyLead: 'المسار المبكر (2005 – 2017):',
+      earlyText: ' شملت أدواراً مثل ممثل بيانات وحلول أعمال (Vodafone)، ممثل تجزئة ومبيعات (B.TECH)، مهندس دعم فني (TE Data)، وإدارة تصدير ومكتب (El-Obour Industries) مع التركيز على حل المشكلات التقنية وخدمة العملاء وأساسيات عمليات المبيعات.',
+      s4: { title: 'مشاريع الأتمتة والمشاريع التقنية المختارة', sub: 'Selected Projects' },
+      projHeading: 'تنفيذ أنظمة CRM والأتمتة بالذكاء الاصطناعي',
+      projItems: [
+        'تصميم ودمج أنظمة CRM وERP كاملة لعمليات F&B عالية الكثافة، مع أتمتة نقاط البيع وتتبع المخزون لمنع تسرب البيانات.',
+        'تصميم مسارات رسائل مباشرة (DM Funnels) مبنية على الشات بوتس (Instagram / WhatsApp) لأتمتة تأهيل العملاء والمتابعة، مما خفّض وقت الرد اليدوي واستعاد الإيرادات الضائعة.'
+      ],
+      s5: { title: 'المهارات والشهادات والتعليم', sub: 'Skills & Education' },
+      skills: ['ManyChat', 'Salesforce', 'HubSpot', 'Zoho CRM', 'ERP/POS Systems', 'API Integrations', 'MS Copilot', 'Make (Automation)', 'Excel Dashboards', 'Agile/Scrum', 'B2B Sales', 'RevOps'],
+      certAiHeading: 'الذكاء الاصطناعي والأتمتة',
+      certAi: [
+        'Make Advanced (Make)، ديسمبر 2025',
+        'Generative AI for Sales with Microsoft 365 Copilot Professional Certificate (Microsoft)، سبتمبر 2025',
+        'Artificial Intelligence in Digital Marketing (Udemy)، مايو 2020',
+        'Learn to Build Chatbots with Dialogflow (Udemy)، أغسطس 2021'
+      ],
+      certSalesHeading: 'المبيعات والإدارة',
+      certSales: [
+        'Scrum Master Certification + Agile Scrum Certification (Udemy)، ديسمبر 2025',
+        'Sales Management Foundations Professional Certificate (The Sales Management Association & LinkedIn)، سبتمبر 2025',
+        'Sales Management Foundations (LinkedIn)، سبتمبر 2025',
+        'Sales Coaching (LinkedIn)، سبتمبر 2025',
+        'Building and Managing a High-Performing Sales Team (LinkedIn)، سبتمبر 2025',
+        'PMP Preparation Course, 6th Edition, 42 PDUs (Udemy)، أبريل 2020'
+      ],
+      certTechHeading: 'التقنية والرقمنة',
+      certTech: [
+        'CCNA Routing and Switching',
+        'Microsoft Certified IT Professional (MCITP)',
+        'Google Ads Search & Social Media Marketing'
+      ],
+      langHeading: 'اللغات',
+      langs: ['<b>العربية</b> — اللغة الأم', '<b>الإنجليزية</b> — إجادة مهنية كاملة'],
+      eduHeading: 'التعليم',
+      eduTitle: 'بكالوريوس الخدمة الاجتماعية',
+      eduOrg: 'المعهد العالي للخدمة الاجتماعية (2003 – 2007)',
+      emailBtn: 'البريد الإلكتروني',
+      footCopy: 'إسلام المنشاوي · السيرة الذاتية · © 2026',
+      footBack: 'العودة للموقع ثلاثي الأبعاد'
+    }
+  };
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function runCount(el){
+    var to = parseFloat(el.dataset.to), dec = parseInt(el.dataset.dec || '0', 10), t0 = null, dur = 1200;
+    if (reduce) { el.textContent = to.toFixed(dec); return; }
+    function step(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = (to * e).toFixed(dec);
+      if (p < 1) requestAnimationFrame(step); else el.textContent = to.toFixed(dec);
+    }
+    requestAnimationFrame(step);
+  }
+
   function applyCvTheme(t) {
     curTheme = t === 'light' ? 'light' : 'dark';
     document.documentElement.dataset.theme = curTheme;
@@ -777,12 +979,125 @@
     if (src && src.tagName === 'SOURCE') src.srcset = curTheme === 'light' ? '../assets/logo-navy.webp' : '../assets/logo-cream.webp';
     var b = document.getElementById('cv-theme-btn');
     if (b) b.textContent = curTheme === 'light' ? '☾' : '☀';
+    var bm = document.getElementById('cv-theme-btn-m');
+    if (bm && CV_DATA[curLang]) bm.textContent = curTheme === 'light' ? CV_DATA[curLang].themeDarkM : CV_DATA[curLang].themeLightM;
   }
+
+  var hasRenderedOnce = false;
+  function applyCvLang(lang) {
+    curLang = lang === 'ar' ? 'ar' : 'en';
+    var d = CV_DATA[curLang];
+    document.documentElement.lang = curLang;
+    document.documentElement.dir = curLang === 'ar' ? 'rtl' : 'ltr';
+    document.title = d.pageTitle;
+    try { localStorage.setItem('islam_lang', curLang); } catch (e) {}
+
+    var setText = function(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+    setText('brand-nm', d.brandNm);
+    setText('brand-rl', d.brandRl);
+    document.querySelectorAll('[data-nav]').forEach(function(a) {
+      var k = a.getAttribute('data-nav');
+      if (d.nav[k]) a.textContent = d.nav[k];
+    });
+    setText('cv-print-btn', d.printShort);
+    setText('cv-print-btn-m', d.printShort);
+    setText('cv-lang-btn', d.langBtn);
+    setText('cv-lang-btn-m', d.langBtnM);
+    var bm = document.getElementById('cv-theme-btn-m');
+    if (bm) bm.textContent = curTheme === 'light' ? d.themeDarkM : d.themeLightM;
+    var burgerEl = document.getElementById('burger');
+    if (burgerEl) burgerEl.setAttribute('aria-label', d.menuLabel);
+
+    var ey = document.getElementById('hero-eyebrow');
+    if (ey) ey.innerHTML = d.eyebrow;
+    setText('hero-name', d.heroName);
+    setText('hero-subtitle', d.heroSubtitle);
+    setText('hero-loc', d.heroLoc);
+    setText('hero-cta', d.heroCta);
+    setText('hero-print', d.printFull);
+    setText('hero-back', d.heroBack);
+    setText('foot-copy', d.footCopy);
+    setText('foot-back', d.footBack);
+
+    setText('s1-title', d.s1.title); setText('s1-sub', d.s1.sub);
+    setText('s2-title', d.s2.title); setText('s2-sub', d.s2.sub);
+    setText('s3-title', d.s3.title); setText('s3-sub', d.s3.sub);
+    setText('s4-title', d.s4.title); setText('s4-sub', d.s4.sub);
+    setText('s5-title', d.s5.title); setText('s5-sub', d.s5.sub);
+    setText('summary-text', d.summary);
+
+    var rvCls = hasRenderedOnce ? 'in' : '';
+    var statsEl = document.getElementById('stats-grid');
+    if (statsEl) {
+      statsEl.innerHTML = d.stats.map(function(s) {
+        return '<div class="stat"><b><span class="count" data-to="' + s.to + '" data-dec="' + s.dec + '">' + s.to.toFixed(s.dec) + '</span><em>' + esc(s.suffix) + '</em></b><span>' + esc(s.label) + '</span></div>';
+      }).join('');
+    }
+
+    var compEl = document.getElementById('comp-grid');
+    if (compEl) {
+      compEl.innerHTML = d.comp.map(function(c) {
+        return '<div class="card rv ' + rvCls + '"><h3>' + esc(c.h) + '</h3><ul>' + c.items.map(function(it) { return '<li>' + esc(it) + '</li>'; }).join('') + '</ul></div>';
+      }).join('');
+    }
+
+    var tlEl = document.getElementById('tl');
+    if (tlEl) {
+      tlEl.innerHTML = '<span class="draw" aria-hidden="true"></span>' + d.roles.map(function(r) {
+        return '<article class="card role ' + (r.cur ? 'cur ' : '') + 'rv ' + rvCls + '">'
+          + '<div class="when">' + esc(r.when) + '</div>'
+          + '<h3>' + esc(r.title) + '</h3>'
+          + '<div class="org">' + esc(r.org) + '</div>'
+          + '<ul>' + r.bullets.map(function(b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>'
+          + '</article>';
+      }).join('') + '<div class="card early rv ' + rvCls + '"><b>' + esc(d.earlyLead) + '</b>' + esc(d.earlyText) + '</div>';
+      if (hasRenderedOnce) tlEl.classList.add('in');
+    }
+
+    var projEl = document.getElementById('proj-card');
+    if (projEl) {
+      projEl.innerHTML = '<h3>' + esc(d.projHeading) + '</h3><ul>' + d.projItems.map(function(p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+    }
+
+    var chipsEl = document.getElementById('skills-chips');
+    if (chipsEl) {
+      chipsEl.innerHTML = d.skills.map(function(sk) { return '<span class="chip" dir="ltr">' + esc(sk) + '</span>'; }).join('');
+    }
+
+    var certsEl = document.getElementById('certs-grid');
+    if (certsEl) {
+      certsEl.innerHTML = '<div class="card cert rv ' + rvCls + '">'
+        + '<h3>' + esc(d.certAiHeading) + '</h3><ul>' + d.certAi.map(function(x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+        + '<h3 style="margin-top:20px">' + esc(d.certSalesHeading) + '</h3><ul>' + d.certSales.map(function(x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+        + '</div>'
+        + '<div class="card cert rv ' + rvCls + '" style="display:flex;flex-direction:column;gap:20px">'
+        + '<div><h3>' + esc(d.certTechHeading) + '</h3><ul>' + d.certTech.map(function(x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
+        + '<div><h3>' + esc(d.langHeading) + '</h3><div class="lang">' + d.langs.map(function(x) { return '<span>' + x + '</span>'; }).join('') + '</div></div>'
+        + '<div><h3>' + esc(d.eduHeading) + '</h3><p style="font-size:14px;line-height:1.6">' + esc(d.eduTitle) + '<br><span style="color:var(--mute);font-size:13px">' + esc(d.eduOrg) + '</span></p></div>'
+        + '<div class="hero-actions" style="margin-top:auto">'
+        + '<a class="btn btn-primary" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9" target="_blank" rel="noopener">' + esc(d.heroCta) + '</a>'
+        + '<a class="btn btn-ghost" href="mailto:islam.elmenshawy@gmail.com">' + esc(d.emailBtn) + '</a>'
+        + '</div></div>';
+    }
+
+    if (hasRenderedOnce) {
+      document.querySelectorAll('.rv').forEach(function(e) { e.classList.add('in'); });
+    }
+    hasRenderedOnce = true;
+  }
+
+  applyCvLang(curLang);
   applyCvTheme(curTheme);
+
   ['cv-theme-btn', 'cv-theme-btn-m'].forEach(function(id){
     var el = document.getElementById(id);
     if (el) el.addEventListener('click', function(){ applyCvTheme(curTheme === 'dark' ? 'light' : 'dark'); });
   });
+  ['cv-lang-btn', 'cv-lang-btn-m'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', function(){ applyCvLang(curLang === 'en' ? 'ar' : 'en'); });
+  });
+
   function updateClock(){
     var t = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date());
     document.querySelectorAll('.clock').forEach(function(el){ el.textContent = t; });
@@ -799,17 +1114,6 @@
     });
   }
 
-  function runCount(el){
-    var to = parseFloat(el.dataset.to), dec = parseInt(el.dataset.dec || '0', 10), t0 = null, dur = 1200;
-    if (reduce) { el.textContent = to.toFixed(dec); return; }
-    function step(ts){
-      if (!t0) t0 = ts;
-      var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = (to * e).toFixed(dec);
-      if (p < 1) requestAnimationFrame(step); else el.textContent = to.toFixed(dec);
-    }
-    requestAnimationFrame(step);
-  }
   var counters = [].slice.call(document.querySelectorAll('.count'));
   var rv = [].slice.call(document.querySelectorAll('.rv')), tl = document.getElementById('tl');
   if ('IntersectionObserver' in window && !reduce) {
