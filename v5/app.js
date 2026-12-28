@@ -802,7 +802,7 @@ async function initScene() {
   const atlasTex = buildAtlas(loadedLogos);
   setLoad(0.4);
 
-  const portraitImg = await loadImage("assets/portrait-cutout.png");
+  const portraitImg = await loadImage("assets/portrait-cutout.png?v=2");
   setLoad(0.65);
 
   const portraitCells = samplePortrait(portraitImg);
@@ -1342,7 +1342,7 @@ function renderAnimatedVisual(work) {
   }
   if (work.id === "b2b-experience") {
     return `<div class="anim-stage anim-portrait">
-      <img class="p-hero-img" src="assets/portrait-cutout.png" alt="${work.title}">
+      <img class="p-hero-img" src="assets/portrait-cutout.png?v=2" alt="${work.title}">
       <div class="p-hud-badge"><b>+10 YRS</b><span>ERP · POS · E-COM</span></div>
     </div>`;
   }
