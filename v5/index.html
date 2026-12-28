@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إسلام المنشاوي — فريق مبيعات بالذكاء الاصطناعي</title>
+<meta name="description" content="إسلام المنشاوي: بيع برمجيات B2B (ERP · POS · متاجر إلكترونية) وأتمتة مبيعات بالذكاء الاصطناعي. فريق مبيعات بالذكاء الاصطناعي لشركتك، جاهز في خمسة أيام.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch.png">
+<link rel="canonical" href="https://islamelmenshawy.github.io/islam-site/v5/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://islamelmenshawy.github.io/islam-site/v5/">
+<meta property="og:title" content="إسلام المنشاوي — فريق مبيعات بالذكاء الاصطناعي">
+<meta property="og:description" content="باني أنظمة مبيعات B2B، وبابني فرق مبيعات بالذكاء الاصطناعي جوّه الشركات. جاهزة في خمسة أيام.">
+<meta property="og:image" content="https://islamelmenshawy.github.io/islam-site/v5/assets/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0b">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="stylesheet" href="style.css">
+<script>(function(){var r=document.documentElement;function z(){r.style.setProperty("--z",Math.max(1,Math.min(innerWidth/1600,innerHeight/900)).toFixed(3))}z();addEventListener("resize",z)})()</script>
+</head>
+<body>
+
+<!-- animated liquid-ink signature behind the portrait -->
+<svg class="sig" id="sig" viewBox="0 0 1707.93 752.83" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="sig-tipblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <radialGradient id="sig-glowgrad"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="sig-ink" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="wob"/>
+      <feDisplacementMap in="SourceGraphic" in2="wob" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.3" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 18 -6.5" result="goo"/>
+      <feGaussianBlur in="goo" stdDeviation="1.2" result="bleed0"/>
+      <feComponentTransfer in="bleed0" result="bleed"><feFuncA type="linear" slope="0.14"/></feComponentTransfer>
+      <feComponentTransfer in="goo" result="ink"><feFuncA type="linear" slope="0.46"/></feComponentTransfer>
+      <feMerge><feMergeNode in="bleed"/><feMergeNode in="ink"/></feMerge>
+    </filter>
+    <filter id="sig-soft" x="-6%" y="-6%" width="112%" height="112%"><feGaussianBlur stdDeviation="3.4"/></filter>
+  </defs>
+  <g id="sig-rot">
+    <path id="sig-stroke" d="M 1590 290 C 1490 190 1380 180 1280 250 C 1180 320 1110 470 1010 480 C 900 490 880 310 780 280 C 660 244 590 420 490 430 C 410 438 380 340 280 340 C 190 340 120 390 60 440 M 1320 200 C 1380 120 1440 85 1510 75 M 990 545 C 1020 545 1035 552 1040 555 M 730 220 C 755 205 785 200 810 208 M 360 275 C 390 265 420 270 440 282" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#sig-ink)"/>
+    <path id="sig-stroke-soft" d="M 1590 290 C 1490 190 1380 180 1280 250 C 1180 320 1110 470 1010 480 C 900 490 880 310 780 280 C 660 244 590 420 490 430 C 410 438 380 340 280 340 C 190 340 120 390 60 440" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#sig-soft)" opacity="0.28"/>
+    <path id="sig-tip" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#sig-tipblur)"/>
+    <circle id="sig-glow" r="22" fill="url(#sig-glowgrad)"/>
+  </g>
+</svg>
+
+<canvas id="c" aria-hidden="true"></canvas>
+
+<!-- top gallery-card header -->
+<header class="topbar">
+  <a class="mark" href="#" id="home" aria-label="إسلام المنشاوي، الرئيسية">
+    <picture>
+      <source type="image/webp" srcset="assets/logo-cream.webp">
+      <img class="logo" src="assets/logo-cream.png" alt="إسلام المنشاوي" width="66" height="120">
+    </picture>
+  </a>
+  <div class="col col-go" data-go="about" title="مين أنا">
+    <span class="k">حالياً:</span>
+    <span class="v">باني فرق مبيعات بالذكاء الاصطناعي · +10 سنين B2B</span>
+  </div>
+  <div class="col col-place col-go" data-go="about" title="مين أنا">
+    <span class="k">الموقع:</span>
+    <span class="v">مصر والخليج (<time id="clock" class="clock"></time>)</span>
+  </div>
+  <div class="col col-nav">
+    <span class="k">التنقل:</span>
+    <span class="v">
+      <button type="button" id="selected-open">المختار</button>،
+      <button type="button" id="work-open">الأعمال</button>،
+      <button type="button" id="about-open">مين أنا</button>،
+      <button type="button" id="contact-open">تواصل</button>،
+      <a href="../v2/cv/">السيرة</a>
+    </span>
+  </div>
+  <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mnav">
+    <span>القائمة</span><i aria-hidden="true"></i>
+  </button>
+</header>
+
+<!-- mobile navigation panel -->
+<div class="mnav" id="mnav" hidden>
+  <nav class="mnav-links">
+    <button type="button" data-go="selected">المختار</button>
+    <button type="button" data-go="work">الأعمال</button>
+    <button type="button" data-go="about">مين أنا</button>
+    <button type="button" data-go="contact">تواصل</button>
+    <a href="../v2/cv/">السيرة الذاتية</a>
+  </nav>
+  <p class="mnav-lead">أنا إسلام المنشاوي. ببيع برمجيات B2B من أكتر من 10 سنين — ERP وPOS ومتاجر إلكترونية — ودلوقتي ببني فرق مبيعات بالذكاء الاصطناعي جوّه الشركات، وبسلّمها شغّالة بنفسي.</p>
+  <div class="mnav-facts">
+    <div><span class="k">حالياً:</span><span class="v">باني فرق مبيعات AI · B2B</span></div>
+    <div><span class="k">الموقع:</span><span class="v">مصر والخليج (<time class="clock"></time>)</span></div>
+  </div>
+</div>
+
+<!-- bottom hero overlay -->
+<section class="hero" id="intro">
+  <div class="hero-row">
+    <p class="lead">أنا إسلام المنشاوي. ببيع برمجيات B2B من أكتر من 10 سنين — ERP وPOS ومتاجر إلكترونية — ودلوقتي ببني فرق مبيعات بالذكاء الاصطناعي جوّه الشركات، وبسلّمها شغّالة بنفسي.</p>
+    <button type="button" class="start" id="start">
+      <span>استكشف الشغل</span>
+      <i aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </i>
+    </button>
+  </div>
+  <h1 class="bigname" id="bigname">إسلام المنشاوي</h1>
+</section>
+
+<!-- social links shown when drawer is open (desktop) -->
+<div class="social" id="social">
+  <span class="k">روابط أخرى:</span>
+  <span class="v">
+    <a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener">LinkedIn</a>،
+    <a href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">واتساب</a>،
+    <a href="mailto:islam.elmenshawy@gmail.com">إيميل</a>،
+    <a href="../v2/cv/">السيرة</a>
+  </span>
+</div>
+
+<!-- flying navigation bar -->
+<div class="flybar">
+  <button class="now" id="now" type="button" aria-live="polite">
+    <span class="now-i" id="now-i">001</span>
+    <span class="now-txt">
+      <span class="now-t" id="now-t">فريق مبيعات بالذكاء الاصطناعي</span>
+      <span class="now-s" id="now-s">العرض الرئيسي · جاهز في خمسة أيام</span>
+    </span>
+  </button>
+  <div class="flyright">
+    <span id="seen">1 من 11</span>
+    <button id="back" type="button" aria-label="العودة للبورتريه" title="العودة للبورتريه">
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6.5A5 5 0 1 1 3 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.2 2.8v3.9h3.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>العودة للبورتريه</span>
+    </button>
+  </div>
+</div>
+
+<!-- frosted glass drawer (slides in from right for RTL) -->
+<aside class="box" id="box" data-view="closed">
+
+  <!-- PROJECT / WORK VIEW -->
+  <section class="view v-project" aria-labelledby="p-title">
+    <div class="v-head">
+      <button type="button" class="back-link" data-close aria-label="إغلاق">
+        <svg class="ic-back" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="ic-x" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>إغلاق</span>
+      </button>
+      <div class="v-acts">
+        <button type="button" class="back-link copy-link" id="p-copy" aria-label="نسخ الرابط">
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4a2.8 2.8 0 0 0 4 0l2.2-2.2a2.8 2.8 0 0 0-4-4l-.9.9M9.4 6.6a2.8 2.8 0 0 0-4 0L3.2 8.8a2.8 2.8 0 0 0 4 4l.9-.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>نسخ الرابط</span>
+        </button>
+        <a class="link" id="p-link" target="_blank" rel="noopener" hidden>احجز مكالمة</a>
+      </div>
+    </div>
+    <div class="p-scroll" id="p-scroll">
+      <p class="p-kind"><span id="p-src"></span><span class="p-count" id="p-count"></span></p>
+      <h2 id="p-title"></h2>
+      <p class="desc" id="p-desc"></p>
+      <ul class="tags" id="p-tags"></ul>
+      <div class="p-visual" id="p-visual"></div>
+      <div class="p-details" id="p-details"></div>
+      <aside class="p-cta" aria-label="احجز مكالمة">
+        <div class="p-cta-txt">
+          <p class="p-cta-k">جاهز لفريق مبيعات بالذكاء الاصطناعي؟</p>
+          <h3 class="p-cta-t">نشوف لو ينفع لشركتك في 15 دقيقة.</h3>
+        </div>
+        <div class="p-cta-row">
+          <a class="p-cta-btn" href="#" data-contact>احجز مكالمة 15 دقيقة</a>
+          <a class="p-cta-alt" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%81%D8%B1%D9%8A%D9%82%20%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA%20%D8%A8%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A." target="_blank" rel="noopener">واتساب</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SELECTED WORK VIEW -->
+  <section class="view v-selected" aria-labelledby="selected-title">
+    <div class="v-head">
+      <button type="button" class="back-link" data-about-close>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>إغلاق</span>
+      </button>
+      <p class="src">أعمال مختارة</p>
+    </div>
+    <div class="p-scroll">
+      <h2 id="selected-title">ابدأ من هنا.</h2>
+      <p class="body">أهم المحطات والعروض ودراسات الحالة. اختار أي عنصر والرحلة هتاخدك ليه مباشرة في الفضاء ثلاثي الأبعاد.</p>
+      <ol class="sel-list" id="sel-list"></ol>
+      <p class="sel-foot">أو <button type="button" class="sel-all" id="sel-all">استكشف كل الأعمال في الفضاء ثلاثي الأبعاد</button>، 11 محطة مرتّبة ورا بعض.</p>
+    </div>
+  </section>
+
+  <!-- ABOUT VIEW -->
+  <section class="view v-about" aria-labelledby="about-title">
+    <div class="v-head">
+      <button type="button" class="back-link" data-about-close>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>إغلاق</span>
+      </button>
+      <p class="src">مين أنا</p>
+    </div>
+    <div class="p-scroll">
+      <h2 id="about-title">باني أنظمة مبيعات، مش كلام على السوشيال.</h2>
+      <p class="body">اشتغلت على بيع أنظمة كاملة لتجار التجزئة والشركات: كاشير ومخزون وERP ومتجر أونلاين. وفي Vodafone على بورتفوليو حلول الأعمال كامل. وسنين كقائد فريق مبيعات.</p>
+      <ul class="exp-list" id="about-exp"></ul>
+      <div class="facts">
+        <div>
+          <p class="label">أعمال مختارة</p>
+          <p>
+            <button type="button" class="go-work" data-work="ai-sales-team">فريق مبيعات AI</button>،
+            <button type="button" class="go-work" data-work="baytree">Baytree</button>،
+            <button type="button" class="go-work" data-work="iqs">IQS</button>
+          </p>
+        </div>
+        <div>
+          <p class="label">الأدوات والشهادات</p>
+          <p>
+            <button type="button" class="go-work" data-work="platforms">12 منصة وأداة</button>،
+            <button type="button" class="go-work" data-work="certifications">شهادات من 6 جهات</button>
+          </p>
+        </div>
+        <div>
+          <p class="label">تواصل مباشر</p>
+          <p>
+            <a href="tel:+201069452610" dir="ltr" style="display:inline-block">+20 106 945 2610</a><br>
+            <a href="mailto:islam.elmenshawy@gmail.com">islam.elmenshawy@gmail.com</a>
+          </p>
+        </div>
+        <div>
+          <p class="label">المزيد</p>
+          <p>
+            <a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener">LinkedIn</a>،
+            <a href="../v2/cv/">السيرة الذاتية</a>،
+            <button type="button" class="go-work" data-contact>احجز مكالمة</button>
+          </p>
+        </div>
+      </div>
+      <aside class="p-cta about-cta" aria-label="احجز مكالمة">
+        <div class="p-cta-txt">
+          <p class="p-cta-k">جاهز تبدأ؟</p>
+          <h3 class="p-cta-t">فريق مبيعاتك جاهز في خمسة أيام.</h3>
+        </div>
+        <div class="p-cta-row">
+          <a class="p-cta-btn" href="#" data-contact>احجز مكالمة 15 دقيقة</a>
+          <a class="p-cta-alt" href="../v2/cv/">السيرة الذاتية</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CONTACT VIEW -->
+  <section class="view v-contact" aria-labelledby="c-title">
+    <div class="v-head">
+      <button type="button" class="back-link" data-about-close>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>إغلاق</span>
+      </button>
+      <p class="src">تواصل مباشر</p>
+    </div>
+    <div class="p-scroll c-scroll">
+      <form class="cform" id="cform" novalidate>
+        <h2 id="c-title">احجز مكالمة 15 دقيقة.</h2>
+        <p class="c-sub">احكيلي بإيجاز عن شركتك وإيه اللي محتاجه. الرسالة هتتجهّز وتفتح مباشرة على واتساب.</p>
+        <div class="c-row">
+          <label class="field"><span>الاسم</span><input name="name" autocomplete="name" required placeholder="اسمك"></label>
+          <label class="field"><span>واتساب أو الإيميل</span><input name="contact" required placeholder="رقم الواتساب أو البريد الإلكتروني"></label>
+        </div>
+        <label class="field"><span>الشركة أو النشاط</span><input name="company" autocomplete="organization" placeholder="اسم الشركة أو المجال"></label>
+        <fieldset class="field">
+          <legend>محتاج إيه؟</legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="need" value="فريق مبيعات AI"><span>فريق مبيعات AI</span></label>
+            <label class="chip"><input type="checkbox" name="need" value="شات بوت واتساب وإنستجرام"><span>شات بوت واتساب وإنستجرام</span></label>
+            <label class="chip"><input type="checkbox" name="need" value="أتمتة CRM"><span>أتمتة CRM</span></label>
+            <label class="chip"><input type="checkbox" name="need" value="متجر Shopify"><span>متجر Shopify</span></label>
+            <label class="chip"><input type="checkbox" name="need" value="استشارة 15 دقيقة"><span>استشارة 15 دقيقة</span></label>
+          </div>
+        </fieldset>
+        <label class="field"><span>تفاصيل سريعة عن المشروع</span><textarea name="message" rows="3" required placeholder="بتبيع إيه؟ ومحتاج النظام يشتغل إزاي؟"></textarea></label>
+        <div class="c-foot">
+          <button type="submit" class="p-cta-btn c-send">إرسال على واتساب</button>
+          <p class="c-note">أو اتصل على <a href="tel:+201069452610" dir="ltr" style="display:inline-block">+20 106 945 2610</a> · <a href="mailto:islam.elmenshawy@gmail.com">islam.elmenshawy@gmail.com</a></p>
+        </div>
+        <p class="c-err" id="c-err" role="alert"></p>
+      </form>
+      <div class="c-done" id="c-done" hidden>
+        <h2>شكراً<span id="c-name"></span>.</h2>
+        <p class="c-sub">اتجهزت رسالتك واتفتحت على واتساب. لو ما اتفتحتش تلقائياً اضغط الزرار بالأسفل.</p>
+        <div class="c-foot">
+          <a class="p-cta-btn" id="c-wa-link" target="_blank" rel="noopener">فتح واتساب</a>
+          <button type="button" class="p-cta-alt" data-about-close>العودة للأعمال</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</aside>
+
+<!-- hover pill tooltip -->
+<div class="hud" id="hud" hidden><span id="hud-label"></span></div>
+
+<!-- copy toast -->
+<div class="copy-toast" id="copy-toast" role="status" aria-live="polite">تم نسخ الرابط</div>
+
+<!-- loader -->
+<div class="loader" id="loader" aria-label="جاري التحميل">
+  <picture class="ld-mark">
+    <source type="image/webp" srcset="assets/logo-cream.webp">
+    <img src="assets/logo-cream.png" alt="إسلام المنشاوي" width="66" height="120">
+  </picture>
+  <b></b>
+</div>
+
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1121 @@
+// Islam Elmenshawy — 3D Portrait Cosmos (faithful replica of Vadim Carazan's interactive experience)
+import * as THREE from "three";
+import { PROFILE, ABOUT, WORKS } from "./data.js";
+
+THREE.ColorManagement.enabled = false;
+
+const $ = (s) => document.querySelector(s);
+const canvas = $("#c");
+const loaderEl = $("#loader");
+const boxEl = $("#box");
+const hudEl = $("#hud");
+const hudLabel = $("#hud-label");
+const toastEl = $("#copy-toast");
+const mnav = $("#mnav");
+const menuBtn = $("#menu-btn");
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DPR = Math.min(devicePixelRatio || 1, 2);
+
+const setLoad = (p) => loaderEl.style.setProperty("--p", Math.max(0, Math.min(1, p)).toFixed(3));
+
+// ---------- live Cairo clock ----------
+function updateClock() {
+  const fmt = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Cairo",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(new Date());
+  document.querySelectorAll(".clock").forEach((el) => (el.textContent = fmt));
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ---------- deterministic RNG ----------
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rand = mulberry32(20261228);
+
+// ---------- Three.js setup ----------
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: DPR < 1.5,
+  alpha: true,
+  powerPreference: "high-performance",
+});
+renderer.setClearColor(0x000000, 0);
+renderer.setPixelRatio(DPR);
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+
+const scene = new THREE.Scene();
+const CAM_Z = 220;
+const FOV = 38;
+const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 2500);
+camera.position.set(0, 0, CAM_Z);
+
+const fieldGroup = new THREE.Group();
+scene.add(fieldGroup);
+
+// ---------- 1. Programmatic 6x6 Texture Atlas (36 vivid portfolio micro-cards) ----------
+const GRID = 6;
+const TILE_PX = 256;
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function buildAtlas() {
+  const cv = document.createElement("canvas");
+  cv.width = GRID * TILE_PX;
+  cv.height = GRID * TILE_PX;
+  const ctx = cv.getContext("2d");
+
+  const palettes = [
+    ["#0A1E3C", "#2FD4E4", "#F3EFE4"],
+    ["#F3EFE4", "#0A1E3C", "#2FD4E4"],
+    ["#2FD4E4", "#0A1E3C", "#071422"],
+    ["#141A24", "#58B9FF", "#F2F4F8"],
+    ["#1C1915", "#E6C79C", "#F6EFE4"],
+    ["#0E2622", "#3AE07C", "#ECFBF2"],
+    ["#1F1726", "#C89BFF", "#F6F0FA"],
+    ["#18181B", "#F2F2F2", "#A1A1AA"],
+    ["#241B12", "#F59E0B", "#FEF3C7"],
+    ["#0D2235", "#38BDF8", "#E0F2FE"],
+    ["#26141C", "#FB7185", "#FFF1F2"],
+    ["#111827", "#60A5FA", "#F9FAFB"],
+  ];
+
+  const labels = [
+    "AI TEAM", "ERP", "POS", "E-COM", "BAYTREE", "IQS",
+    "MANYCHAT", "SHOPIFY", "HUBSPOT", "ZOHO", "MAKE", "SALESFORCE",
+    "SIGNALS", "QUALIFY", "OUTREACH", "REPLIES", "FOLLOW-UP", "PIPELINE",
+    "5 DAYS", "B2B", "+10 YRS", "COPILOT", "ANTHROPIC", "MICROSOFT",
+    "VODAFONE", "OSOSS", "EXPANDCART", "YALLA+", "DIALOGFLOW", "WHATSAPP",
+    "SHEETS", "CRM", "UDEMY", "LINKEDIN", "15 MIN", "EG · KSA",
+  ];
+
+  for (let i = 0; i < GRID * GRID; i++) {
+    const gx = i % GRID;
+    const gy = Math.floor(i / GRID);
+    const x = gx * TILE_PX;
+    const y = gy * TILE_PX;
+    const [bg, ac, fg] = palettes[i % palettes.length];
+    const grad = ctx.createLinearGradient(x, y, x + TILE_PX, y + TILE_PX);
+    grad.addColorStop(0, bg);
+    grad.addColorStop(1, i % 3 === 0 ? "#090a0d" : bg);
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, TILE_PX, TILE_PX);
+
+    // geometric motif per tile
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, TILE_PX, TILE_PX);
+    ctx.clip();
+
+    const motif = i % 5;
+    if (motif === 0) {
+      ctx.fillStyle = ac;
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.arc(x + TILE_PX * 0.78, y + TILE_PX * 0.25, TILE_PX * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.9;
+      roundRect(ctx, x + 22, y + 26, 72, 16, 8);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.globalAlpha = 0.25;
+      roundRect(ctx, x + 22, y + 178, 160, 12, 6);
+      ctx.fill();
+      roundRect(ctx, x + 22, y + 202, 110, 12, 6);
+      ctx.fill();
+    } else if (motif === 1) {
+      ctx.strokeStyle = ac;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 4;
+      for (let k = 0; k < 4; k++) {
+        ctx.beginPath();
+        ctx.arc(x + TILE_PX * 0.5, y + TILE_PX * 0.5, 34 + k * 24, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (motif === 2) {
+      ctx.fillStyle = ac;
+      ctx.globalAlpha = 0.85;
+      const bars = [0.35, 0.55, 0.42, 0.78, 0.62, 0.9];
+      bars.forEach((b, idx) => {
+        const bw = 22;
+        const bx = x + 30 + idx * 34;
+        const bh = TILE_PX * 0.48 * b;
+        roundRect(ctx, bx, y + TILE_PX - 38 - bh, bw, bh, 6);
+        ctx.fill();
+      });
+    } else if (motif === 3) {
+      ctx.fillStyle = ac;
+      ctx.globalAlpha = 0.16;
+      ctx.fillRect(x, y, TILE_PX, TILE_PX);
+      ctx.strokeStyle = fg;
+      ctx.globalAlpha = 0.3;
+      ctx.lineWidth = 2;
+      for (let g = 32; g < TILE_PX; g += 44) {
+        ctx.beginPath();
+        ctx.moveTo(x + g, y);
+        ctx.lineTo(x + g, y + TILE_PX);
+        ctx.moveTo(x, y + g);
+        ctx.lineTo(x + TILE_PX, y + g);
+        ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = ac;
+      ctx.globalAlpha = 0.88;
+      roundRect(ctx, x + 28, y + 28, TILE_PX - 56, TILE_PX - 56, 28);
+      ctx.fill();
+      ctx.fillStyle = bg;
+      ctx.globalAlpha = 0.9;
+      roundRect(ctx, x + 56, y + 56, TILE_PX - 112, TILE_PX - 112, 16);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = motif === 4 ? fg : fg;
+    ctx.font = "800 28px 'Cairo', 'Inter', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(labels[i], x + TILE_PX / 2, y + TILE_PX / 2);
+
+    ctx.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// ---------- 2. High-res 800x600 Featured Lane Cards (11 WORKS) ----------
+function drawWorkCardTexture(work) {
+  const w = 800;
+  const h = 600;
+  const cv = document.createElement("canvas");
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext("2d");
+
+  const { bg1, bg2, glow, ink, badge } = work.accent;
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, bg1);
+  g.addColorStop(1, bg2);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  // subtle radial glow
+  const rg = ctx.createRadialGradient(w * 0.22, h * 0.22, 20, w * 0.22, h * 0.22, 420);
+  rg.addColorStop(0, glow + "44");
+  rg.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, 0, w, h);
+
+  // crisp inner border
+  ctx.strokeStyle = "rgba(255,255,255,0.14)";
+  ctx.lineWidth = 3;
+  roundRect(ctx, 18, 18, w - 36, h - 36, 26);
+  ctx.stroke();
+
+  // top badge pill (right-aligned for RTL)
+  ctx.direction = "rtl";
+  ctx.font = "600 24px 'Cairo', sans-serif";
+  const bw = ctx.measureText(badge).width + 44;
+  ctx.fillStyle = "rgba(255,255,255,0.1)";
+  roundRect(ctx, w - 52 - bw, 52, bw, 46, 23);
+  ctx.fill();
+  ctx.strokeStyle = glow + "88";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = glow;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.fillText(badge, w - 74, 76);
+
+  // large index numeral (top-left)
+  ctx.direction = "ltr";
+  ctx.font = "italic 400 72px 'Instrument Serif', Georgia, serif";
+  ctx.fillStyle = "rgba(255,255,255,0.28)";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillText(work.index, 52, 42);
+
+  // subtle accent bar
+  ctx.fillStyle = glow;
+  roundRect(ctx, w - 130, 210, 78, 5, 3);
+  ctx.fill();
+
+  // Arabic title (wrapped safely)
+  ctx.direction = "rtl";
+  ctx.fillStyle = ink;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "top";
+  ctx.font = "800 54px 'Cairo', sans-serif";
+  wrapText(ctx, work.title, w - 52, 236, w - 104, 72, 2);
+
+  // Summary text
+  ctx.font = "400 26px 'Cairo', sans-serif";
+  ctx.fillStyle = "rgba(242,242,242,0.78)";
+  wrapText(ctx, work.summary, w - 52, 396, w - 104, 40, 2);
+
+  // bottom footer hint
+  ctx.font = "600 21px 'Cairo', sans-serif";
+  ctx.fillStyle = glow;
+  ctx.fillText("اضغط لعرض التفاصيل ←", w - 52, h - 76);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+  const words = text.split(" ");
+  let line = "";
+  let lines = 0;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, y + lines * lineHeight);
+      lines++;
+      if (lines >= maxLines - 1) {
+        const rest = words.slice(i).join(" ");
+        const truncated =
+          ctx.measureText(rest).width > maxWidth ? rest.slice(0, 38) + "…" : rest;
+        ctx.fillText(truncated, x, y + lines * lineHeight);
+        return;
+      }
+      line = words[i];
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, x, y + lines * lineHeight);
+}
+
+// ---------- 3. Portrait Halftone Sampling ----------
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => resolve(im);
+    im.onerror = reject;
+    im.src = src;
+  });
+}
+
+function samplePortrait(img) {
+  const cols = 56;
+  const rows = 70;
+  const cv = document.createElement("canvas");
+  cv.width = cols;
+  cv.height = rows;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, cols, rows);
+  const data = ctx.getImageData(0, 0, cols, rows).data;
+
+  const cells = [];
+  const halfH = Math.tan(THREE.MathUtils.degToRad(FOV * 0.5)) * CAM_Z;
+  const viewH = halfH * 1.48;
+  const viewW = viewH * (img.naturalWidth / img.naturalHeight || 0.8);
+
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const idx = (y * cols + x) * 4;
+      const r = data[idx] / 255;
+      const g = data[idx + 1] / 255;
+      const b = data[idx + 2] / 255;
+      let lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+      // soft elliptical portrait mask so background falls away into pure #0a0a0b black
+      const nx = (x / (cols - 1) - 0.5) * 2;
+      const ny = (y / (rows - 1) - 0.44) * 2;
+      const dist = Math.sqrt(nx * nx * 1.15 + ny * ny * 0.92);
+      const mask = 1 - THREE.MathUtils.smoothstep(dist, 0.58, 1.02);
+
+      // boost contrast for crisp halftone likeness
+      const tone = Math.pow(Math.max(0, lum), 0.88) * mask;
+      if (tone < 0.085) continue;
+
+      const px = (x / (cols - 1) - 0.5) * viewW;
+      const py = -(y / (rows - 1) - 0.48) * viewH;
+
+      // pseudo-random depth along camera ray — projects into exact flat portrait at rest
+      const z = (rand() - 0.5) * 185 - 20;
+      const rayScale = (CAM_Z - z) / CAM_Z;
+
+      cells.push({
+        x: px * rayScale,
+        y: py * rayScale,
+        z,
+        s: (1.05 + tone * 2.1) * rayScale,
+        r: Math.min(1, r * 1.1 + 0.06),
+        g: Math.min(1, g * 1.1 + 0.06),
+        b: Math.min(1, b * 1.1 + 0.08),
+        lum: Math.min(1, tone * 1.35),
+        tile: Math.floor(rand() * GRID * GRID),
+        isTunnel: 0,
+      });
+    }
+  }
+  return cells;
+}
+
+function buildTunnelCells(count) {
+  const arr = [];
+  for (let i = 0; i < count; i++) {
+    const angle = rand() * Math.PI * 2;
+    const radius = 58 + rand() * 145;
+    const z = -120 - rand() * 980;
+    arr.push({
+      x: Math.cos(angle) * radius,
+      y: Math.sin(angle) * radius * 0.72,
+      z,
+      s: 4.5 + rand() * 9.5,
+      r: 0.9,
+      g: 0.9,
+      b: 0.95,
+      lum: 0.85,
+      tile: Math.floor(rand() * GRID * GRID),
+      isTunnel: 1,
+    });
+  }
+  return arr;
+}
+
+// ---------- 4. Scene Assembly ----------
+const LANE_START_Z = -195;
+const LANE_STEP = 82;
+const MAX_SCROLL = Math.abs(LANE_START_Z) + (WORKS.length - 1) * LANE_STEP + 60;
+
+let laneMeshes = [];
+let laneMeta = [];
+let cloudMesh = null;
+let cloudMat = null;
+
+async function waitFonts() {
+  if (!document.fonts || !document.fonts.ready) return;
+  await Promise.race([
+    document.fonts.ready,
+    new Promise((r) => setTimeout(r, 2000)),
+  ]);
+}
+
+async function initScene() {
+  setLoad(0.1);
+  await waitFonts();
+  setLoad(0.2);
+  const atlasTex = buildAtlas();
+  setLoad(0.35);
+
+  const portraitImg = await loadImage("assets/portrait-520.jpg");
+  setLoad(0.65);
+
+  const portraitCells = samplePortrait(portraitImg);
+  const tunnelCells = buildTunnelCells(360);
+  const allCells = portraitCells.concat(tunnelCells);
+  setLoad(0.8);
+
+  const planeGeo = new THREE.PlaneGeometry(1, 1);
+  const count = allCells.length;
+  const aTile = new Float32Array(count);
+  const aTint = new Float32Array(count * 3);
+  const aLum = new Float32Array(count);
+  const aTunnel = new Float32Array(count);
+
+  const dummy = new THREE.Object3D();
+  cloudMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: true,
+    uniforms: {
+      uAtlas: { value: atlasTex },
+      uGrid: { value: GRID },
+      uMix: { value: 0 },
+      uSoft: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      attribute float aTile;
+      attribute vec3 aTint;
+      attribute float aLum;
+      attribute float aTunnel;
+      uniform float uGrid;
+      uniform float uMix;
+      varying vec2 vUv;
+      varying vec2 vLocal;
+      varying vec3 vTint;
+      varying float vLum;
+      varying float vFade;
+      varying float vTunnel;
+      void main() {
+        vec4 mv = viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
+        float d = -mv.z;
+        float s = length(instanceMatrix[1].xyz);
+        vFade = smoothstep(s * 0.9, s * 2.8, d) * (1.0 - smoothstep(420.0, 980.0, d));
+        // tunnel cards fade in cleanly once you start scrolling away from portrait
+        vFade *= mix(1.0, smoothstep(0.08, 0.48, uMix), aTunnel);
+        float gx = mod(aTile, uGrid);
+        float gy = floor(aTile / uGrid);
+        vec2 pad = vec2(0.02);
+        vec2 inset = mix(pad, 1.0 - pad, uv);
+        vUv = vec2((gx + inset.x) / uGrid, 1.0 - (gy + 1.0 - inset.y) / uGrid);
+        vLocal = uv;
+        vTint = aTint;
+        vLum = aLum;
+        vTunnel = aTunnel;
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uAtlas;
+      uniform float uMix;
+      uniform float uSoft;
+      varying vec2 vUv;
+      varying vec2 vLocal;
+      varying vec3 vTint;
+      varying float vLum;
+      varying float vFade;
+      varying float vTunnel;
+      void main() {
+        vec2 q = abs(vLocal - 0.5) - vec2(0.5 - 0.14);
+        float dist = length(max(q, 0.0)) - 0.14;
+        float alpha = (1.0 - smoothstep(-0.02, 0.02, dist)) * vFade;
+        if (alpha < 0.02) discard;
+        vec3 tex = texture2D(uAtlas, vUv).rgb;
+        // at rest (uMix=0): blend vivid tile colors with portrait luminance for crisp halftone face
+        vec3 portraitCol = mix(tex * vLum * 0.72, vTint * vLum * 1.15, 0.58);
+        vec3 col = mix(portraitCol, tex * 0.95, clamp(uMix * 1.4 + vTunnel, 0.0, 1.0));
+        col *= mix(1.0, 0.42, uSoft);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+  });
+
+  cloudMesh = new THREE.InstancedMesh(planeGeo, cloudMat, count);
+  for (let i = 0; i < count; i++) {
+    const c = allCells[i];
+    dummy.position.set(c.x, c.y, c.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(c.s * 1.12, c.s * 0.92, 1);
+    dummy.updateMatrix();
+    cloudMesh.setMatrixAt(i, dummy.matrix);
+    aTile[i] = c.tile;
+    aTint[i * 3] = c.r;
+    aTint[i * 3 + 1] = c.g;
+    aTint[i * 3 + 2] = c.b;
+    aLum[i] = c.lum;
+    aTunnel[i] = c.isTunnel;
+  }
+  cloudMesh.instanceMatrix.needsUpdate = true;
+  planeGeo.setAttribute("aTile", new THREE.InstancedBufferAttribute(aTile, 1));
+  planeGeo.setAttribute("aTint", new THREE.InstancedBufferAttribute(aTint, 3));
+  planeGeo.setAttribute("aLum", new THREE.InstancedBufferAttribute(aLum, 1));
+  planeGeo.setAttribute("aTunnel", new THREE.InstancedBufferAttribute(aTunnel, 1));
+  fieldGroup.add(cloudMesh);
+
+  // Build 11 featured lane cards along the center flight corridor
+  const cardGeo = new THREE.PlaneGeometry(46, 34.5);
+  WORKS.forEach((work, i) => {
+    const tex = drawWorkCardTexture(work);
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      opacity: 1,
+    });
+    const mesh = new THREE.Mesh(cardGeo, mat);
+    const z = LANE_START_Z - i * LANE_STEP;
+    const x = i === 0 ? 0 : Math.sin(i * 1.45) * 18;
+    const y = i === 0 ? 1.5 : Math.cos(i * 1.15) * 8;
+    mesh.position.set(x, y, z);
+    mesh.userData = { work, index: i, baseX: x, baseY: y, baseZ: z };
+    fieldGroup.add(mesh);
+    laneMeshes.push(mesh);
+    laneMeta.push({ work, mesh, z });
+  });
+
+  setLoad(1);
+  setTimeout(() => {
+    loaderEl.classList.add("done");
+    animateSignature();
+    applyInitialQuery();
+  }, 360);
+}
+
+// ---------- 5. Liquid-ink Signature Animation ----------
+function animateSignature() {
+  const stroke = $("#sig-stroke");
+  const soft = $("#sig-stroke-soft");
+  const tip = $("#sig-tip");
+  const glow = $("#sig-glow");
+  if (!stroke) return;
+
+  const total = stroke.getTotalLength();
+  stroke.style.strokeDasharray = `${total}`;
+  stroke.style.strokeDashoffset = `${total}`;
+  if (soft) {
+    soft.style.strokeDasharray = `${total}`;
+    soft.style.strokeDashoffset = `${total}`;
+  }
+
+  if (reduced) {
+    stroke.style.strokeDashoffset = "0";
+    if (soft) soft.style.strokeDashoffset = "0";
+    if (tip) tip.style.opacity = "0";
+    if (glow) glow.style.opacity = "0";
+    return;
+  }
+
+  const start = performance.now();
+  const dur = 2600;
+  function step(now) {
+    const t = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - t, 3);
+    const draw = total * (1 - e);
+    stroke.style.strokeDashoffset = `${draw}`;
+    if (soft) soft.style.strokeDashoffset = `${draw}`;
+    const pt = stroke.getPointAtLength(total * e);
+    if (glow) {
+      glow.setAttribute("cx", pt.x);
+      glow.setAttribute("cy", pt.y);
+      glow.style.opacity = t < 0.96 ? "1" : "0";
+    }
+    if (tip && t < 0.96) {
+      const pt0 = stroke.getPointAtLength(Math.max(0, total * e - 26));
+      tip.setAttribute("d", `M ${pt0.x} ${pt0.y} L ${pt.x} ${pt.y}`);
+      tip.style.opacity = "0.9";
+    } else if (tip) {
+      tip.style.opacity = "0";
+    }
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ---------- 6. Scroll Flight, Parallax & Raycasting ----------
+let targetScroll = 0;
+let currentScroll = 0;
+let activeIndex = 0;
+let hoveredWork = null;
+let pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+let viewState = "closed"; // closed | project | selected | about | contact
+let lastFocusZ = null;
+
+const raycaster = new THREE.Raycaster();
+const mouseNDC = new THREE.Vector2(-9, -9);
+
+function clampScroll(v) {
+  return Math.max(0, Math.min(MAX_SCROLL, v));
+}
+
+window.addEventListener(
+  "wheel",
+  (e) => {
+    if (viewState !== "closed") {
+      // Allow normal scrolling inside the open glass drawer
+      if (e.target.closest(".box")) return;
+    }
+    e.preventDefault();
+    targetScroll = clampScroll(targetScroll + e.deltaY * 0.42);
+  },
+  { passive: false }
+);
+
+let touchY = null;
+window.addEventListener(
+  "touchstart",
+  (e) => {
+    if (e.target.closest(".box") || e.target.closest(".mnav")) {
+      touchY = null;
+      return;
+    }
+    touchY = e.touches[0].clientY;
+  },
+  { passive: true }
+);
+window.addEventListener(
+  "touchmove",
+  (e) => {
+    if (touchY === null) return;
+    const ny = e.touches[0].clientY;
+    const dy = touchY - ny;
+    touchY = ny;
+    targetScroll = clampScroll(targetScroll + dy * 1.15);
+  },
+  { passive: true }
+);
+
+window.addEventListener("pointermove", (e) => {
+  pointer.x = (e.clientX / innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+  pointer.sx = e.clientX;
+  pointer.sy = e.clientY;
+  mouseNDC.x = pointer.x;
+  mouseNDC.y = pointer.y;
+
+  // Head radial mask follows subtle center
+  const sig = $("#sig");
+  if (sig && currentScroll < 40) {
+    sig.style.setProperty("--hx", `${innerWidth * 0.5 + pointer.x * 16}px`);
+    sig.style.setProperty("--hy", `${innerHeight * 0.4 + pointer.y * -10}px`);
+    sig.style.setProperty("--hrx", `${Math.min(280, innerWidth * 0.22)}px`);
+    sig.style.setProperty("--hry", `${Math.min(310, innerHeight * 0.34)}px`);
+  }
+});
+
+canvas.addEventListener("click", () => {
+  if (hoveredWork && currentScroll > 60) {
+    openWork(hoveredWork.work);
+  }
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (mnav && !mnav.hidden) setMenu(false);
+    else if (viewState !== "closed") closeBox();
+    return;
+  }
+  if (viewState !== "closed") return;
+  if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+    e.preventDefault();
+    targetScroll = clampScroll(targetScroll + LANE_STEP * 0.85);
+  } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+    e.preventDefault();
+    targetScroll = clampScroll(targetScroll - LANE_STEP * 0.85);
+  }
+});
+
+function resize() {
+  const w = innerWidth;
+  const h = innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+}
+window.addEventListener("resize", resize);
+resize();
+
+// ---------- 7. Animation Loop ----------
+let lastT = performance.now();
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+
+  // Smooth damped scroll flight
+  const damp = reduced ? 1 : 1 - Math.exp(-dt * 6.5);
+  currentScroll += (targetScroll - currentScroll) * damp;
+
+  const camZ = CAM_Z - currentScroll;
+  const boxOffsetX =
+    viewState !== "closed" && innerWidth > 860 ? 20 : 0; // shift portrait/card left when RTL right drawer opens
+  camera.position.x += (pointer.x * 11 + boxOffsetX - camera.position.x) * (1 - Math.exp(-dt * 5));
+  camera.position.y += (pointer.y * 7 - camera.position.y) * (1 - Math.exp(-dt * 5));
+  camera.position.z = camZ;
+  camera.lookAt(boxOffsetX * 0.45, 0, camZ - 140);
+
+  // Portrait breakup factor
+  const scrollMix = THREE.MathUtils.clamp((currentScroll - 14) / 110, 0, 1);
+  if (cloudMat) {
+    cloudMat.uniforms.uMix.value = scrollMix;
+    cloudMat.uniforms.uSoft.value +=
+      ((viewState !== "closed" ? 1 : 0) - cloudMat.uniforms.uSoft.value) * (1 - Math.exp(-dt * 6));
+  }
+
+  // Toggle body states matching Vadim's CSS hooks
+  document.body.classList.toggle("away", currentScroll > 36);
+  document.body.classList.toggle("far", currentScroll > 105);
+
+  // Gentle parallax tilt on rest
+  fieldGroup.rotation.y += (pointer.x * 0.04 * (1 - scrollMix) - fieldGroup.rotation.y) * (1 - Math.exp(-dt * 4));
+  fieldGroup.rotation.x += (-pointer.y * 0.03 * (1 - scrollMix) - fieldGroup.rotation.x) * (1 - Math.exp(-dt * 4));
+
+  // Find closest lane card in front of camera
+  let bestIdx = 0;
+  let bestDist = Infinity;
+  laneMeshes.forEach((m, i) => {
+    const d = camZ - m.position.z;
+    // gentle floating motion
+    m.position.y = m.userData.baseY + Math.sin(now * 0.001 + i) * 0.85;
+    // softly fade cards very close or behind
+    const vis =
+      THREE.MathUtils.smoothstep(d, 10, 42) *
+      (1 - THREE.MathUtils.smoothstep(d, 360, 560));
+    m.material.opacity = vis * THREE.MathUtils.smoothstep(scrollMix, 0.05, 0.55);
+    m.visible = m.material.opacity > 0.01;
+    if (d > 14 && d < bestDist) {
+      bestDist = d;
+      bestIdx = i;
+    }
+  });
+
+  if (bestIdx !== activeIndex && laneMeta[bestIdx]) {
+    activeIndex = bestIdx;
+    const w = laneMeta[activeIndex].work;
+    $("#now-i").textContent = w.index;
+    $("#now-t").textContent = w.title;
+    $("#now-s").textContent = w.subtitle;
+    $("#seen").textContent = `${activeIndex + 1} من ${WORKS.length}`;
+  }
+
+  // Raycast lane cards on hover while flying
+  if (currentScroll > 65 && viewState === "closed" && innerWidth > 640) {
+    raycaster.setFromCamera(mouseNDC, camera);
+    const hits = raycaster.intersectObjects(
+      laneMeshes.filter((m) => m.visible),
+      false
+    );
+    if (hits.length > 0 && hits[0].distance < 240) {
+      hoveredWork = hits[0].object.userData;
+      canvas.classList.add("hot");
+      hudEl.hidden = false;
+      hudLabel.textContent = `${hoveredWork.work.index} · ${hoveredWork.work.title}`;
+      hudEl.style.left = `${pointer.sx}px`;
+      hudEl.style.top = `${pointer.sy}px`;
+    } else {
+      hoveredWork = null;
+      canvas.classList.remove("hot");
+      hudEl.hidden = true;
+    }
+  } else {
+    hoveredWork = null;
+    canvas.classList.remove("hot");
+    hudEl.hidden = true;
+  }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// ---------- 8. Drawer / Views / Navigation ----------
+function setBoxView(v) {
+  viewState = v;
+  boxEl.setAttribute("data-view", v);
+  const open = v !== "closed";
+  document.body.classList.toggle("boxed", open);
+  document.body.classList.toggle("side", open);
+  if (!open) {
+    hudEl.hidden = true;
+    if (history.replaceState) history.replaceState(null, "", location.pathname);
+  }
+}
+
+function closeBox() {
+  setBoxView("closed");
+}
+
+function openWork(work, fly = true) {
+  if (fly) {
+    const idx = WORKS.findIndex((w) => w.id === work.id);
+    if (idx >= 0) {
+      const targetZ = LANE_START_Z - idx * LANE_STEP;
+      targetScroll = clampScroll(CAM_Z - targetZ - 90);
+      lastFocusZ = targetScroll;
+    }
+  }
+  $("#p-src").textContent = work.category;
+  $("#p-count").textContent = work.index;
+  $("#p-title").textContent = work.title;
+  $("#p-desc").textContent = work.summary || "";
+
+  const tagsEl = $("#p-tags");
+  tagsEl.innerHTML = "";
+  (work.tags || []).forEach((t) => {
+    const li = document.createElement("li");
+    li.textContent = t;
+    tagsEl.appendChild(li);
+  });
+
+  const linkEl = $("#p-link");
+  if (work.ctaHref) {
+    linkEl.href = work.ctaHref;
+    linkEl.textContent = work.ctaLabel || "احجز مكالمة";
+    linkEl.hidden = false;
+  } else {
+    linkEl.hidden = true;
+  }
+
+  const visualEl = $("#p-visual");
+  visualEl.innerHTML = "";
+  if (work.image) {
+    const is3d = work.image.includes("/3d/");
+    visualEl.className = "p-visual" + (is3d ? " contain" : "");
+    const im = document.createElement("img");
+    im.src = work.image;
+    im.alt = work.title;
+    visualEl.appendChild(im);
+    visualEl.style.display = "block";
+  } else {
+    visualEl.style.display = "none";
+  }
+
+  const detailsEl = $("#p-details");
+  detailsEl.innerHTML = "";
+  if (work.built) {
+    const d = document.createElement("div");
+    d.className = "d-note";
+    d.innerHTML = `<strong>اتبني:</strong> ${work.built}`;
+    detailsEl.appendChild(d);
+  }
+  if (work.note) {
+    const d = document.createElement("div");
+    d.className = "d-note";
+    d.textContent = work.note;
+    detailsEl.appendChild(d);
+  }
+  if (work.listTitle) {
+    const h = document.createElement("div");
+    h.className = "d-heading";
+    h.textContent = work.listTitle;
+    detailsEl.appendChild(h);
+  }
+  if (work.items && work.items.length) {
+    const ul = document.createElement("ul");
+    ul.className = "d-list";
+    work.items.forEach((it) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="n">${it.num}</span><div>${
+        it.title ? `<strong>${it.title}</strong>` : ""
+      }<span class="tx">${it.desc}</span></div>`;
+      ul.appendChild(li);
+    });
+    detailsEl.appendChild(ul);
+  }
+  if (work.gridItems && work.gridItems.length) {
+    const ul = document.createElement("ul");
+    ul.className = "d-grid";
+    work.gridItems.forEach((g) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<strong>${g.name}</strong><span>${g.sub || ""}</span>`;
+      ul.appendChild(li);
+    });
+    detailsEl.appendChild(ul);
+  }
+  if (work.faqs && work.faqs.length) {
+    const wrap = document.createElement("div");
+    wrap.className = "d-faqs";
+    work.faqs.forEach((f) => {
+      const card = document.createElement("div");
+      card.className = "d-faq";
+      card.innerHTML = `<h4>${f.q}</h4><p>${f.a}</p>`;
+      wrap.appendChild(card);
+    });
+    detailsEl.appendChild(wrap);
+  }
+
+  $("#p-scroll").scrollTop = 0;
+  setBoxView("project");
+  if (history.replaceState) {
+    history.replaceState(null, "", `?work=${encodeURIComponent(work.id)}`);
+  }
+  // Store active link for copy
+  $("#p-copy").dataset.url = `${location.origin}${location.pathname}?work=${encodeURIComponent(
+    work.id
+  )}`;
+}
+
+// Populate Selected list
+const selList = $("#sel-list");
+WORKS.filter((w) => w.selected).forEach((w) => {
+  const li = document.createElement("li");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "sel-item";
+  const thumbStyle = `background:linear-gradient(135deg,${w.accent.bg1},${w.accent.bg2});color:${w.accent.glow};`;
+  btn.innerHTML = `
+    <span class="thumb" style="${thumbStyle}">${
+    w.image ? `<img src="${w.image}" alt="" loading="lazy">` : w.index
+  }</span>
+    <span class="meta">
+      <span class="t">${w.title}</span>
+      <span class="k">${w.subtitle}</span>
+    </span>
+    <span class="n">${w.index}</span>
+  `;
+  btn.addEventListener("click", () => openWork(w, true));
+  li.appendChild(btn);
+  selList.appendChild(li);
+});
+
+// Populate About experience list
+const expList = $("#about-exp");
+ABOUT.facts.forEach((f) => {
+  const li = document.createElement("li");
+  li.innerHTML = `<span class="n">${f.num}</span><span>${f.text}</span>`;
+  expList.appendChild(li);
+});
+
+// Wire nav controls
+$("#home").addEventListener("click", (e) => {
+  e.preventDefault();
+  targetScroll = 0;
+  closeBox();
+});
+$("#start").addEventListener("click", () => {
+  targetScroll = clampScroll(CAM_Z - LANE_START_Z - 90);
+});
+$("#back").addEventListener("click", () => {
+  targetScroll = 0;
+  closeBox();
+});
+$("#now").addEventListener("click", () => {
+  if (laneMeta[activeIndex]) openWork(laneMeta[activeIndex].work, false);
+});
+
+$("#selected-open").addEventListener("click", () => setBoxView("selected"));
+$("#work-open").addEventListener("click", () => {
+  closeBox();
+  targetScroll = clampScroll(CAM_Z - LANE_START_Z - 90);
+});
+$("#about-open").addEventListener("click", () => setBoxView("about"));
+$("#contact-open").addEventListener("click", () => setBoxView("contact"));
+$("#sel-all").addEventListener("click", () => {
+  closeBox();
+  targetScroll = clampScroll(CAM_Z - LANE_START_Z - 90);
+});
+
+document.querySelectorAll("[data-close], [data-about-close]").forEach((btn) =>
+  btn.addEventListener("click", closeBox)
+);
+document.querySelectorAll(".col-go").forEach((el) =>
+  el.addEventListener("click", () => setBoxView(el.dataset.go || "about"))
+);
+document.querySelectorAll("[data-contact]").forEach((el) =>
+  el.addEventListener("click", (e) => {
+    e.preventDefault();
+    setBoxView("contact");
+  })
+);
+document.querySelectorAll(".go-work[data-work]").forEach((el) =>
+  el.addEventListener("click", () => {
+    const w = WORKS.find((x) => x.id === el.dataset.work);
+    if (w) openWork(w, true);
+  })
+);
+
+// Copy link button + toast
+$("#p-copy").addEventListener("click", async () => {
+  const url = $("#p-copy").dataset.url || location.href;
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  $("#p-copy").classList.add("done");
+  toastEl.classList.add("on");
+  setTimeout(() => {
+    $("#p-copy").classList.remove("done");
+    toastEl.classList.remove("on");
+  }, 1800);
+});
+
+// Mobile menu
+function setMenu(open) {
+  menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  mnav.hidden = !open;
+  requestAnimationFrame(() => mnav.classList.toggle("open", open));
+}
+menuBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  setMenu(mnav.hidden);
+});
+mnav.querySelectorAll("button[data-go]").forEach((b) =>
+  b.addEventListener("click", () => {
+    const target = b.dataset.go;
+    setMenu(false);
+    if (target === "work") {
+      closeBox();
+      targetScroll = clampScroll(CAM_Z - LANE_START_Z - 90);
+    } else {
+      setBoxView(target);
+    }
+  })
+);
+document.addEventListener("click", (e) => {
+  if (!mnav.hidden && !e.target.closest("#mnav") && !e.target.closest("#menu-btn")) {
+    setMenu(false);
+  }
+});
+
+// Contact form -> WhatsApp prefilled message
+const cform = $("#cform");
+const cErr = $("#c-err");
+const cDone = $("#c-done");
+cform.addEventListener("submit", (e) => {
+  e.preventDefault();
+  cform.classList.add("tried");
+  if (!cform.checkValidity()) {
+    cErr.textContent = "من فضلك اكتب اسمك ووسيلة التواصل وتفاصيل سريعة عن المشروع.";
+    return;
+  }
+  cErr.textContent = "";
+  const fd = new FormData(cform);
+  const name = (fd.get("name") || "").toString().trim();
+  const contact = (fd.get("contact") || "").toString().trim();
+  const company = (fd.get("company") || "").toString().trim();
+  const needs = fd.getAll("need").join("، ");
+  const message = (fd.get("message") || "").toString().trim();
+
+  const text = [
+    `أهلاً إسلام، أنا ${name}.`,
+    company ? `الشركة / النشاط: ${company}` : "",
+    contact ? `التواصل: ${contact}` : "",
+    needs ? `المطلوب: ${needs}` : "",
+    `التفاصيل: ${message}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const waUrl = `${PROFILE.whatsappBase}?text=${encodeURIComponent(text)}`;
+  $("#c-name").textContent = name ? ` ${name}` : "";
+  $("#c-wa-link").href = waUrl;
+  cform.hidden = true;
+  cDone.hidden = false;
+  window.open(waUrl, "_blank", "noopener");
+});
+
+// Deep links (?work=baytree, ?open=about, ?open=contact, ?open=selected)
+function applyInitialQuery() {
+  const params = new URLSearchParams(location.search);
+  const workId = params.get("work");
+  const openView = params.get("open");
+  if (workId) {
+    const found = WORKS.find((w) => w.id === workId);
+    if (found) openWork(found, true);
+  } else if (openView && ["selected", "about", "contact"].includes(openView)) {
+    setBoxView(openView);
+  }
+}
+
+initScene().catch((err) => {
+  console.error("Failed to initialize 3D cosmos:", err);
+  loaderEl.classList.add("done");
+});
