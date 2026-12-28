@@ -1259,6 +1259,157 @@ function closeBox() {
   setBoxView("closed");
 }
 
+// ---------- Animated SVG/HTML visual stages for glass drawer sub-cards ----------
+function renderAnimatedVisual(work) {
+  const glow = work.accent.glow;
+  const imgTag = (src, alt = "") => `<img src="${src}" alt="${alt}" loading="lazy">`;
+
+  if (work.id === "ai-sales-team") {
+    return `<div class="anim-stage anim-pipeline" style="--g:${glow}">
+      <svg viewBox="0 0 380 180" aria-hidden="true">
+        <defs><filter id="gp"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <path class="flow-line" d="M 46 90 L 106 42 L 190 42 L 274 42 L 334 90 L 274 138 L 190 138 L 106 138 Z" fill="none" stroke="${glow}" stroke-width="2" stroke-opacity="0.35"/>
+        <path class="flow-pulse" d="M 46 90 L 106 42 L 190 42 L 274 42 L 334 90 L 274 138 L 190 138 L 106 138 Z" fill="none" stroke="${glow}" stroke-width="2.5" filter="url(#gp)"/>
+        <circle class="hub-ring" cx="190" cy="90" r="32" fill="${glow}18" stroke="${glow}" stroke-width="1.6"/>
+        <circle cx="190" cy="90" r="22" fill="#0A1E3C" stroke="${glow}" stroke-width="2"/>
+        <text x="190" y="95" text-anchor="middle" fill="#fff" font-size="14" font-weight="800" font-family="Cairo,sans-serif">AI</text>
+        <g class="nodes">
+          <circle cx="46" cy="90" r="15" fill="#0f172a" stroke="${glow}" stroke-width="1.8"/><text x="46" y="94" text-anchor="middle" fill="#fff" font-size="11" font-family="Instrument Serif,serif">01</text>
+          <circle cx="106" cy="42" r="15" fill="#0f172a" stroke="${glow}" stroke-width="1.8"/><text x="106" y="46" text-anchor="middle" fill="#fff" font-size="11" font-family="Instrument Serif,serif">02</text>
+          <circle cx="274" cy="42" r="15" fill="#0f172a" stroke="${glow}" stroke-width="1.8"/><text x="274" y="46" text-anchor="middle" fill="#fff" font-size="11" font-family="Instrument Serif,serif">03</text>
+          <circle cx="334" cy="90" r="15" fill="#0f172a" stroke="${glow}" stroke-width="1.8"/><text x="334" y="94" text-anchor="middle" fill="#fff" font-size="11" font-family="Instrument Serif,serif">04</text>
+          <circle cx="274" cy="138" r="15" fill="#0f172a" stroke="${glow}" stroke-width="1.8"/><text x="274" y="142" text-anchor="middle" fill="#fff" font-size="11" font-family="Instrument Serif,serif">05</text>
+          <circle cx="106" cy="138" r="15" fill="#0f172a" stroke="${glow}" stroke-width="1.8"/><text x="106" y="142" text-anchor="middle" fill="#fff" font-size="11" font-family="Instrument Serif,serif">06</text>
+        </g>
+      </svg>
+      <div class="anim-badge">6 وكلاء شغالين مع بعض تلقائياً</div>
+    </div>`;
+  }
+  if (work.id === "baytree") {
+    return `<div class="anim-stage anim-chat" style="--g:${glow}">
+      <div class="chat-mock">
+        <div class="bubble b-in">أهلاً! عايزة أعرف أسعار وطولات الإكستنشنز</div>
+        <div class="bubble b-bot">أهلاً بيكي ✨ عندنا كل الطولات — بتفضلي إنجليزي ولا عربي؟</div>
+        <div class="bubble b-typing"><span></span><span></span><span></span></div>
+      </div>
+      <div class="float-logos">
+        <span class="f-logo" style="--d:0s">${imgTag("assets/logos/instagram.svg", "Instagram")}</span>
+        <span class="f-logo" style="--d:.35s">${imgTag("assets/logos/whatsapp.svg", "WhatsApp")}</span>
+        <span class="f-logo" style="--d:.7s">${imgTag("assets/logos/shopify.svg", "Shopify")}</span>
+      </div>
+    </div>`;
+  }
+  if (work.id === "iqs") {
+    return `<div class="anim-stage anim-flow" style="--g:${glow}">
+      <div class="flow-steps">
+        <div class="f-step" style="--d:0s">${imgTag("assets/logos/meta.svg", "Meta")}<span>Ad Lead</span></div>
+        <i class="f-arrow"></i>
+        <div class="f-step" style="--d:.2s">${imgTag("assets/logos/lg-manychat.png", "ManyChat")}<span>ManyChat</span></div>
+        <i class="f-arrow"></i>
+        <div class="f-step" style="--d:.4s">${imgTag("assets/logos/googlesheets.svg", "Sheets")}<span>Sheets CRM</span></div>
+        <i class="f-arrow"></i>
+        <div class="f-step" style="--d:.6s">${imgTag("assets/logos/erp-pos.svg", "Booking")}<span>Booking</span></div>
+      </div>
+    </div>`;
+  }
+  if (work.id === "signals-qualification") {
+    return `<div class="anim-stage anim-radar" style="--g:${glow}">
+      <svg viewBox="0 0 180 180" class="radar-svg" aria-hidden="true">
+        <circle cx="90" cy="90" r="72" fill="none" stroke="${glow}" stroke-opacity=".22"/>
+        <circle cx="90" cy="90" r="48" fill="none" stroke="${glow}" stroke-opacity=".3"/>
+        <circle cx="90" cy="90" r="24" fill="none" stroke="${glow}" stroke-opacity=".4"/>
+        <g class="radar-sweep"><path d="M90 90 L90 18 A72 72 0 0 1 152 54 Z" fill="${glow}" fill-opacity=".22"/></g>
+        <circle class="blip" cx="122" cy="64" r="4.5" fill="${glow}"/>
+        <circle class="blip b2" cx="62" cy="116" r="4" fill="${glow}"/>
+        <circle class="blip b3" cx="110" cy="128" r="3.5" fill="${glow}"/>
+      </svg>
+      <div class="qual-bars">
+        <div><span>Intent</span><b style="--w:92%"></b></div>
+        <div><span>Fit</span><b style="--w:78%"></b></div>
+        <div><span>Urgency</span><b style="--w:64%"></b></div>
+      </div>
+    </div>`;
+  }
+  if (work.id === "first-message-replies") {
+    return `<div class="anim-stage anim-replies" style="--g:${glow}">
+      <div class="rep-card" style="--d:0s"><span class="rep-dot"></span><div><b>أول رسالة مخصّصة</b><small>مكتوبة لسياق العميل</small></div></div>
+      <div class="rep-card ok" style="--d:.35s"><span class="rep-dot">✓</span><div><b>رد ذكي على الاعتراض</b><small>مبني على بيانات منتجك</small></div></div>
+      <div class="rep-card" style="--d:.7s"><span class="rep-dot">AI</span><div><b>تحويل لحجز اجتماع</b><small>جاهز في البايبلاين</small></div></div>
+    </div>`;
+  }
+  if (work.id === "followup-pipeline") {
+    return `<div class="anim-stage anim-kanban" style="--g:${glow}">
+      <div class="kb-cols">
+        <div class="kb-col"><span>Lead</span><i style="--d:0s"></i><i style="--d:.2s"></i></div>
+        <div class="kb-col"><span>Follow-up</span><i style="--d:.4s"></i><i style="--d:.6s"></i></div>
+        <div class="kb-col won"><span>Closed</span><i style="--d:.8s"></i></div>
+      </div>
+      <svg viewBox="0 0 260 56" class="trend-svg" aria-hidden="true">
+        <path class="trend-path" d="M 6 46 Q 70 40 120 28 T 254 10" fill="none" stroke="${glow}" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>`;
+  }
+  if (work.id === "b2b-experience") {
+    return `<div class="anim-stage anim-portrait">
+      <img class="p-hero-img" src="assets/portrait-520.jpg" alt="${work.title}">
+      <div class="p-hud-badge"><b>+10 YRS</b><span>ERP · POS · E-COM</span></div>
+    </div>`;
+  }
+  if (work.id === "ai-tools") {
+    const picks = [
+      "assets/logos/openai.svg", "assets/logos/claude.svg", "assets/logos/googlegemini.svg",
+      "assets/logos/fav-copilot.png", "assets/logos/n8n.svg", "assets/logos/make.svg",
+    ];
+    return `<div class="anim-stage anim-orbit" style="--g:${glow}">
+      <div class="orbit-ring r1"></div>
+      <div class="orbit-ring r2"></div>
+      <div class="orbit-core">AI</div>
+      <div class="orbit-logos">${picks.map((p, i) => `<span class="o-logo" style="--i:${i}">${imgTag(p)}</span>`).join("")}</div>
+    </div>`;
+  }
+  if (work.id === "platforms") {
+    const picks = [
+      "assets/logos/salesforce.svg", "assets/logos/hubspot.svg", "assets/logos/lg-manychat.png",
+      "assets/logos/shopify.svg", "assets/logos/whatsapp.svg", "assets/logos/zoho.svg",
+      "assets/logos/googlesheets.svg", "assets/logos/vodafone.svg",
+    ];
+    return `<div class="anim-stage anim-wall" style="--g:${glow}">
+      ${picks.map((p, i) => `<span class="w-tile" style="--d:${(i * 0.14).toFixed(2)}s">${imgTag(p)}</span>`).join("")}
+    </div>`;
+  }
+  if (work.id === "certifications") {
+    return `<div class="anim-stage anim-wall certs-wall" style="--g:${glow}">
+      ${CERTS.map((c, i) => `<span class="w-tile" style="--d:${(i * 0.18).toFixed(2)}s">${imgTag(c.logo, c.name)}</span>`).join("")}
+    </div>`;
+  }
+  if (work.id === "faq") {
+    return `<div class="anim-stage anim-faq" style="--g:${glow}">
+      <div class="fq-card" style="--d:0s"><b>?</b><span>بيانات شركتك</span></div>
+      <div class="fq-card ans" style="--d:.3s"><b>✓</b><span>ردود تلقائية</span></div>
+      <div class="fq-card" style="--d:.6s"><b>?</b><span>خمسة أيام</span></div>
+      <div class="fq-card ans" style="--d:.9s"><b>✓</b><span>أي CRM</span></div>
+    </div>`;
+  }
+  if (work.id === "contact-call") {
+    return `<div class="anim-stage anim-call" style="--g:${glow}">
+      <div class="call-wrap">
+        <span class="sonar"></span>
+        <span class="sonar s2"></span>
+        <svg viewBox="0 0 120 120" class="timer-svg" aria-hidden="true">
+          <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/>
+          <circle class="timer-arc" cx="60" cy="60" r="48" fill="none" stroke="${glow}" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <div class="timer-txt"><b>15</b><span>دقيقة</span></div>
+      </div>
+      <div class="float-logos">
+        <span class="f-logo" style="--d:0s">${imgTag("assets/logos/whatsapp.svg", "WhatsApp")}</span>
+        <span class="f-logo" style="--d:.4s">${imgTag("assets/logos/linkedin.svg", "LinkedIn")}</span>
+      </div>
+    </div>`;
+  }
+  return workCardDataUrls[work.id] ? `<img src="${workCardDataUrls[work.id]}" alt="${work.title}">` : "";
+}
+
 function openWork(work, fly = true) {
   if (fly) {
     const idx = WORKS.findIndex((w) => w.id === work.id);
@@ -1291,17 +1442,13 @@ function openWork(work, fly = true) {
   }
 
   const visualEl = $("#p-visual");
-  visualEl.innerHTML = "";
-  const visualSrc = work.image || workCardDataUrls[work.id] || null;
-  if (visualSrc) {
-    const is3d = !!(work.image && work.image.includes("/3d/"));
-    visualEl.className = "p-visual" + (is3d ? " contain" : "");
-    const im = document.createElement("img");
-    im.src = visualSrc;
-    im.alt = work.title;
-    visualEl.appendChild(im);
+  const animHtml = renderAnimatedVisual(work);
+  if (animHtml) {
+    visualEl.className = "p-visual anim-host";
+    visualEl.innerHTML = animHtml;
     visualEl.style.display = "block";
   } else {
+    visualEl.innerHTML = "";
     visualEl.style.display = "none";
   }
 
@@ -1328,8 +1475,9 @@ function openWork(work, fly = true) {
   if (work.items && work.items.length) {
     const ul = document.createElement("ul");
     ul.className = "d-list";
-    work.items.forEach((it) => {
+    work.items.forEach((it, idx) => {
       const li = document.createElement("li");
+      li.style.setProperty("--i", idx);
       li.innerHTML = `<span class="n">${it.num}</span><div>${
         it.title ? `<strong>${it.title}</strong>` : ""
       }<span class="tx">${it.desc}</span></div>`;
@@ -1340,8 +1488,9 @@ function openWork(work, fly = true) {
   if (work.gridItems && work.gridItems.length) {
     const ul = document.createElement("ul");
     ul.className = "d-grid";
-    work.gridItems.forEach((g) => {
+    work.gridItems.forEach((g, idx) => {
       const li = document.createElement("li");
+      li.style.setProperty("--i", idx);
       li.innerHTML = `${
         g.logo
           ? `<span class="g-ico"><img src="${g.logo}" alt="${g.name}" loading="lazy"></span>`
@@ -1354,9 +1503,10 @@ function openWork(work, fly = true) {
   if (work.faqs && work.faqs.length) {
     const wrap = document.createElement("div");
     wrap.className = "d-faqs";
-    work.faqs.forEach((f) => {
+    work.faqs.forEach((f, idx) => {
       const card = document.createElement("div");
       card.className = "d-faq";
+      card.style.setProperty("--i", idx);
       card.innerHTML = `<h4>${f.q}</h4><p>${f.a}</p>`;
       wrap.appendChild(card);
     });

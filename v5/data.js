@@ -11,7 +11,7 @@ export const PROFILE = {
   email: "islam.elmenshawy@gmail.com",
   emailHref: "mailto:islam.elmenshawy@gmail.com",
   linkedin: "https://linkedin.com/in/islam-elmenshawy",
-  cvHref: "../v2/cv/",
+  cvHref: "cv/",
   whatsappBase: "https://wa.me/201069452610",
   whatsappText:
     "أهلاً إسلام، عايز أحجز مكالمة ١٥ دقيقة بخصوص فريق مبيعات بالذكاء الاصطناعي.",
