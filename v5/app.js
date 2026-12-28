@@ -417,6 +417,8 @@ let laneMeshes = [];
 let laneMeta = [];
 let cloudMesh = null;
 let cloudMat = null;
+let portraitPlane = null;
+let portraitMat = null;
 
 async function waitFonts() {
   if (!document.fonts || !document.fonts.ready) return;
@@ -451,7 +453,7 @@ async function initScene() {
   const dummy = new THREE.Object3D();
   cloudMat = new THREE.ShaderMaterial({
     transparent: true,
-    depthWrite: true,
+    depthWrite: false,
     uniforms: {
       uAtlas: { value: atlasTex },
       uGrid: { value: GRID },
@@ -504,6 +506,8 @@ async function initScene() {
         vec2 q = abs(vLocal - 0.5) - vec2(0.5 - 0.14);
         float dist = length(max(q, 0.0)) - 0.14;
         float alpha = (1.0 - smoothstep(-0.02, 0.02, dist)) * vFade;
+        // zero mosaic occlusion at rest so the real photo is 100% crisp; burst vivid on scroll
+        alpha *= mix(smoothstep(0.04, 0.36, uMix), 1.0, vTunnel);
         if (alpha < 0.02) discard;
         vec3 tex = texture2D(uAtlas, vUv).rgb;
         // at rest (uMix=0): crisp, bright portrait with subtle micro-card mosaic texture
@@ -537,6 +541,54 @@ async function initScene() {
   planeGeo.setAttribute("aLum", new THREE.InstancedBufferAttribute(aLum, 1));
   planeGeo.setAttribute("aTunnel", new THREE.InstancedBufferAttribute(aTunnel, 1));
   fieldGroup.add(cloudMesh);
+
+  // High-res real photographic portrait plane (crystal clear at rest, dissolves into 3D mosaic on scroll)
+  const halfH = Math.tan(THREE.MathUtils.degToRad(FOV * 0.5)) * CAM_Z;
+  const pViewH = halfH * 1.66;
+  const pViewW = pViewH * (portraitImg.naturalWidth / portraitImg.naturalHeight || 0.8);
+  const pTex = new THREE.Texture(portraitImg);
+  pTex.minFilter = THREE.LinearFilter;
+  pTex.magFilter = THREE.LinearFilter;
+  pTex.needsUpdate = true;
+  portraitMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    uniforms: {
+      uTex: { value: pTex },
+      uMix: { value: 0 },
+      uSoft: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uTex;
+      uniform float uMix;
+      uniform float uSoft;
+      varying vec2 vUv;
+      void main() {
+        vec2 p = (vUv - vec2(0.5, 0.56)) * vec2(2.1, 1.85);
+        float mask = 1.0 - smoothstep(0.52, 0.94, length(p));
+        float bottomFade = smoothstep(0.0, 0.16, vUv.y);
+        float scrollFade = 1.0 - smoothstep(0.0, 0.42, uMix);
+        float a = mask * bottomFade * scrollFade;
+        if (a < 0.01) discard;
+        vec3 col = texture2D(uTex, vUv).rgb;
+        col = pow(col, vec3(0.95)) * 1.06;
+        col *= mix(1.0, 0.65, uSoft);
+        gl_FragColor = vec4(col, a);
+      }
+    `,
+  });
+  portraitPlane = new THREE.Mesh(new THREE.PlaneGeometry(pViewW, pViewH), portraitMat);
+  portraitPlane.position.set(0, 0.02 * pViewH, 0);
+  portraitPlane.renderOrder = 10;
+  fieldGroup.add(portraitPlane);
 
   // Build 11 featured lane cards along the center flight corridor
   const cardGeo = new THREE.PlaneGeometry(46, 34.5);
@@ -743,6 +795,11 @@ function tick(now) {
     cloudMat.uniforms.uMix.value = scrollMix;
     cloudMat.uniforms.uSoft.value +=
       ((viewState !== "closed" ? 1 : 0) - cloudMat.uniforms.uSoft.value) * (1 - Math.exp(-dt * 6));
+  }
+  if (portraitMat && portraitPlane) {
+    portraitMat.uniforms.uMix.value = scrollMix;
+    portraitMat.uniforms.uSoft.value = cloudMat ? cloudMat.uniforms.uSoft.value : 0;
+    portraitPlane.visible = scrollMix < 0.45;
   }
 
   // Toggle body states matching Vadim's CSS hooks
