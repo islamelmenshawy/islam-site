@@ -1734,6 +1734,16 @@ canvas.addEventListener("click", (e) => {
   }
 });
 
+function getStations() {
+  const stations = [0];
+  for (let i = 0; i < WORKS.length; i++) {
+    const zTarget = LANE_START_Z - i * LANE_STEP;
+    stations.push(CAM_Z - zTarget - 90);
+  }
+  stations.push(MAX_SCROLL);
+  return stations;
+}
+
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (mnav && !mnav.hidden) setMenu(false);
@@ -1743,10 +1753,16 @@ window.addEventListener("keydown", (e) => {
   if (viewState !== "closed") return;
   if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
     e.preventDefault();
-    targetScroll = clampScroll(targetScroll + LANE_STEP * 0.85);
+    const stations = getStations();
+    let next = stations.find((s) => s > targetScroll + 4);
+    if (next === undefined) next = MAX_SCROLL;
+    targetScroll = clampScroll(next);
   } else if (e.key === "ArrowUp" || e.key === "PageUp") {
     e.preventDefault();
-    targetScroll = clampScroll(targetScroll - LANE_STEP * 0.85);
+    const stations = getStations().slice().reverse();
+    let prev = stations.find((s) => s < targetScroll - 4);
+    if (prev === undefined) prev = 0;
+    targetScroll = clampScroll(prev);
   }
 });
 
