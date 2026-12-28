@@ -715,17 +715,10 @@ function samplePortrait(img) {
       const r = data[idx] / 255;
       const g = data[idx + 1] / 255;
       const b = data[idx + 2] / 255;
-      let lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-
-      // soft elliptical portrait mask so background falls away into pure #0a0a0b black
-      const nx = (x / (cols - 1) - 0.5) * 2;
-      const ny = (y / (rows - 1) - 0.44) * 2;
-      const dist = Math.sqrt(nx * nx * 1.15 + ny * ny * 0.92);
-      const mask = 1 - THREE.MathUtils.smoothstep(dist, 0.56, 0.96);
-
-      // crisp halftone tone with clean background cutoff
-      const tone = Math.pow(Math.max(0, lum), 0.78) * mask;
-      if (tone < 0.12) continue;
+      const alpha = data[idx + 3] / 255;
+      if (alpha < 0.25) continue;
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const tone = Math.pow(Math.max(0.15, lum), 0.78) * alpha;
 
       const px = (x / (cols - 1) - 0.5) * viewW;
       const py = -(y / (rows - 1) - 0.48) * viewH;
@@ -809,7 +802,7 @@ async function initScene() {
   const atlasTex = buildAtlas(loadedLogos);
   setLoad(0.4);
 
-  const portraitImg = await loadImage("assets/portrait-880.jpg");
+  const portraitImg = await loadImage("assets/portrait-cutout.png");
   setLoad(0.65);
 
   const portraitCells = samplePortrait(portraitImg);
@@ -916,9 +909,9 @@ async function initScene() {
   planeGeo.setAttribute("aTunnel", new THREE.InstancedBufferAttribute(aTunnel, 1));
   fieldGroup.add(cloudMesh);
 
-  // High-res real photographic portrait plane (crystal clear at rest, dissolves into 3D mosaic on scroll)
+  // Full background-removed portrait cutout (crystal clear & complete at rest, dissolves into 3D mosaic on scroll)
   const halfH = Math.tan(THREE.MathUtils.degToRad(FOV * 0.5)) * CAM_Z;
-  const pViewH = halfH * 1.66;
+  const pViewH = halfH * 1.92;
   const pViewW = pViewH * (portraitImg.naturalWidth / portraitImg.naturalHeight || 0.8);
   const pTex = new THREE.Texture(portraitImg);
   pTex.minFilter = THREE.LinearFilter;
@@ -946,21 +939,19 @@ async function initScene() {
       uniform float uSoft;
       varying vec2 vUv;
       void main() {
-        vec2 p = (vUv - vec2(0.5, 0.56)) * vec2(2.1, 1.85);
-        float mask = 1.0 - smoothstep(0.52, 0.94, length(p));
-        float bottomFade = smoothstep(0.0, 0.16, vUv.y);
+        vec4 tex = texture2D(uTex, vUv);
+        float bottomFade = smoothstep(0.0, 0.14, vUv.y);
         float scrollFade = 1.0 - smoothstep(0.0, 0.42, uMix);
-        float a = mask * bottomFade * scrollFade;
+        float a = tex.a * bottomFade * scrollFade;
         if (a < 0.01) discard;
-        vec3 col = texture2D(uTex, vUv).rgb;
-        col = pow(col, vec3(0.95)) * 1.06;
+        vec3 col = pow(tex.rgb, vec3(0.96)) * 1.05;
         col *= mix(1.0, 0.65, uSoft);
         gl_FragColor = vec4(col, a);
       }
     `,
   });
   portraitPlane = new THREE.Mesh(new THREE.PlaneGeometry(pViewW, pViewH), portraitMat);
-  portraitPlane.position.set(0, 0.02 * pViewH, 0);
+  portraitPlane.position.set(0, -0.02 * pViewH, 0);
   portraitPlane.renderOrder = 10;
   fieldGroup.add(portraitPlane);
 
@@ -1351,7 +1342,7 @@ function renderAnimatedVisual(work) {
   }
   if (work.id === "b2b-experience") {
     return `<div class="anim-stage anim-portrait">
-      <img class="p-hero-img" src="assets/portrait-520.jpg" alt="${work.title}">
+      <img class="p-hero-img" src="assets/portrait-cutout.png" alt="${work.title}">
       <div class="p-hud-badge"><b>+10 YRS</b><span>ERP · POS · E-COM</span></div>
     </div>`;
   }
