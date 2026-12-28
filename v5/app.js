@@ -1,6 +1,16 @@
 // Islam Elmenshawy — 3D Portrait Cosmos (faithful replica of Vadim Carazan's interactive experience)
 import * as THREE from "three";
 import { PROFILE, ABOUT, WORKS, AI_TOOLS, PLATFORMS, CERTS, BRAND_TILES } from "./data.js";
+import { UI, ABOUT_EN, localizeWork } from "./i18n.js";
+
+let currentLang = (() => {
+  try { return localStorage.getItem("islam_lang") === "en" ? "en" : "ar"; } catch { return "ar"; }
+})();
+let currentTheme = (() => {
+  try { return localStorage.getItem("islam_theme") === "light" ? "light" : "dark"; } catch { return "dark"; }
+})();
+let savedLogos = {};
+let activeWorkId = null;
 
 THREE.ColorManagement.enabled = false;
 
@@ -604,8 +614,9 @@ function drawWorkCardTexture(work, loadedLogos = {}) {
   // Draw bespoke illustration on the left side (x: 42..354)
   drawCardIllustration(ctx, work, loadedLogos);
 
-  // top badge pill (right-aligned for RTL)
-  ctx.direction = "rtl";
+  // top badge pill (right-aligned for RTL, left-aligned for LTR)
+  const isEn = currentLang === "en";
+  ctx.direction = isEn ? "ltr" : "rtl";
   ctx.font = "600 22px 'Cairo', sans-serif";
   const bw = ctx.measureText(badge).width + 40;
   ctx.fillStyle = "rgba(255,255,255,0.1)";
@@ -615,9 +626,9 @@ function drawWorkCardTexture(work, loadedLogos = {}) {
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.fillStyle = glow;
-  ctx.textAlign = "right";
+  ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(badge, w - 68, 69);
+  ctx.fillText(badge, w - 48 - bw / 2, 69);
 
   // large index numeral (top-left)
   ctx.direction = "ltr";
@@ -627,25 +638,30 @@ function drawWorkCardTexture(work, loadedLogos = {}) {
   ctx.textBaseline = "top";
   ctx.fillText(work.index, 48, 36);
 
-  // Right-side RTL text strictly inside x: 382..752 (maxWidth = 370) so it NEVER overlaps illustration
+  // Right-side text strictly inside x: 382..752 (maxWidth = 370) so it NEVER overlaps illustration
   ctx.fillStyle = glow;
-  roundRect(ctx, w - 120, 178, 72, 5, 3);
+  if (isEn) {
+    roundRect(ctx, 384, 178, 72, 5, 3);
+  } else {
+    roundRect(ctx, w - 120, 178, 72, 5, 3);
+  }
   ctx.fill();
 
-  ctx.direction = "rtl";
+  ctx.direction = isEn ? "ltr" : "rtl";
   ctx.fillStyle = ink;
-  ctx.textAlign = "right";
+  ctx.textAlign = isEn ? "left" : "right";
   ctx.textBaseline = "top";
+  const tx = isEn ? 384 : w - 48;
   ctx.font = "800 44px 'Cairo', sans-serif";
-  wrapText(ctx, work.title, w - 48, 200, 370, 58, 3);
+  wrapText(ctx, work.title, tx, 200, 370, 58, 3);
 
   ctx.font = "400 22px 'Cairo', sans-serif";
   ctx.fillStyle = "rgba(242,242,242,0.78)";
-  wrapText(ctx, work.summary, w - 48, 378, 370, 34, 3);
+  wrapText(ctx, work.summary, tx, 378, 370, 34, 3);
 
   ctx.font = "600 20px 'Cairo', sans-serif";
   ctx.fillStyle = glow;
-  ctx.fillText("اضغط لعرض التفاصيل ←", w - 48, h - 78);
+  ctx.fillText(UI[currentLang].cardHint, tx, h - 78);
 
   // Store PNG preview for glass drawer fallback
   try {
@@ -798,6 +814,7 @@ async function initScene() {
       } catch {}
     })
   );
+  savedLogos = loadedLogos;
   setLoad(0.28);
   const atlasTex = buildAtlas(loadedLogos);
   setLoad(0.4);
@@ -963,7 +980,8 @@ async function initScene() {
 
   // Build 11 featured lane cards along the center flight corridor
   const cardGeo = new THREE.PlaneGeometry(46, 34.5);
-  WORKS.forEach((work, i) => {
+  WORKS.forEach((rawWork, i) => {
+    const work = localizeWork(rawWork, currentLang);
     const tex = drawWorkCardTexture(work, loadedLogos);
     const mat = new THREE.MeshBasicMaterial({
       map: tex,
@@ -1223,7 +1241,7 @@ function tick(now) {
 
   const camZ = CAM_Z - currentScroll;
   const boxOffsetX =
-    viewState !== "closed" && innerWidth > 860 ? 20 : 0; // shift portrait/card left when RTL right drawer opens
+    viewState !== "closed" && innerWidth > 860 ? (currentLang === "en" ? -20 : 20) : 0;
   camera.position.x += (pointer.x * 11 + boxOffsetX - camera.position.x) * (1 - Math.exp(-dt * 5));
   camera.position.y += (pointer.y * 7 - camera.position.y) * (1 - Math.exp(-dt * 5));
   camera.position.z = camZ;
@@ -1271,11 +1289,11 @@ function tick(now) {
 
   if (bestIdx !== activeIndex && laneMeta[bestIdx]) {
     activeIndex = bestIdx;
-    const w = laneMeta[activeIndex].work;
+    const w = localizeWork(laneMeta[activeIndex].work, currentLang);
     $("#now-i").textContent = w.index;
     $("#now-t").textContent = w.title;
     $("#now-s").textContent = w.subtitle;
-    $("#seen").textContent = `${activeIndex + 1} من ${WORKS.length}`;
+    $("#seen").textContent = `${activeIndex + 1} ${UI[currentLang].of} ${WORKS.length}`;
   }
 
   // Raycast lane cards on hover while flying
@@ -1331,6 +1349,7 @@ function renderAnimatedVisual(work) {
   const imgTag = (src, alt = "") => `<img src="${src}" alt="${alt}" loading="lazy">`;
 
   if (work.id === "ai-sales-team") {
+    const t = UI[currentLang];
     return `<div class="anim-stage anim-pipeline" style="--g:${glow}">
       <svg viewBox="0 0 380 180" aria-hidden="true">
         <defs><filter id="gp"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -1348,14 +1367,15 @@ function renderAnimatedVisual(work) {
           <circle cx="106" cy="138" r="15" fill="#0f172a" stroke="${glow}" stroke-width="1.8"/><text x="106" y="142" text-anchor="middle" fill="#fff" font-size="11" font-family="Instrument Serif,serif">06</text>
         </g>
       </svg>
-      <div class="anim-badge">6 وكلاء شغالين مع بعض تلقائياً</div>
+      <div class="anim-badge">${t.badge6Agents}</div>
     </div>`;
   }
   if (work.id === "baytree") {
+    const t = UI[currentLang];
     return `<div class="anim-stage anim-chat" style="--g:${glow}">
       <div class="chat-mock">
-        <div class="bubble b-in">أهلاً! عايزة أعرف أسعار وطولات الإكستنشنز</div>
-        <div class="bubble b-bot">أهلاً بيكي ✨ عندنا كل الطولات — بتفضلي إنجليزي ولا عربي؟</div>
+        <div class="bubble b-in">${t.chatIn}</div>
+        <div class="bubble b-bot">${t.chatBot}</div>
         <div class="bubble b-typing"><span></span><span></span><span></span></div>
       </div>
       <div class="float-logos">
@@ -1397,10 +1417,11 @@ function renderAnimatedVisual(work) {
     </div>`;
   }
   if (work.id === "first-message-replies") {
+    const t = UI[currentLang];
     return `<div class="anim-stage anim-replies" style="--g:${glow}">
-      <div class="rep-card" style="--d:0s"><span class="rep-dot"></span><div><b>أول رسالة مخصّصة</b><small>مكتوبة لسياق العميل</small></div></div>
-      <div class="rep-card ok" style="--d:.35s"><span class="rep-dot">✓</span><div><b>رد ذكي على الاعتراض</b><small>مبني على بيانات منتجك</small></div></div>
-      <div class="rep-card" style="--d:.7s"><span class="rep-dot">AI</span><div><b>تحويل لحجز اجتماع</b><small>جاهز في البايبلاين</small></div></div>
+      <div class="rep-card" style="--d:0s"><span class="rep-dot"></span><div><b>${t.rep1T}</b><small>${t.rep1S}</small></div></div>
+      <div class="rep-card ok" style="--d:.35s"><span class="rep-dot">✓</span><div><b>${t.rep2T}</b><small>${t.rep2S}</small></div></div>
+      <div class="rep-card" style="--d:.7s"><span class="rep-dot">AI</span><div><b>${t.rep3T}</b><small>${t.rep3S}</small></div></div>
     </div>`;
   }
   if (work.id === "followup-pipeline") {
@@ -1449,11 +1470,12 @@ function renderAnimatedVisual(work) {
     </div>`;
   }
   if (work.id === "faq") {
+    const fc = UI[currentLang].faqChips;
     return `<div class="anim-stage anim-faq" style="--g:${glow}">
-      <div class="fq-card" style="--d:0s"><b>?</b><span>بيانات شركتك</span></div>
-      <div class="fq-card ans" style="--d:.3s"><b>✓</b><span>ردود تلقائية</span></div>
-      <div class="fq-card" style="--d:.6s"><b>?</b><span>خمسة أيام</span></div>
-      <div class="fq-card ans" style="--d:.9s"><b>✓</b><span>أي CRM</span></div>
+      <div class="fq-card" style="--d:0s"><b>?</b><span>${fc[0]}</span></div>
+      <div class="fq-card ans" style="--d:.3s"><b>✓</b><span>${fc[1]}</span></div>
+      <div class="fq-card" style="--d:.6s"><b>?</b><span>${fc[2]}</span></div>
+      <div class="fq-card ans" style="--d:.9s"><b>✓</b><span>${fc[3]}</span></div>
     </div>`;
   }
   if (work.id === "contact-call") {
@@ -1465,7 +1487,7 @@ function renderAnimatedVisual(work) {
           <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/>
           <circle class="timer-arc" cx="60" cy="60" r="48" fill="none" stroke="${glow}" stroke-width="6" stroke-linecap="round"/>
         </svg>
-        <div class="timer-txt"><b>15</b><span>دقيقة</span></div>
+        <div class="timer-txt"><b>15</b><span>${UI[currentLang].timerMin}</span></div>
       </div>
       <div class="float-logos">
         <span class="f-logo" style="--d:0s">${imgTag("assets/logos/whatsapp.svg", "WhatsApp")}</span>
@@ -1476,7 +1498,9 @@ function renderAnimatedVisual(work) {
   return workCardDataUrls[work.id] ? `<img src="${workCardDataUrls[work.id]}" alt="${work.title}">` : "";
 }
 
-function openWork(work, fly = true) {
+function openWork(rawWork, fly = true) {
+  const work = localizeWork(rawWork, currentLang);
+  activeWorkId = work.id;
   if (fly) {
     const idx = WORKS.findIndex((w) => w.id === work.id);
     if (idx >= 0) {
@@ -1523,7 +1547,7 @@ function openWork(work, fly = true) {
   if (work.built) {
     const d = document.createElement("div");
     d.className = "d-note";
-    d.innerHTML = `<strong>اتبني:</strong> ${work.built}`;
+    d.innerHTML = `<strong>${UI[currentLang].builtPrefix}</strong> ${work.built}`;
     detailsEl.appendChild(d);
   }
   if (work.note) {
@@ -1590,36 +1614,206 @@ function openWork(work, fly = true) {
   )}`;
 }
 
-// Populate Selected list
-const selList = $("#sel-list");
-WORKS.filter((w) => w.selected).forEach((w) => {
-  const li = document.createElement("li");
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "sel-item";
-  const thumbStyle = `background:linear-gradient(135deg,${w.accent.bg1},${w.accent.bg2});color:${w.accent.glow};`;
-  btn.innerHTML = `
-    <span class="thumb" style="${thumbStyle}">${
-    w.image ? `<img src="${w.image}" alt="" loading="lazy">` : w.index
-  }</span>
-    <span class="meta">
-      <span class="t">${w.title}</span>
-      <span class="k">${w.subtitle}</span>
-    </span>
-    <span class="n">${w.index}</span>
-  `;
-  btn.addEventListener("click", () => openWork(w, true));
-  li.appendChild(btn);
-  selList.appendChild(li);
-});
+// Populate Selected & About lists (re-called when language switches)
+function renderLists() {
+  const selList = $("#sel-list");
+  selList.innerHTML = "";
+  WORKS.filter((w) => w.selected).forEach((rawW) => {
+    const w = localizeWork(rawW, currentLang);
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sel-item";
+    const thumbStyle = `background:linear-gradient(135deg,${w.accent.bg1},${w.accent.bg2});color:${w.accent.glow};`;
+    btn.innerHTML = `
+      <span class="thumb" style="${thumbStyle}">${
+      w.image ? `<img src="${w.image}" alt="" loading="lazy">` : w.index
+    }</span>
+      <span class="meta">
+        <span class="t">${w.title}</span>
+        <span class="k">${w.subtitle}</span>
+      </span>
+      <span class="n">${w.index}</span>
+    `;
+    btn.addEventListener("click", () => openWork(rawW, true));
+    li.appendChild(btn);
+    selList.appendChild(li);
+  });
 
-// Populate About experience list
-const expList = $("#about-exp");
-ABOUT.facts.forEach((f) => {
-  const li = document.createElement("li");
-  li.innerHTML = `<span class="n">${f.num}</span><span>${f.text}</span>`;
-  expList.appendChild(li);
-});
+  const expList = $("#about-exp");
+  expList.innerHTML = "";
+  const facts = currentLang === "en" ? ABOUT_EN.facts : ABOUT.facts;
+  facts.forEach((f) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="n">${f.num}</span><span>${f.text}</span>`;
+    expList.appendChild(li);
+  });
+}
+
+function applyTheme(theme) {
+  currentTheme = theme === "light" ? "light" : "dark";
+  document.documentElement.dataset.theme = currentTheme;
+  try { localStorage.setItem("islam_theme", currentTheme); } catch {}
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", currentTheme === "light" ? "#f5f4f0" : "#0a0a0b");
+  const logo = $("#site-logo");
+  const logoSrc = logo ? logo.previousElementSibling : null;
+  if (logo) logo.src = currentTheme === "light" ? "assets/logo-navy.png" : "assets/logo-cream.png";
+  if (logoSrc && logoSrc.tagName === "SOURCE") {
+    logoSrc.srcset = currentTheme === "light" ? "assets/logo-navy.webp" : "assets/logo-cream.webp";
+  }
+  const icon = currentTheme === "light" ? "☾" : "☀";
+  const title = currentTheme === "light" ? UI[currentLang].themeDarkTitle : UI[currentLang].themeLightTitle;
+  ["#theme-toggle", "#theme-toggle-m"].forEach((s) => {
+    const b = $(s);
+    if (b) { b.textContent = icon; b.title = title; }
+  });
+}
+
+function applyLang(lang, redrawCards = true) {
+  currentLang = lang === "en" ? "en" : "ar";
+  try { localStorage.setItem("islam_lang", currentLang); } catch {}
+  const t = UI[currentLang];
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === "en" ? "ltr" : "rtl";
+  document.title = t.pageTitle;
+
+  const setText = (sel, val) => { const el = $(sel); if (el) el.textContent = val; };
+  setText("#bigname", t.name);
+  setText(".hero .lead", t.heroLead);
+  setText("#start span", t.explore);
+  setText("#back span", t.backToPortrait);
+  $("#back")?.setAttribute("aria-label", t.backToPortrait);
+  $("#back")?.setAttribute("title", t.backToPortrait);
+  setText("#selected-open", t.navSelected);
+  setText("#work-open", t.navWork);
+  setText("#about-open", t.navAbout);
+  setText("#contact-open", t.navContact);
+  setText("#menu-btn span", t.menuBtn);
+  setText(".topbar .col:nth-of-type(1) .k", t.kCurrent);
+  setText(".topbar .col:nth-of-type(1) .v", t.vCurrent);
+  setText(".topbar .col-place .k", t.kLocation);
+  const placeV = $(".topbar .col-place .v");
+  if (placeV) placeV.innerHTML = `${t.vLocation} (<time id="clock" class="clock"></time>)`;
+  setText(".topbar .col-nav .k", t.kNav);
+  const navA = $(".topbar .col-nav a[href='cv/']");
+  if (navA) navA.textContent = t.navCV;
+  setText(".social .k", t.kElsewhere);
+  const mBtns = document.querySelectorAll(".mnav-links button[data-go]");
+  mBtns.forEach((b) => {
+    const g = b.dataset.go;
+    if (g === "selected") b.textContent = t.navSelected;
+    if (g === "work") b.textContent = t.navWork;
+    if (g === "about") b.textContent = t.navAbout;
+    if (g === "contact") b.textContent = t.navContact;
+  });
+  setText(".mnav-links a", t.navCVFull);
+  setText(".mnav-lead", t.heroLead);
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const k = el.dataset.i18n;
+    if (t[k]) el.textContent = t[k];
+  });
+  updateClock();
+
+  // Drawer common labels
+  setText("#copy-toast", t.copied);
+  setText("#p-copy span", t.copyLink);
+  document.querySelectorAll("[data-close] span, [data-about-close] span").forEach((s) => (s.textContent = t.close));
+  setText(".v-project .p-cta-k", t.ctaK);
+  setText(".v-project .p-cta-t", t.ctaT);
+  setText(".v-project .p-cta-btn", t.ctaBtn);
+  setText(".v-project .p-cta-alt", t.whatsapp);
+  setText(".v-selected .src", t.selSrc);
+  setText("#selected-title", t.selTitle);
+  setText(".v-selected .body", t.selBody);
+  const sf = $(".sel-foot");
+  if (sf) sf.innerHTML = `${t.selOr} <button type="button" class="sel-all" id="sel-all-2">${t.selAll}</button>${t.selEnd}`;
+  $("#sel-all-2")?.addEventListener("click", () => {
+    closeBox();
+    targetScroll = clampScroll(CAM_Z - LANE_START_Z - 90);
+  });
+  setText(".v-about .src", t.aboutSrc);
+  setText("#about-title", t.aboutTitle);
+  setText(".v-about .body", t.aboutBody);
+  setText(".v-about .p-cta-k", t.aboutCtaK);
+  setText(".v-about .p-cta-t", t.aboutCtaT);
+  setText(".v-about .p-cta-btn", t.ctaBtn);
+  setText(".v-about .p-cta-alt", t.navCVFull);
+  const factLabels = document.querySelectorAll(".v-about .facts .label");
+  if (factLabels[0]) factLabels[0].textContent = t.aboutSelLabel;
+  if (factLabels[1]) factLabels[1].textContent = t.aboutToolsLabel;
+  if (factLabels[2]) factLabels[2].textContent = t.aboutDirectLabel;
+  if (factLabels[3]) factLabels[3].textContent = t.aboutMoreLabel;
+  setText('.v-about [data-work="ai-tools"]', t.aboutAiToolsBtn);
+  setText('.v-about [data-work="platforms"]', t.aboutPlatformsBtn);
+  setText('.v-about [data-work="certifications"]', t.aboutCertsBtn);
+  setText(".v-about [data-contact]", t.aboutBookBtn);
+
+  // Contact form labels
+  setText(".v-contact .src", t.contactSrc);
+  setText("#c-title", t.contactTitle);
+  setText("#cform .c-sub", t.contactSub);
+  const nameIn = $('#cform [name="name"]');
+  const contactIn = $('#cform [name="contact"]');
+  const companyIn = $('#cform [name="company"]');
+  const msgIn = $('#cform [name="message"]');
+  if (nameIn) { nameIn.placeholder = t.fNamePh; nameIn.previousElementSibling.textContent = t.fName; }
+  if (contactIn) { contactIn.placeholder = t.fContactPh; contactIn.previousElementSibling.textContent = t.fContact; }
+  if (companyIn) { companyIn.placeholder = t.fCompanyPh; companyIn.previousElementSibling.textContent = t.fCompany; }
+  if (msgIn) { msgIn.placeholder = t.fMsgPh; msgIn.previousElementSibling.textContent = t.fMsg; }
+  setText("#cform fieldset legend", t.fNeed);
+  document.querySelectorAll("#cform .chip span").forEach((sp, i) => {
+    if (t.fNeedOpts[i]) sp.textContent = t.fNeedOpts[i];
+  });
+  setText("#cform .c-send", t.fSubmit);
+  setText("#c-done .c-sub", t.doneBody);
+  setText("#c-wa-link", t.doneOpenWa);
+  setText("#c-done .p-cta-alt", t.doneBack);
+
+  ["#lang-toggle", "#lang-toggle-m"].forEach((s) => {
+    const b = $(s);
+    if (b) { b.textContent = t.langToggleLabel; b.title = t.langToggleTitle; }
+  });
+
+  renderLists();
+
+  // Update active flybar
+  if (laneMeta[activeIndex]) {
+    const cw = localizeWork(laneMeta[activeIndex].work, currentLang);
+    $("#now-i").textContent = cw.index;
+    $("#now-t").textContent = cw.title;
+    $("#now-s").textContent = cw.subtitle;
+    $("#seen").textContent = `${activeIndex + 1} ${t.of} ${WORKS.length}`;
+  }
+
+  // Redraw 3D lane card textures cleanly in the new language
+  if (redrawCards && laneMeshes.length) {
+    laneMeshes.forEach((m, i) => {
+      const lw = localizeWork(WORKS[i], currentLang);
+      const oldMap = m.material.map;
+      m.material.map = drawWorkCardTexture(lw, savedLogos);
+      m.material.needsUpdate = true;
+      if (oldMap && oldMap.dispose) oldMap.dispose();
+    });
+  }
+
+  // Refresh open project drawer if open
+  if (viewState === "project" && activeWorkId) {
+    const raw = WORKS.find((w) => w.id === activeWorkId);
+    if (raw) openWork(raw, false);
+  }
+  applyTheme(currentTheme);
+}
+
+["#lang-toggle", "#lang-toggle-m"].forEach((s) =>
+  $(s)?.addEventListener("click", () => applyLang(currentLang === "ar" ? "en" : "ar", true))
+);
+["#theme-toggle", "#theme-toggle-m"].forEach((s) =>
+  $(s)?.addEventListener("click", () => applyTheme(currentTheme === "dark" ? "light" : "dark"))
+);
+
+applyTheme(currentTheme);
+applyLang(currentLang, false);
 
 // Wire nav controls
 $("#home").addEventListener("click", (e) => {

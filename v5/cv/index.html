@@ -415,6 +415,40 @@
     .tl .draw { transform: scaleY(1); }
   }
 
+  html[data-theme="light"] {
+    --bg: #f5f4f0;
+    --surface: rgba(255, 255, 255, 0.88);
+    --surface-solid: #ffffff;
+    --ink: #111216;
+    --mute: rgba(17, 18, 22, 0.65);
+    --line: rgba(17, 18, 22, 0.12);
+    --accent: #087f94;
+  }
+  html[data-theme="light"] body {
+    background-image:
+      radial-gradient(ellipse 65% 45% at 15% 0%, rgba(8, 127, 148, 0.08), transparent 65%),
+      radial-gradient(ellipse 55% 40% at 88% 12%, rgba(0, 0, 0, 0.025), transparent 60%);
+  }
+  html[data-theme="light"] .topbar { background: rgba(245, 244, 240, 0.84); }
+  html[data-theme="light"] .summary-text,
+  html[data-theme="light"] .comp li,
+  html[data-theme="light"] .role li,
+  html[data-theme="light"] .cert li,
+  html[data-theme="light"] .lang { color: rgba(17, 18, 22, 0.84); }
+  html[data-theme="light"] .btn-primary,
+  html[data-theme="light"] .nav .print-pill { background: #111216; color: #fff; }
+  html[data-theme="light"] .btn-ghost,
+  html[data-theme="light"] .chip,
+  html[data-theme="light"] .stat { background: rgba(17, 18, 22, 0.04); }
+  html[data-theme="light"] .hero-photo { background: radial-gradient(circle at 50% 35%, rgba(8, 127, 148, 0.12), #eae7df 75%); border-color: var(--line); }
+  html[data-theme="light"] .mnav { background: rgba(248, 247, 244, 0.96); }
+  .pill-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 32px; padding: 0 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; color: var(--ink);
+    background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line);
+  }
+  html[data-theme="light"] .pill-btn { background: rgba(17, 18, 22, 0.05); }
   /* Clean print / PDF export */
   @media print {
     @page { margin: 12mm; }
@@ -447,7 +481,7 @@
     <a class="brand" href="../">
       <picture>
         <source type="image/webp" srcset="../assets/logo-cream.webp">
-        <img src="../assets/logo-cream.png" alt="Islam Elmenshawy" width="66" height="120">
+        <img id="cv-logo" src="../assets/logo-cream.png" alt="Islam Elmenshawy" width="66" height="120">
       </picture>
       <div class="brand-txt">
         <div class="nm">Islam Elmenshawy</div>
@@ -460,6 +494,7 @@
       <a href="../?open=about">مين أنا</a>
       <a href="../?open=contact">تواصل</a>
       <a href="./" aria-current="page">السيرة</a>
+      <button type="button" class="pill-btn" id="cv-theme-btn" aria-label="Toggle light/dark mode">☀</button>
       <span class="clock-pill"><time class="clock"></time></span>
       <button type="button" class="print-pill" onclick="window.print()">طباعة / PDF</button>
     </nav>
@@ -474,6 +509,7 @@
     <a href="../?open=contact">تواصل</a>
     <a href="./" aria-current="page">السيرة الذاتية</a>
     <button type="button" onclick="window.print()">طباعة / PDF</button>
+    <button type="button" id="cv-theme-btn-m">☀ الوضع الفاتح / الداكن</button>
   </div>
 </header>
 
@@ -729,6 +765,24 @@
 <script>
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var curTheme = 'dark';
+  try { curTheme = localStorage.getItem('islam_theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
+  function applyCvTheme(t) {
+    curTheme = t === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = curTheme;
+    try { localStorage.setItem('islam_theme', curTheme); } catch (e) {}
+    var logo = document.getElementById('cv-logo');
+    if (logo) logo.src = curTheme === 'light' ? '../assets/logo-navy.png' : '../assets/logo-cream.png';
+    var src = logo ? logo.previousElementSibling : null;
+    if (src && src.tagName === 'SOURCE') src.srcset = curTheme === 'light' ? '../assets/logo-navy.webp' : '../assets/logo-cream.webp';
+    var b = document.getElementById('cv-theme-btn');
+    if (b) b.textContent = curTheme === 'light' ? '☾' : '☀';
+  }
+  applyCvTheme(curTheme);
+  ['cv-theme-btn', 'cv-theme-btn-m'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', function(){ applyCvTheme(curTheme === 'dark' ? 'light' : 'dark'); });
+  });
   function updateClock(){
     var t = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date());
     document.querySelectorAll('.clock').forEach(function(el){ el.textContent = t; });

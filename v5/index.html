@@ -57,7 +57,7 @@
   <a class="mark" href="#" id="home" aria-label="إسلام المنشاوي، الرئيسية">
     <picture>
       <source type="image/webp" srcset="assets/logo-cream.webp">
-      <img class="logo" src="assets/logo-cream.png" alt="إسلام المنشاوي" width="66" height="120">
+      <img class="logo" id="site-logo" src="assets/logo-cream.png" alt="إسلام المنشاوي" width="66" height="120">
     </picture>
   </a>
   <div class="col col-go" data-go="about" title="مين أنا">
@@ -78,6 +78,10 @@
       <a href="cv/">السيرة</a>
     </span>
   </div>
+  <div class="ctrl-pills">
+    <button type="button" class="pill-btn" id="lang-toggle" title="Switch to English" aria-label="تغيير اللغة">EN</button>
+    <button type="button" class="pill-btn" id="theme-toggle" title="الوضع الفاتح" aria-label="تبديل الوضع الفاتح والداكن">☀</button>
+  </div>
   <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mnav">
     <span>القائمة</span><i aria-hidden="true"></i>
   </button>
@@ -94,8 +98,12 @@
   </nav>
   <p class="mnav-lead">أنا إسلام المنشاوي. ببيع برمجيات B2B من أكتر من 10 سنين — ERP وPOS ومتاجر إلكترونية — ودلوقتي ببني فرق مبيعات بالذكاء الاصطناعي جوّه الشركات، وبسلّمها شغّالة بنفسي.</p>
   <div class="mnav-facts">
-    <div><span class="k">حالياً:</span><span class="v">باني فرق مبيعات AI · B2B</span></div>
-    <div><span class="k">الموقع:</span><span class="v">مصر والخليج (<time class="clock"></time>)</span></div>
+    <div><span class="k" data-i18n="kCurrent">حالياً:</span><span class="v" data-i18n="vCurrentShort">باني فرق مبيعات AI · B2B</span></div>
+    <div><span class="k" data-i18n="kLocation">الموقع:</span><span class="v"><span data-i18n="vLocation">مصر والخليج</span> (<time class="clock"></time>)</span></div>
+  </div>
+  <div class="mnav-ctrl">
+    <button type="button" class="pill-btn" id="lang-toggle-m" aria-label="تغيير اللغة">EN</button>
+    <button type="button" class="pill-btn" id="theme-toggle-m" aria-label="تبديل الوضع الفاتح والداكن">☀</button>
   </div>
 </div>
 

@@ -5,12 +5,112 @@
   --mute: rgba(242, 242, 242, 0.65);
   --line: rgba(255, 255, 255, 0.12);
   --accent: #2fd4e4;
+  --drawer-bg: rgba(20, 20, 22, 0.68);
+  --card-bg: rgba(255, 255, 255, 0.045);
+  --pill-bg: rgba(255, 255, 255, 0.07);
+  --btn-bg: #fff;
+  --btn-ink: #000;
+  --fade-rgb: 10, 10, 11;
+  --sig-ink: rgba(242, 242, 242, 0.9);
   --serif: "Cairo", -apple-system, "Segoe UI", sans-serif;
   --latin-serif: "Instrument Serif", Georgia, serif;
   --sans: "Cairo", -apple-system, "Segoe UI", sans-serif;
   --pad: clamp(16px, 2vw, 32px);
   --box-open: clamp(440px, 40vw, 720px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="light"] {
+  --bg: #f5f4f0;
+  --ink: #111216;
+  --mute: rgba(17, 18, 22, 0.64);
+  --line: rgba(17, 18, 22, 0.13);
+  --accent: #087f94;
+  --drawer-bg: rgba(255, 255, 255, 0.84);
+  --card-bg: rgba(17, 18, 22, 0.04);
+  --pill-bg: rgba(17, 18, 22, 0.06);
+  --btn-bg: #111216;
+  --btn-ink: #f5f4f0;
+  --fade-rgb: 245, 244, 240;
+  --sig-ink: rgba(17, 18, 22, 0.32);
+}
+
+/* Light mode surface overrides */
+html[data-theme="light"] body::before {
+  background: linear-gradient(rgba(245, 244, 240, 0.92), rgba(245, 244, 240, 0.55) 45%, rgba(245, 244, 240, 0));
+}
+html[data-theme="light"] body::after {
+  background: linear-gradient(rgba(245, 244, 240, 0), rgba(245, 244, 240, 0.68) 50%, rgba(245, 244, 240, 0.95));
+}
+html[data-theme="light"] .lead {
+  color: rgba(17, 18, 22, 0.86);
+  text-shadow: 0 0 18px rgba(245, 244, 240, 0.95);
+}
+html[data-theme="light"] .bigname { text-shadow: 0 6px 28px rgba(255, 255, 255, 0.7); }
+html[data-theme="light"] .start { background: rgba(255, 255, 255, 0.6); border-color: rgba(17, 18, 22, 0.25); }
+html[data-theme="light"] .start i { border-color: rgba(17, 18, 22, 0.25); }
+html[data-theme="light"] .start:hover i { background: #111216; color: #fff; border-color: #111216; }
+html[data-theme="light"] .box { background: var(--drawer-bg); border-color: var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.14); }
+html[data-theme="light"] .desc, html[data-theme="light"] .body, html[data-theme="light"] .d-list span.tx, html[data-theme="light"] .d-faq p, html[data-theme="light"] .exp-list li, html[data-theme="light"] .c-sub { color: rgba(17, 18, 22, 0.78); }
+html[data-theme="light"] .p-visual.anim-host { background: radial-gradient(circle at 50% 0%, rgba(8, 127, 148, 0.12), rgba(236, 234, 228, 0.95) 75%); border-color: var(--line); }
+html[data-theme="light"] .anim-portrait { background: radial-gradient(circle at 50% 40%, rgba(8, 127, 148, 0.14), rgba(235, 233, 226, 0.95) 75%); }
+html[data-theme="light"] .d-grid li, html[data-theme="light"] .d-faq, html[data-theme="light"] .fq-card, html[data-theme="light"] .rep-card, html[data-theme="light"] .f-step, html[data-theme="light"] .w-tile, html[data-theme="light"] .f-logo, html[data-theme="light"] .kb-col { background: rgba(17, 18, 22, 0.045); border-color: var(--line); }
+html[data-theme="light"] .p-cta { background: rgba(17, 18, 22, 0.04); border-color: var(--line); }
+html[data-theme="light"] .p-cta-btn, html[data-theme="light"] .link, html[data-theme="light"] #back, html[data-theme="light"] .copy-link.done, html[data-theme="light"] .chip input:checked + span { background: #111216; color: #fff; border-color: #111216; }
+html[data-theme="light"] #back span { color: #fff; }
+html[data-theme="light"] .back-link { background: rgba(17, 18, 22, 0.05); border-color: var(--line); }
+html[data-theme="light"] .field input, html[data-theme="light"] .field textarea { background: rgba(255, 255, 255, 0.85); color: #111216; }
+html[data-theme="light"] .field input::placeholder, html[data-theme="light"] .field textarea::placeholder { color: rgba(17, 18, 22, 0.42); }
+html[data-theme="light"] .chip span { background: rgba(17, 18, 22, 0.04); color: rgba(17, 18, 22, 0.84); }
+html[data-theme="light"] .mnav { background: rgba(248, 247, 244, 0.94); border-color: var(--line); }
+html[data-theme="light"] .mnav-lead { color: rgba(17, 18, 22, 0.82); }
+html[data-theme="light"] .hud { background: rgba(255, 255, 255, 0.9); color: #111216; border-color: var(--line); }
+html[data-theme="light"] .copy-toast { background: #111216; color: #fff; }
+html[data-theme="light"] .loader { background: var(--bg); }
+html[data-theme="light"] .loader b::after { background: #111216; }
+html[data-theme="light"] .sig { color: var(--sig-ink); }
+html[data-theme="light"] .bubble.b-in { background: rgba(17, 18, 22, 0.08); }
+html[data-theme="light"] .p-hud-badge { background: rgba(255, 255, 255, 0.86); border-color: var(--line); }
+html[data-theme="light"] .o-logo { background: rgba(255, 255, 255, 0.92); border-color: var(--line); }
+
+/* Toggle pills (AR/EN & Light/Dark) */
+.ctrl-pills { display: flex; align-items: center; gap: 6px; flex: none; }
+.mnav-ctrl { display: flex; align-items: center; gap: 8px; padding-top: 8px; }
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--pill-bg);
+  border: 1px solid var(--line);
+  transition: transform 0.18s ease, background 0.2s ease;
+}
+.pill-btn:hover { transform: scale(1.06); }
+
+/* LTR mirror for drawer & flybar when language is English */
+html[dir="ltr"] .box { right: auto; left: var(--pad); transform: translateX(-40px); }
+html[dir="ltr"] .box[data-view="project"],
+html[dir="ltr"] .box[data-view="about"],
+html[dir="ltr"] .box[data-view="contact"],
+html[dir="ltr"] .box[data-view="selected"] { transform: none; }
+html[dir="ltr"] .v-acts { margin-right: 0; margin-left: auto; }
+html[dir="ltr"] .now { text-align: left; }
+html[dir="ltr"] .social { left: auto; right: var(--pad); align-items: flex-end; }
+html[dir="ltr"] .sel-item { text-align: left; }
+html[dir="ltr"] .sel-item .n { margin-right: 0; margin-left: auto; }
+html[dir="ltr"] .d-grid strong { text-align: left; }
+html[dir="ltr"] .mnav-links button, html[dir="ltr"] .mnav-links a { text-align: left; }
+html[dir="ltr"] .col-nav button, html[dir="ltr"] .col-nav a, html[dir="ltr"] .social a { background-position: 0 100%; }
+html[dir="ltr"] .v-project .ic-back { transform: rotate(180deg); }
+@media (max-width: 860px) {
+  .ctrl-pills { display: none; }
+  html[dir="ltr"] .box { left: var(--pad); right: var(--pad); transform: translateY(40px); }
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
