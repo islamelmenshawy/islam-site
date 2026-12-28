@@ -867,6 +867,12 @@ let portraitPlane = null;
 let portraitMat = null;
 let portraitRim = null;
 let portraitRimMat = null;
+let coreGroup = null;
+let coreInner = null;
+let coreShell = null;
+let coreRing1 = null;
+let coreRing2 = null;
+let coreMats = [];
 
 async function waitFonts() {
   if (!document.fonts || !document.fonts.ready) return;
@@ -918,6 +924,7 @@ async function initScene() {
       uGrid: { value: GRID },
       uMix: { value: 0 },
       uSoft: { value: 0 },
+      uProgress: { value: 0 },
     },
     vertexShader: /* glsl */ `
       attribute float aTile;
@@ -926,6 +933,7 @@ async function initScene() {
       attribute float aTunnel;
       uniform float uGrid;
       uniform float uMix;
+      uniform float uProgress;
       varying vec2 vUv;
       varying vec2 vLocal;
       varying vec3 vTint;
@@ -934,16 +942,23 @@ async function initScene() {
       varying float vTunnel;
       varying float vIsSide;
       varying float vShade;
+      varying float vNearBlur;
+      varying float vBias;
       void main() {
-        vec4 mv = viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
+        vec4 wp = instanceMatrix * vec4(position, 1.0);
+        float expand = 1.0 + uProgress * uProgress * 1.55 * aTunnel;
+        wp.xy *= expand;
+        vec4 mv = viewMatrix * modelMatrix * wp;
         float d = -mv.z;
         float s = length(instanceMatrix[1].xyz);
         vFade = smoothstep(s * 0.9, s * 2.8, d) * (1.0 - smoothstep(420.0, 980.0, d));
         // tunnel cards fade in cleanly once you start scrolling away from portrait
         vFade *= mix(1.0, smoothstep(0.08, 0.48, uMix), aTunnel);
+        vNearBlur = 1.0 - smoothstep(16.0, 110.0, d);
+        vBias = vNearBlur * 4.8;
         float gx = mod(aTile, uGrid);
         float gy = floor(aTile / uGrid);
-        vec2 pad = vec2(0.02);
+        vec2 pad = vec2(0.02 + vNearBlur * 0.04);
         vec2 inset = mix(pad, 1.0 - pad, uv);
         vUv = vec2((gx + inset.x) / uGrid, 1.0 - (gy + 1.0 - inset.y) / uGrid);
         vLocal = uv;
@@ -968,15 +983,18 @@ async function initScene() {
       varying float vTunnel;
       varying float vIsSide;
       varying float vShade;
+      varying float vNearBlur;
+      varying float vBias;
       void main() {
         vec2 q = abs(vLocal - 0.5) - vec2(0.5 - 0.14);
         float dist = length(max(q, 0.0)) - 0.14;
-        float roundMask = mix(1.0 - smoothstep(-0.02, 0.02, dist), 1.0, vIsSide);
-        float alpha = roundMask * vFade;
+        float feather = 0.02 + vNearBlur * 0.18;
+        float roundMask = mix(1.0 - smoothstep(-feather, feather, dist), 1.0, vIsSide);
+        float alpha = roundMask * vFade * (1.0 - vNearBlur * 0.35);
         // zero mosaic occlusion at rest so the real photo is 100% crisp; burst vivid on scroll
         alpha *= mix(smoothstep(0.04, 0.36, uMix), 1.0, vTunnel);
         if (alpha < 0.02) discard;
-        vec3 tex = texture2D(uAtlas, vUv).rgb;
+        vec3 tex = texture2D(uAtlas, vUv, vBias).rgb;
         // at rest (uMix=0): crisp, bright portrait with subtle micro-card mosaic texture
         vec3 texMod = mix(vec3(1.0), tex * 1.35, 0.38);
         vec3 portraitCol = vTint * texMod * (0.55 + 0.65 * vLum);
@@ -1144,6 +1162,57 @@ async function initScene() {
     laneMeta.push({ work, mesh, z });
   });
   updateLaneLayout();
+
+  // Glowing 3D core ("النواة") at the deep center end of the tunnel
+  const coreAccent = currentTheme === "light" ? 0x087f94 : 0x2fd4e4;
+  coreGroup = new THREE.Group();
+  coreGroup.position.set(0, 0, LANE_START_Z - (WORKS.length - 1) * LANE_STEP - 95);
+  coreGroup.visible = false;
+
+  const coreInnerMat = new THREE.MeshBasicMaterial({
+    color: coreAccent,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  coreInner = new THREE.Mesh(new THREE.IcosahedronGeometry(11, 2), coreInnerMat);
+
+  const coreShellMat = new THREE.MeshBasicMaterial({
+    color: coreAccent,
+    wireframe: true,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  coreShell = new THREE.Mesh(new THREE.IcosahedronGeometry(20, 1), coreShellMat);
+
+  const coreRing1Mat = new THREE.MeshBasicMaterial({
+    color: coreAccent,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  coreRing1 = new THREE.Mesh(new THREE.TorusGeometry(29, 0.28, 12, 72), coreRing1Mat);
+  coreRing1.rotation.x = Math.PI * 0.38;
+
+  const coreRing2Mat = new THREE.MeshBasicMaterial({
+    color: coreAccent,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  coreRing2 = new THREE.Mesh(new THREE.TorusGeometry(37, 0.2, 12, 72), coreRing2Mat);
+  coreRing2.rotation.x = -Math.PI * 0.32;
+  coreRing2.rotation.y = Math.PI * 0.22;
+
+  coreMats = [
+    { mat: coreInnerMat, maxOp: 0.42 },
+    { mat: coreShellMat, maxOp: 0.38 },
+    { mat: coreRing1Mat, maxOp: 0.5 },
+    { mat: coreRing2Mat, maxOp: 0.36 },
+  ];
+  coreGroup.add(coreInner, coreShell, coreRing1, coreRing2);
+  fieldGroup.add(coreGroup);
 
   setLoad(1);
   setTimeout(() => {
@@ -1392,10 +1461,13 @@ function tick(now) {
   camera.position.z = camZ;
   camera.lookAt(boxOffsetX * 0.45, 0, camZ - 140);
 
-  // Portrait breakup factor
+  // Portrait breakup factor & tunnel progress toward the 3D core
   const scrollMix = THREE.MathUtils.clamp((currentScroll - 14) / 110, 0, 1);
+  const progress = THREE.MathUtils.clamp(currentScroll / MAX_SCROLL, 0, 1);
+  const expand = 1 + progress * progress * 1.55;
   if (cloudMat) {
     cloudMat.uniforms.uMix.value = scrollMix;
+    cloudMat.uniforms.uProgress.value = progress;
     cloudMat.uniforms.uSoft.value +=
       ((viewState !== "closed" ? 1 : 0) - cloudMat.uniforms.uSoft.value) * (1 - Math.exp(-dt * 6));
   }
@@ -1416,10 +1488,29 @@ function tick(now) {
     }
   }
   if (networkMat && networkLines) {
-    const baseOp = currentTheme === "light" ? 0.24 : 0.28;
+    const baseOp = currentTheme === "light" ? 0.10 : 0.11;
     const soft = cloudMat ? cloudMat.uniforms.uSoft.value : 0;
-    networkMat.opacity = THREE.MathUtils.smoothstep(scrollMix, 0.1, 0.52) * baseOp * (1 - soft * 0.55);
-    networkLines.visible = networkMat.opacity > 0.01;
+    const coreFade = 1 - THREE.MathUtils.smoothstep(progress, 0.72, 1.0) * 0.65;
+    networkMat.opacity = THREE.MathUtils.smoothstep(scrollMix, 0.1, 0.52) * baseOp * coreFade * (1 - soft * 0.55);
+    networkLines.scale.set(expand, expand, 1);
+    networkLines.visible = networkMat.opacity > 0.005;
+  }
+  if (coreGroup) {
+    const coreVis = THREE.MathUtils.smoothstep(progress, 0.62, 0.96);
+    coreGroup.visible = coreVis > 0.01;
+    if (coreGroup.visible) {
+      const soft = cloudMat ? cloudMat.uniforms.uSoft.value : 0;
+      const pulse = 1 + Math.sin(now * 0.002) * 0.05;
+      coreGroup.scale.setScalar(pulse * (0.8 + coreVis * 0.2));
+      coreMats.forEach((c) => {
+        c.mat.opacity = coreVis * c.maxOp * (1 - soft * 0.45);
+      });
+      coreInner.rotation.y = now * 0.0004;
+      coreShell.rotation.y = -now * 0.00035;
+      coreShell.rotation.x = now * 0.0002;
+      coreRing1.rotation.z = now * 0.0005;
+      coreRing2.rotation.z = -now * 0.0004;
+    }
   }
 
   // Toggle body states matching Vadim's CSS hooks
@@ -1855,6 +1946,10 @@ function applyTheme(theme) {
   }
   if (portraitRimMat) {
     portraitRimMat.uniforms.uColor.value.setHex(currentTheme === "light" ? 0x087f94 : 0x2fd4e4);
+  }
+  if (coreMats.length) {
+    const hex = currentTheme === "light" ? 0x087f94 : 0x2fd4e4;
+    coreMats.forEach((c) => c.mat.color.setHex(hex));
   }
 }
 
