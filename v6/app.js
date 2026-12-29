@@ -931,18 +931,18 @@ function samplePortrait(img) {
 
 function buildTunnelCells(count) {
   const arr = [];
-  const zStart = -90;
-  const zSpan = Math.abs(CORE_Z) + 260;
+  const zStart = LANE_START_Z - 10;
+  const zSpan = Math.abs(CORE_Z) + 160;
   for (let i = 0; i < count; i++) {
     const angle = rand() * Math.PI * 2;
-    const radius = 58 + rand() * 145;
-    // Uniform depth along the full corridor so icons stay dense past the very last card
-    const z = zStart - (i / count) * zSpan - (rand() - 0.5) * 32;
+    const radius = 22 + rand() * 16;
+    // Uniform depth strictly behind station 001 and well inside the octagonal ring
+    const z = zStart - (i / count) * zSpan - (rand() - 0.5) * 20;
     arr.push({
       x: Math.cos(angle) * radius,
-      y: Math.sin(angle) * radius * 0.72,
+      y: Math.sin(angle) * radius * 0.88,
       z,
-      s: 4.5 + rand() * 9.5,
+      s: 3.0 + rand() * 3.6,
       r: 0.9,
       g: 0.9,
       b: 0.95,
@@ -956,7 +956,7 @@ function buildTunnelCells(count) {
 
 function buildTunnelLinks(nodes) {
   const positions = [];
-  const maxDist = 112;
+  const maxDist = 56;
   const maxDistSq = maxDist * maxDist;
   for (let i = 0; i < nodes.length; i++) {
     const a = nodes[i];
@@ -1157,8 +1157,8 @@ async function initScene() {
     transparent: true,
     depthWrite: false,
     uniforms: { uAtlas: { value: atlasTex }, uGrid: { value: GRID }, uMix: { value: 0 }, uSoft: { value: 0 }, uProgress: { value: 0 } },
-    vertexShader: `attribute float aTile; attribute vec3 aTint; attribute float aLum; attribute float aTunnel; uniform float uGrid; uniform float uMix; uniform float uProgress; varying vec2 vUv; varying vec2 vLocal; varying vec3 vTint; varying float vLum; varying float vFade; varying float vTunnel; varying float vIsSide; varying float vShade; varying float vNearBlur; varying float vBias; void main() { vec4 wp = instanceMatrix * vec4(position, 1.0); float expand = 1.0 + uProgress * uProgress * 1.55 * aTunnel; wp.xy *= expand; vec4 mv = viewMatrix * modelMatrix * wp; float d = -mv.z; float s = length(instanceMatrix[1].xyz); vFade = smoothstep(s * 0.9, s * 2.8, d) * (1.0 - smoothstep(420.0, 980.0, d)); vFade *= mix(1.0, smoothstep(0.08, 0.48, uMix), aTunnel); vNearBlur = 1.0 - smoothstep(16.0, 110.0, d); vBias = vNearBlur * 4.8; float gx = mod(aTile, uGrid); float gy = floor(aTile / uGrid); vec2 pad = vec2(0.02 + vNearBlur * 0.04); vec2 inset = mix(pad, 1.0 - pad, uv); vUv = vec2((gx + inset.x) / uGrid, 1.0 - (gy + 1.0 - inset.y) / uGrid); vLocal = uv; vTint = aTint; vLum = aLum; vTunnel = aTunnel; vIsSide = abs(normal.z) < 0.5 ? 1.0 : 0.0; vec3 nrm = normalize(mat3(modelMatrix * instanceMatrix) * normal); vShade = 0.65 + 0.35 * max(dot(nrm, normalize(vec3(0.4, 0.7, 1.0))), 0.0); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform sampler2D uAtlas; uniform float uMix; uniform float uSoft; varying vec2 vUv; varying vec2 vLocal; varying vec3 vTint; varying float vLum; varying float vFade; varying float vTunnel; varying float vIsSide; varying float vShade; varying float vNearBlur; varying float vBias; void main() { vec2 q = abs(vLocal - 0.5) - vec2(0.5 - 0.14); float dist = length(max(q, 0.0)) - 0.14; float feather = 0.02 + vNearBlur * 0.18; float roundMask = mix(1.0 - smoothstep(-feather, feather, dist), 1.0, vIsSide); float alpha = roundMask * vFade * (1.0 - vNearBlur * 0.35); alpha *= mix(smoothstep(0.04, 0.36, uMix), 1.0, vTunnel); if (alpha < 0.02) discard; vec3 tex = texture2D(uAtlas, vUv, vBias).rgb; vec3 texMod = mix(vec3(1.0), tex * 1.35, 0.38); vec3 portraitCol = vTint * texMod * (0.55 + 0.65 * vLum); vec3 faceCol = mix(portraitCol, tex * 0.96, clamp(uMix * 1.45 + vTunnel, 0.0, 1.0)); vec3 sideCol = mix(faceCol * 0.55, vec3(0.18, 0.83, 0.89), 0.32) * vShade; vec3 col = mix(faceCol * (0.82 + 0.18 * vShade), sideCol, vIsSide); col *= mix(1.0, 0.42, uSoft); gl_FragColor = vec4(col, alpha); }`,
+    vertexShader: `attribute float aTile; attribute vec3 aTint; attribute float aLum; attribute float aTunnel; uniform float uGrid; uniform float uMix; uniform float uProgress; varying vec2 vUv; varying vec2 vLocal; varying vec3 vTint; varying float vLum; varying float vFade; varying float vTunnel; varying float vIsSide; varying float vShade; varying float vNearBlur; varying float vBias; void main() { vec4 wp = instanceMatrix * vec4(position, 1.0); float expand = 1.0 + uProgress * uProgress * 0.434 * aTunnel; wp.xy *= expand; vec4 mv = viewMatrix * modelMatrix * wp; float d = -mv.z; float s = length(instanceMatrix[1].xyz); float nearFade = mix(smoothstep(s * 0.9, s * 2.8, d), smoothstep(125.0, 195.0, d), aTunnel); vFade = nearFade * (1.0 - smoothstep(420.0, 980.0, d)); vFade *= mix(1.0, smoothstep(0.08, 0.48, uMix), aTunnel); vNearBlur = 1.0 - smoothstep(16.0, 110.0, d); vBias = vNearBlur * 4.8; float gx = mod(aTile, uGrid); float gy = floor(aTile / uGrid); vec2 pad = vec2(0.02 + vNearBlur * 0.04); vec2 inset = mix(pad, 1.0 - pad, uv); vUv = vec2((gx + inset.x) / uGrid, 1.0 - (gy + 1.0 - inset.y) / uGrid); vLocal = uv; vTint = aTint; vLum = aLum; vTunnel = aTunnel; vIsSide = abs(normal.z) < 0.5 ? 1.0 : 0.0; vec3 nrm = normalize(mat3(modelMatrix * instanceMatrix) * normal); vShade = 0.65 + 0.35 * max(dot(nrm, normalize(vec3(0.4, 0.7, 1.0))), 0.0); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform sampler2D uAtlas; uniform float uMix; uniform float uSoft; uniform float uProgress; varying vec2 vUv; varying vec2 vLocal; varying vec3 vTint; varying float vLum; varying float vFade; varying float vTunnel; varying float vIsSide; varying float vShade; varying float vNearBlur; varying float vBias; void main() { vec2 q = abs(vLocal - 0.5) - vec2(0.5 - 0.14); float dist = length(max(q, 0.0)) - 0.14; float feather = 0.02 + vNearBlur * 0.18; float roundMask = mix(1.0 - smoothstep(-feather, feather, dist), 1.0, vIsSide); float alpha = roundMask * vFade * (1.0 - vNearBlur * 0.35); float portraitFadeOut = 1.0 - smoothstep(0.03, 0.11, uProgress); alpha *= mix(smoothstep(0.04, 0.36, uMix) * portraitFadeOut, 1.0, vTunnel); if (alpha < 0.02) discard; vec3 tex = texture2D(uAtlas, vUv, vBias).rgb; vec3 texMod = mix(vec3(1.0), tex * 1.35, 0.38); vec3 portraitCol = vTint * texMod * (0.55 + 0.65 * vLum); vec3 faceCol = mix(portraitCol, tex * 0.96, clamp(uMix * 1.45 + vTunnel, 0.0, 1.0)); vec3 sideCol = mix(faceCol * 0.55, vec3(0.18, 0.83, 0.89), 0.32) * vShade; vec3 col = mix(faceCol * (0.82 + 0.18 * vShade), sideCol, vIsSide); col *= mix(1.0, 0.42, uSoft); gl_FragColor = vec4(col, alpha); }`,
   })
   cloudMesh = new THREE.InstancedMesh(planeGeo, cloudMat, count);
   for (let i = 0; i < count; i++) {
@@ -1656,7 +1656,8 @@ function tick(now) {
     const soft = cloudMat ? cloudMat.uniforms.uSoft.value : 0;
     const coreFade = 1 - THREE.MathUtils.smoothstep(progress, 0.72, 1.0) * 0.65;
     networkMat.opacity = THREE.MathUtils.smoothstep(scrollMix, 0.1, 0.52) * baseOp * coreFade * (1 - soft * 0.55);
-    networkLines.scale.set(expand, expand, 1);
+    const gateScale = 1 + (expand - 1) * 0.28;
+    networkLines.scale.set(gateScale, gateScale, 1);
     networkLines.visible = networkMat.opacity > 0.005;
   }
   if (coreGroup) {
