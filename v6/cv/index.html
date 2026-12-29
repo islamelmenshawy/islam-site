@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head><script>(function(){
+  var r=document.documentElement;
+  try {
+    var st = localStorage.getItem("islam_theme");
+    if (!st) st = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    r.dataset.theme = st;
+    var sl = localStorage.getItem("islam_lang");
+    if (!sl) {
+      var nav = navigator.languages && navigator.languages.length ? navigator.languages[0] : (navigator.language || "ar");
+      sl = nav.toLowerCase().startsWith("ar") ? "ar" : "en";
+    }
+    r.lang = sl;
+    r.dir = sl === "en" ? "ltr" : "rtl";
+  } catch(e){}
+})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Islam Elmenshawy — CV | AI Sales Systems Architect</title>
+<meta name="description" content="Islam Elmenshawy, AI Sales Systems Architect and Automation Solutions Consultant. Full CV: summary, competencies, experience, projects, certifications.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch.png">
+<link rel="canonical" href="https://islamelmenshawy.github.io/islam-site/v5/cv/">
+<meta property="og:title" content="Islam Elmenshawy — CV">
+<meta property="og:description" content="AI Sales Systems Architect | Automation Solutions Consultant">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://islamelmenshawy.github.io/islam-site/v5/assets/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Islam Elmenshawy",
+  "jobTitle": "AI Sales Systems Architect | Automation Solutions Consultant",
+  "telephone": "+20 1069452610",
+  "email": "islam.elmenshawy@gmail.com",
+  "url": "https://islamelmenshawy.github.io/islam-site/v5/cv/",
+  "sameAs": ["https://linkedin.com/in/islam-elmenshawy"],
+  "address": {"@type": "PostalAddress", "addressCountry": "EG"},
+  "knowsLanguage": ["ar", "en"],
+  "alumniOf": {"@type": "EducationalOrganization", "name": "Higher Institute of Social Work"},
+  "knowsAbout": ["AI Sales Systems Architecture", "CRM & Chatbot Engineering", "ERP & POS Integration", "RevOps", "ManyChat", "Salesforce", "HubSpot", "Zoho CRM"]
+}
+</script>
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --surface: rgba(20, 20, 22, 0.72);
+    --surface-solid: #141416;
+    --ink: #f2f2f2;
+    --mute: rgba(242, 242, 242, 0.65);
+    --line: rgba(255, 255, 255, 0.11);
+    --accent: #2fd4e4;
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "Cairo", -apple-system, "Segoe UI", sans-serif;
+    --pad: clamp(16px, 2.5vw, 36px);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 15.5px/1.75 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 65% 45% at 15% 0%, rgba(47, 212, 228, 0.08), transparent 65%),
+      radial-gradient(ellipse 55% 40% at 88% 12%, rgba(255, 255, 255, 0.045), transparent 60%);
+  }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--pad); }
+
+  /* Sticky glass topbar matching v5 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(10, 10, 11, 0.76);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px var(--pad);
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    min-width: 0;
+  }
+  .brand img { width: 28px; height: auto; display: block; flex: none; }
+  .brand-txt .nm { font-weight: 700; font-size: 14.5px; line-height: 1.25; }
+  .brand-txt .rl { font-size: 11px; color: var(--mute); line-height: 1.3; white-space: nowrap; }
+  .nav { display: flex; align-items: center; gap: 18px; }
+  .nav a, .nav button.print-btn {
+    font-size: 13.5px;
+    color: var(--mute);
+    text-decoration: none;
+    padding: 4px 0;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease;
+    white-space: nowrap;
+  }
+  .nav a:hover, .nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .nav .print-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #fff;
+    color: #000;
+    border: 0;
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: transform 0.2s ease;
+  }
+  .nav .print-pill:hover { transform: scale(1.03); }
+  .clock-pill {
+    font-size: 11.5px;
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    direction: ltr;
+  }
+  .burger {
+    display: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .burger span { width: 18px; height: 2px; background: var(--ink); border-radius: 2px; }
+  .mnav {
+    display: none;
+    border-top: 1px solid var(--line);
+    padding: 12px var(--pad) 18px;
+    background: rgba(16, 16, 18, 0.96);
+  }
+  .mnav.open { display: flex; flex-direction: column; gap: 6px; }
+  .mnav a, .mnav button {
+    display: flex;
+    align-items: center;
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: start;
+  }
+  .mnav a[aria-current="page"] { color: var(--accent); }
+
+  /* Hero */
+  .hero { padding: 56px 0 42px; }
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: clamp(24px, 4vw, 48px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 28px;
+    align-items: center;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    font-weight: 700;
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+  .eyebrow span[lang="ar"] { letter-spacing: 0; color: var(--mute); font-weight: 600; }
+  h1 {
+    font-weight: 900;
+    font-size: clamp(34px, 5.5vw, 58px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+  .subtitle { font-size: clamp(15px, 2vw, 19px); color: var(--mute); font-weight: 400; max-width: 48ch; }
+  .contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-top: 22px;
+    font-size: 13.5px;
+    color: var(--mute);
+  }
+  .contact-row a {
+    text-decoration: none;
+    border-bottom: 1px solid rgba(47, 212, 228, 0.35);
+    padding-bottom: 1px;
+    color: var(--ink);
+  }
+  .contact-row a:hover { border-color: var(--accent); color: var(--accent); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .btn:hover { transform: scale(1.03); }
+  .btn-primary { background: #fff; color: #000; }
+  .btn-ghost { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); color: var(--ink); }
+  .hero-photo {
+    width: 158px;
+    height: 196px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    background: radial-gradient(circle at 50% 35%, rgba(47, 212, 228, 0.12), #0f1014 75%);
+    flex: none;
+  }
+  .hero-photo img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; }
+
+  /* Sections */
+  section.block { padding: 26px 0; }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 22px;
+  }
+  .sec-head .n { font-family: var(--serif); font-size: 28px; color: var(--accent); line-height: 1; }
+  .sec-head h2 { font-size: clamp(22px, 3vw, 30px); font-weight: 800; line-height: 1.2; }
+  .sec-head .ar { margin-inline-start: auto; font-size: 13px; color: var(--mute); font-weight: 600; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: clamp(20px, 2.8vw, 30px);
+  }
+  .summary-text { max-width: 74ch; font-size: 15px; line-height: 1.85; color: rgba(242, 242, 242, 0.85); }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .stat {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 16px;
+  }
+  .stat b {
+    display: block;
+    font-weight: 900;
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat em { font-style: normal; color: var(--accent); }
+  .stat > span { display: block; font-size: 12.5px; color: var(--mute); margin-top: 6px; line-height: 1.45; }
+
+  /* Competencies */
+  .comp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .comp .card h3 {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .comp ul { list-style: none; }
+  .comp li {
+    font-size: 14px;
+    color: rgba(242, 242, 242, 0.84);
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+    line-height: 1.55;
+  }
+  .comp li:first-child { border-top: 0; padding-top: 0; }
+
+  /* Timeline */
+  .tl { position: relative; padding-inline-start: 26px; display: flex; flex-direction: column; gap: 16px; }
+  .tl::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 6px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    background: var(--line);
+  }
+  .tl .draw {
+    position: absolute;
+    inset-inline-start: 6px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 1.4s var(--ease);
+  }
+  .tl.in .draw { transform: scaleY(1); }
+  .role { position: relative; }
+  .role::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -25px;
+    top: 26px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid rgba(255, 255, 255, 0.45);
+  }
+  .role.cur::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(47, 212, 228, 0.7);
+  }
+  .role .when { font-size: 11.5px; letter-spacing: 0.08em; font-weight: 700; color: var(--accent); }
+  html[dir="rtl"] .role .when, html[dir="rtl"] .eyebrow, html[dir="rtl"] .comp .card h3, html[dir="rtl"] .cert h3 { letter-spacing: 0; }
+  .role h3 { font-size: clamp(17px, 2.2vw, 20px); font-weight: 800; margin-top: 2px; }
+  .role .org { font-size: 13px; color: var(--mute); margin: 2px 0 10px; }
+  .role ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .role li {
+    font-size: 14px;
+    color: rgba(242, 242, 242, 0.82);
+    line-height: 1.65;
+    padding-inline-start: 16px;
+    position: relative;
+  }
+  .role li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.72em;
+    width: 6px;
+    height: 1.5px;
+    background: var(--accent);
+  }
+  .early { font-size: 13.8px; color: var(--mute); line-height: 1.7; }
+  .early b { color: var(--ink); }
+
+  /* Projects + Skills + Certs */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .chip {
+    font-size: 12.5px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ink);
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cert h3 { font-size: 12px; letter-spacing: 0.1em; font-weight: 800; color: var(--accent); margin-bottom: 10px; }
+  .cert ul { list-style: none; }
+  .cert li {
+    font-size: 13.8px;
+    color: rgba(242, 242, 242, 0.82);
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+    line-height: 1.55;
+  }
+  .cert li:first-child { border-top: 0; padding-top: 0; }
+  .lang { display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: 14px; color: rgba(242, 242, 242, 0.85); }
+
+  footer {
+    margin-top: 40px;
+    border-top: 1px solid var(--line);
+    padding: 22px 0 36px;
+    font-size: 12.5px;
+    color: var(--mute);
+  }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .foot a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, 0.3); }
+
+  /* Reveal */
+  .js .rv { opacity: 0; transform: translateY(16px); transition: opacity 0.65s ease, transform 0.65s var(--ease); }
+  .js .rv.in { opacity: 1; transform: none; }
+
+  @media (max-width: 860px) {
+    .nav, .clock-pill, .brand-txt .rl { display: none; }
+    .burger { display: inline-flex; }
+    .hero-card { grid-template-columns: 1fr; }
+    .hero-photo { width: 120px; height: 148px; order: -1; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .comp, .grid2 { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js .rv { opacity: 1; transform: none; }
+    .tl .draw { transform: scaleY(1); }
+  }
+
+  html[data-theme="light"] {
+    --bg: #f5f4f0;
+    --surface: rgba(255, 255, 255, 0.88);
+    --surface-solid: #ffffff;
+    --ink: #111216;
+    --mute: rgba(17, 18, 22, 0.65);
+    --line: rgba(17, 18, 22, 0.12);
+    --accent: #087f94;
+  }
+  html[data-theme="light"] body {
+    background-image:
+      radial-gradient(ellipse 65% 45% at 15% 0%, rgba(8, 127, 148, 0.08), transparent 65%),
+      radial-gradient(ellipse 55% 40% at 88% 12%, rgba(0, 0, 0, 0.025), transparent 60%);
+  }
+  html[data-theme="light"] .topbar { background: rgba(245, 244, 240, 0.84); }
+  html[data-theme="light"] .summary-text,
+  html[data-theme="light"] .comp li,
+  html[data-theme="light"] .role li,
+  html[data-theme="light"] .cert li,
+  html[data-theme="light"] .lang { color: rgba(17, 18, 22, 0.84); }
+  html[data-theme="light"] .btn-primary,
+  html[data-theme="light"] .nav .print-pill { background: #111216; color: #fff; }
+  html[data-theme="light"] .btn-ghost,
+  html[data-theme="light"] .chip,
+  html[data-theme="light"] .stat { background: rgba(17, 18, 22, 0.04); }
+  html[data-theme="light"] .hero-photo { background: radial-gradient(circle at 50% 35%, rgba(8, 127, 148, 0.12), #eae7df 75%); border-color: var(--line); }
+  html[data-theme="light"] .mnav { background: rgba(248, 247, 244, 0.96); }
+  .pill-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 32px; padding: 0 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; color: var(--ink);
+    background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line);
+  }
+  html[data-theme="light"] .pill-btn { background: rgba(17, 18, 22, 0.05); }
+  /* Clean print / PDF export */
+  @media print {
+    @page { margin: 12mm; }
+    body { background: #fff !important; color: #000 !important; font-size: 10pt; line-height: 1.45; }
+    .topbar, .hero-actions, footer, .mnav, .clock-pill { display: none !important; }
+    .hero { padding: 0 0 10pt; }
+    .hero-card, .card, .stat {
+      background: #fff !important;
+      color: #000 !important;
+      border: 1px solid #ddd !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+    .sec-head .n, .role .when, .comp .card h3, .cert h3, .stat em { color: #000 !important; }
+    .subtitle, .contact-row, .contact-row a, .summary-text, .comp li, .role li, .role .org, .cert li, .stat > span, .early { color: #111 !important; }
+    .tl::before, .tl .draw, .role::before { display: none !important; }
+    .tl { padding-inline-start: 0; }
+    .js .rv { opacity: 1 !important; transform: none !important; }
+    .hero-photo { width: 96px; height: 120px; border-color: #ccc !important; box-shadow: none !important; }
+    .chip { border-color: #aaa !important; color: #000 !important; background: #fff !important; }
+    .role, .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+
+<header class="topbar">
+  <div class="row">
+    <a class="brand" href="../">
+      <picture>
+        <source type="image/webp" srcset="../assets/logo-cream.webp">
+        <img id="cv-logo" src="../assets/logo-cream.png" alt="Islam Elmenshawy" width="66" height="120">
+      </picture>
+      <div class="brand-txt">
+        <div class="nm" id="brand-nm">Islam Elmenshawy</div>
+        <div class="rl" id="brand-rl">AI Sales Systems Architect · Automation Solutions Consultant</div>
+      </div>
+    </a>
+    <nav class="nav" aria-label="Navigation">
+      <a href="../" data-nav="home">Home</a>
+      <a href="../?open=selected" data-nav="selected">Selected</a>
+      <a href="../?open=about" data-nav="about">About</a>
+      <a href="../?open=contact" data-nav="contact">Contact</a>
+      <a href="./" aria-current="page" data-nav="cv">CV</a>
+      <button type="button" class="pill-btn" id="cv-lang-btn" aria-label="Switch language">عربي</button>
+      <button type="button" class="pill-btn" id="cv-theme-btn" aria-label="Toggle light/dark mode">☀</button>
+      <span class="clock-pill"><time class="clock"></time></span>
+      <button type="button" class="print-pill" id="cv-print-btn" onclick="window.print()">Print / PDF</button>
+    </nav>
+    <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="mnav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mnav" id="mnav">
+    <a href="../" data-nav="home">Home</a>
+    <a href="../?open=selected" data-nav="selected">Selected</a>
+    <a href="../?open=about" data-nav="about">About</a>
+    <a href="../?open=contact" data-nav="contact">Contact</a>
+    <a href="./" aria-current="page" data-nav="cv-full">Curriculum Vitae</a>
+    <button type="button" id="cv-print-btn-m" onclick="window.print()">Print / PDF</button>
+    <button type="button" id="cv-lang-btn-m">عربي / EN</button>
+    <button type="button" id="cv-theme-btn-m">☀ Light / Dark Mode</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="hero-card">
+      <div>
+        <div class="eyebrow" id="hero-eyebrow">CURRICULUM VITAE <span lang="ar" dir="rtl">السيرة الذاتية</span></div>
+        <h1 id="hero-name">Islam Elmenshawy</h1>
+        <p class="subtitle" id="hero-subtitle">AI Sales Systems Architect | Automation Solutions Consultant</p>
+        <div class="contact-row">
+          <span id="hero-loc">Egypt</span>
+          <a href="tel:+201069452610" dir="ltr">+20 1069452610</a>
+          <a href="mailto:islam.elmenshawy@gmail.com" dir="ltr">islam.elmenshawy@gmail.com</a>
+          <a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener" dir="ltr">linkedin.com/in/islam-elmenshawy</a>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="hero-cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9" target="_blank" rel="noopener">Book 15-min call</a>
+          <button type="button" class="btn btn-ghost" id="hero-print" onclick="window.print()">Download / Print PDF</button>
+          <a class="btn btn-ghost" id="hero-back" href="../">Back to 3D Portfolio</a>
+        </div>
+      </div>
+      <div class="hero-photo">
+        <img src="../assets/portrait-cutout.png?v=2" alt="Islam Elmenshawy" width="720" height="1280">
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head rv"><span class="n">01</span><h2 id="s1-title">Summary</h2><span class="ar" id="s1-sub">الملخص</span></div>
+    <div class="card rv">
+      <p class="summary-text" id="summary-text"></p>
+      <div class="stats" id="stats-grid"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head rv"><span class="n">02</span><h2 id="s2-title">Core competencies</h2><span class="ar" id="s2-sub">الكفاءات</span></div>
+    <div class="comp" id="comp-grid"></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head rv"><span class="n">03</span><h2 id="s3-title">Experience</h2><span class="ar" id="s3-sub">الخبرة</span></div>
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head rv"><span class="n">04</span><h2 id="s4-title">Selected automation &amp; technical projects</h2><span class="ar" id="s4-sub">مشاريع مختارة</span></div>
+    <div class="card cert rv" id="proj-card"></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head rv"><span class="n">05</span><h2 id="s5-title">Skills, certifications &amp; education</h2><span class="ar" id="s5-sub">المهارات والشهادات</span></div>
+    <div class="chips rv" id="skills-chips"></div>
+    <div class="grid2" id="certs-grid"></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span id="foot-copy">Islam Elmenshawy · CV · © 2026</span>
+    <a id="foot-back" href="../">Back to 3D Portfolio</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var curTheme = 'dark';
+  var curLang = 'en';
+  try {
+    curTheme = localStorage.getItem('islam_theme') === 'light' ? 'light' : 'dark';
+    var savedLang = localStorage.getItem('islam_lang');
+    curLang = savedLang === 'ar' ? 'ar' : 'en';
+  } catch (e) {}
+
+  var CV_DATA = {
+    en: {
+      pageTitle: 'Islam Elmenshawy — CV | AI Sales Systems Architect',
+      brandNm: 'Islam Elmenshawy',
+      brandRl: 'AI Sales Systems Architect · Automation Solutions Consultant',
+      nav: { home: 'Home', selected: 'Selected', about: 'About', contact: 'Contact', cv: 'CV', 'cv-full': 'Curriculum Vitae' },
+      printShort: 'Print / PDF',
+      printFull: 'Download / Print PDF',
+      langBtn: 'عربي',
+      langBtnM: '🌐 التبديل للعربية',
+      themeLightM: '☀ Light Mode',
+      themeDarkM: '☾ Dark Mode',
+      eyebrow: 'CURRICULUM VITAE <span lang="ar" dir="rtl">السيرة الذاتية</span>',
+      heroName: 'Islam Elmenshawy',
+      heroSubtitle: 'AI Sales Systems Architect | Automation Solutions Consultant',
+      heroLoc: 'Egypt',
+      heroCta: 'Book 15-min call',
+      heroBack: 'Back to 3D Portfolio',
+      menuLabel: 'Open menu',
+      s1: { title: 'Summary', sub: 'الملخص' },
+      summary: "AI-driven Sales Systems Architect with 10+ years of experience transforming front-line sales operations into scalable revenue systems across F&B, SaaS, telecom and e-commerce. Spearheads CRM, chatbot and ERP/POS integrations that deliver measurable uplifts including 35%+ operational efficiency improvements, 40.7% growth in memberships and up to 80% revenue increase. Bridges the gap between sales leadership and technical implementation by designing automation architectures across ManyChat, WhatsApp, CRM and analytics stacks. Fluent in both 'revenue language' and 'code language', partnering with cross-functional teams to build predictable, data-driven sales funnels.",
+      stats: [
+        { to: 10, dec: 0, suffix: '+', label: 'years in front-line sales and sales systems' },
+        { to: 35, dec: 0, suffix: '%+', label: 'operational efficiency improvements' },
+        { to: 40.7, dec: 1, suffix: '%', label: 'growth in memberships' },
+        { to: 80, dec: 0, suffix: '%', label: 'revenue increase, up to' }
+      ],
+      s2: { title: 'Core competencies', sub: 'الكفاءات' },
+      comp: [
+        {
+          h: 'AI & AUTOMATION',
+          items: [
+            'AI Sales Systems Architecture & Integration',
+            'CRM & Chatbot Engineering (ManyChat, WhatsApp)',
+            'DM Automation & Funnel Optimization',
+            'ERP & POS Integration'
+          ]
+        },
+        {
+          h: 'REVENUE & STRATEGY',
+          items: [
+            'RevOps & Go-To-Market (GTM) Strategy',
+            'B2B/B2C Sales Process & Buyer Psychology',
+            'Lead Generation & Pipeline Management',
+            'Data-Driven Decision Making'
+          ]
+        },
+        {
+          h: 'LEADERSHIP & OPERATIONS',
+          items: [
+            'Sales Team Coaching & Mentorship',
+            'Digital Transformation Projects',
+            'Cross-Functional Collaboration (Ops/IT)',
+            'Process Optimization & Incident Management'
+          ]
+        }
+      ],
+      s3: { title: 'Experience', sub: 'الخبرة' },
+      roles: [
+        {
+          cur: true,
+          when: 'SEP 2026 — PRESENT',
+          title: 'Senior Business Development Consultant',
+          org: 'OSOSS | Egypt',
+          bullets: [
+            'Identify and pursue high-value B2B opportunities across the Egyptian market through targeted prospecting, lead generation and qualification.',
+            'Assess client workflows and operational challenges to position tailored technology solutions (ERP, POS, CRM, e-commerce and AI automation), preparing commercial proposals.',
+            'Manage the sales pipeline, sales forecasting and CRM tracking from discovery and product demonstrations through contract negotiation and deal closure.',
+            'Build long-term relationships with key decision-makers, uncover upselling and cross-selling opportunities to grow client lifetime value, and partner with technical and implementation teams for smooth client onboarding.'
+          ]
+        },
+        {
+          when: '2020 — PRESENT',
+          title: 'Messenger Marketing Expert / Agency Partner (ManyChat)',
+          org: 'Self-employed',
+          bullets: [
+            'ManyChat-certified Messenger Marketing Expert and Agency Partner designing and implementing chatbot strategies for client brands.',
+            'Analyze chatbot data and user interactions to improve performance, and run A/B tests to improve conversion rates.',
+            'Train client teams to use chatbots effectively in customer communications.'
+          ]
+        },
+        {
+          when: 'JUN 2026 — AUG 2026',
+          title: 'Senior Business Developer',
+          org: 'IKEN Technology | Cairo, Egypt',
+          bullets: [
+            'Drove B2C growth for Orders & More, an Order Management and Delivery System (OMS/DMS) for F&B brands, dark kitchens and D2C retailers across Egypt and Saudi Arabia.',
+            'Led end-to-end SaaS sales cycles from prospecting to closing, and built a qualified pipeline of SMB clients in F&B and retail.',
+            'Ran product demonstrations and consultative selling sessions, and developed go-to-market strategies for new MENA segments.'
+          ]
+        },
+        {
+          when: 'SEP 2025 — JUN 2026',
+          title: 'F&B Technology and Automation Solutions Consultant',
+          org: 'Yalla Plus | Riyadh, Saudi Arabia',
+          bullets: [
+            "Analyze F&B clients' operational processes to identify opportunities for digital transformation and automation across POS, inventory, CRM and logistics workflows.",
+            'Lead full-cycle automation projects, integrating ERP systems and AI tools to enhance data-driven decision-making and operational efficiency.',
+            'Present tailored automation solutions to clients, provide technical specifications, and manage deployment, training, and supervise adoption to ensure seamless integration and maximum ROI.'
+          ]
+        },
+        {
+          when: 'JAN 2025 — JUL 2025',
+          title: 'Sales Team Leader',
+          org: 'BETA Sporting Club | October Gardens',
+          bullets: [
+            'Led and supervised a team of 5 representatives, achieving a 70% increase in monthly membership targets through strategic coaching.',
+            'Developed innovative sales strategies resulting in a 60% rise in new member acquisition within 6 months.',
+            'Optimized sales processes, contributing to an 80% increase in overall club revenue.'
+          ]
+        },
+        {
+          when: 'JUL 2023 — JAN 2025',
+          title: 'Sales Team Leader',
+          org: 'Estadat | Cairo, Egypt',
+          bullets: [
+            'Orchestrated membership expansion across City Club branches, driving a 40.7% increase in new memberships (611 vs 301 YoY).',
+            'Translated membership surge into an estimated 60% increase in revenue, based on average membership value.',
+            'Managed the sales team and sales forecasting to consistently meet targets, and developed targeted marketing campaigns through market data analysis to attract high-value members.'
+          ]
+        },
+        {
+          when: 'APR 2020 — DEC 2022',
+          title: 'Senior Sales Software',
+          org: 'ExpandCart | Remote',
+          bullets: [
+            'Managed key accounts across Egypt, KSA, Kuwait, UAE, and EU, cultivating strong B2B client rapport for SaaS/e-commerce solutions.',
+            'Proactively identified new sales opportunities, tracking targets to drive substantial business expansion in the GCC region.'
+          ]
+        },
+        {
+          when: 'NOV 2017 — DEC 2019',
+          title: 'Senior Sales Solutions SME & SOHO',
+          org: 'Vodafone | Egypt',
+          bullets: [
+            'Sold B2B solutions (IoT, GPS, Cloud, Office365) to SMEs, building long-term client relationships.',
+            'Conducted market studies and submitted analytical reports to optimize sales strategy.'
+          ]
+        }
+      ],
+      earlyLead: 'Early Career (2005 – 2017):',
+      earlyText: ' Held roles including Data & Business Solutions Representative (Vodafone), Retail Representative, Sales Representative (B.TECH), Technical Support Engineer (TE Data), and Export/Office Administration (El-Obour Industries). Focused on technical troubleshooting, customer service, and foundational sales operations.',
+      s4: { title: 'Selected automation & technical projects', sub: 'مشاريع مختارة' },
+      projHeading: 'CRM & AI AUTOMATION IMPLEMENTATION',
+      projItems: [
+        'Architected and integrated full-scale CRM and ERP systems for high-volume F&B operations, automating POS and inventory tracking to eliminate data leaks.',
+        'Designed chatbot-driven DM funnels (Instagram/WhatsApp) to automate lead qualification and follow-ups, reducing manual response time and recovering lost revenue.'
+      ],
+      s5: { title: 'Skills, certifications & education', sub: 'المهارات والشهادات' },
+      skills: ['ManyChat', 'Salesforce', 'HubSpot', 'Zoho CRM', 'ERP/POS Systems', 'API Integrations', 'MS Copilot', 'Make (Automation)', 'Excel Dashboards', 'Agile/Scrum', 'B2B Sales', 'RevOps'],
+      certAiHeading: 'AI & AUTOMATION',
+      certAi: [
+        'Make Advanced (Make), Dec 2025',
+        'Generative AI for Sales with Microsoft 365 Copilot Professional Certificate (Microsoft), Sep 2025',
+        'Artificial Intelligence in Digital Marketing (Udemy), May 2020',
+        'Learn to Build Chatbots with Dialogflow (Udemy), Aug 2021'
+      ],
+      certSalesHeading: 'SALES & MANAGEMENT',
+      certSales: [
+        'Scrum Master Certification + Agile Scrum Certification (Udemy), Dec 2025',
+        'Sales Management Foundations Professional Certificate (The Sales Management Association and LinkedIn), Sep 2025',
+        'Sales Management Foundations (LinkedIn), Sep 2025',
+        'Sales Coaching (LinkedIn), Sep 2025',
+        'Building and Managing a High-Performing Sales Team (LinkedIn), Sep 2025',
+        'PMP Preparation Course, 6th Edition, 42 PDUs (Udemy), Apr 2020'
+      ],
+      certTechHeading: 'TECHNICAL & DIGITAL',
+      certTech: [
+        'CCNA Routing and Switching',
+        'Microsoft Certified IT Professional (MCITP)',
+        'Google Ads Search & Social Media Marketing'
+      ],
+      langHeading: 'LANGUAGES',
+      langs: ['<b>Arabic</b> — Native', '<b>English</b> — Full professional proficiency'],
+      eduHeading: 'EDUCATION',
+      eduTitle: "Bachelor's Degree, Social Work",
+      eduOrg: 'Higher Institute of Social Work (2003 – 2007)',
+      emailBtn: 'Email',
+      footCopy: 'Islam Elmenshawy · CV · © 2026',
+      footBack: 'Back to 3D Portfolio'
+    },
+    ar: {
+      pageTitle: 'إسلام المنشاوي — السيرة الذاتية | مهندس أنظمة مبيعات بالذكاء الاصطناعي',
+      brandNm: 'إسلام المنشاوي',
+      brandRl: 'مهندس أنظمة مبيعات بالذكاء الاصطناعي · مستشار حلول أتمتة',
+      nav: { home: 'الرئيسية', selected: 'المختار', about: 'مين أنا', contact: 'تواصل', cv: 'السيرة', 'cv-full': 'السيرة الذاتية' },
+      printShort: 'طباعة / PDF',
+      printFull: 'تحميل / طباعة PDF',
+      langBtn: 'EN',
+      langBtnM: '🌐 Switch to English',
+      themeLightM: '☀ الوضع الفاتح',
+      themeDarkM: '☾ الوضع الداكن',
+      eyebrow: 'السيرة الذاتية <span lang="en" dir="ltr">CURRICULUM VITAE</span>',
+      heroName: 'إسلام المنشاوي',
+      heroSubtitle: 'مهندس أنظمة مبيعات بالذكاء الاصطناعي | مستشار حلول أتمتة',
+      heroLoc: 'مصر',
+      heroCta: 'احجز مكالمة 15 دقيقة',
+      heroBack: 'العودة للموقع ثلاثي الأبعاد',
+      menuLabel: 'فتح القائمة',
+      s1: { title: 'الملخص المهني', sub: 'Summary' },
+      summary: 'مهندس أنظمة مبيعات مدعوم بالذكاء الاصطناعي بخبرة تتجاوز 10 سنوات في تحويل عمليات المبيعات المباشرة إلى أنظمة إيرادات قابلة للتوسّع في قطاعات F&B وSaaS والاتصالات والتجارة الإلكترونية. يقود تكاملات CRM والشات بوتس وأنظمة ERP/POS لتحقيق نتائج ملموسة تشمل تحسّناً يتجاوز 35% في الكفاءة التشغيلية، ونمو العضويات بنسبة 40.7%، وزيادة الإيرادات حتى 80%. يربط بين قيادة المبيعات والتنفيذ التقني عبر تصميم هياكل أتمتة متكاملة باستخدام ManyChat وWhatsApp وأنظمة CRM والتحليلات، ويتقن لغة الإيرادات ولغة الكود لبناء مسارات مبيعات واضحة ومبنية على البيانات.',
+      stats: [
+        { to: 10, dec: 0, suffix: '+', label: 'سنوات في المبيعات المباشرة وأنظمة المبيعات' },
+        { to: 35, dec: 0, suffix: '%+', label: 'تحسّن في الكفاءة التشغيلية' },
+        { to: 40.7, dec: 1, suffix: '%', label: 'نمو في العضويات' },
+        { to: 80, dec: 0, suffix: '%', label: 'زيادة في الإيرادات (تصل إلى)' }
+      ],
+      s2: { title: 'الكفاءات الأساسية', sub: 'Core Competencies' },
+      comp: [
+        {
+          h: 'الذكاء الاصطناعي والأتمتة',
+          items: [
+            'تصميم وتكامل أنظمة المبيعات بالذكاء الاصطناعي',
+            'هندسة الـ CRM والشات بوتس (ManyChat، WhatsApp)',
+            'أتمتة الرسائل المباشرة وتحسين مسارات التحويل',
+            'تكامل أنظمة ERP وPOS'
+          ]
+        },
+        {
+          h: 'الإيرادات والاستراتيجية',
+          items: [
+            'استراتيجيات RevOps ودخول السوق (GTM)',
+            'عمليات مبيعات B2B/B2C وسيكولوجية المشتري',
+            'توليد العملاء المحتملين وإدارة البايبلاين',
+            'اتخاذ القرار المبني على البيانات'
+          ]
+        },
+        {
+          h: 'القيادة والعمليات',
+          items: [
+            'تدريب وتوجيه فرق المبيعات',
+            'مشاريع التحول الرقمي',
+            'التعاون بين الفرق (العمليات وتقنية المعلومات)',
+            'تحسين العمليات وإدارة المشكلات التشغيلية'
+          ]
+        }
+      ],
+      s3: { title: 'الخبرة العملية', sub: 'Experience' },
+      roles: [
+        {
+          cur: true,
+          when: 'سبتمبر 2026 — الحالي',
+          title: 'مستشار تطوير أعمال أول (Senior Business Development Consultant)',
+          org: 'OSOSS | مصر',
+          bullets: [
+            'تحديد واقتناص فرص B2B عالية القيمة في السوق المصري من خلال الاستهداف وتوليد العملاء المحتملين وتأهيلهم.',
+            'تحليل سير العمل والتحديات التشغيلية للعملاء لاقتراح حلول تقنية مخصّصة (ERP، POS، CRM، التجارة الإلكترونية، وأتمتة الذكاء الاصطناعي) وإعداد العروض التجارية.',
+            'إدارة البايبلاين وتوقعات المبيعات وتتبع CRM بدءاً من الاستكشاف والعروض التوضيحية حتى التفاوض وإغلاق الصفقات.',
+            'بناء علاقات طويلة المدى مع صُنّاع القرار، واكتشاف فرص البيع الإضافي والمتقاطع (Upselling / Cross-selling) لزيادة القيمة الدائمة للعميل، والتنسيق مع فرق التنفيذ لبدء عمل سلس.'
+          ]
+        },
+        {
+          when: '2020 — الحالي',
+          title: 'خبير تسويق بالماسنجر / شريك وكالة (ManyChat)',
+          org: 'عمل حر',
+          bullets: [
+            'خبير تسويق بالماسنجر وشريك وكالة معتمد من ManyChat في تصميم وتنفيذ استراتيجيات الشات بوتس للعلامات التجارية.',
+            'تحليل بيانات الشات بوت وتفاعلات المستخدمين لتحسين الأداء، وإجراء اختبارات A/B لرفع معدلات التحويل.',
+            'تدريب فرق العملاء على الاستخدام الفعّال للشات بوتس في التواصل مع العملاء.'
+          ]
+        },
+        {
+          when: 'يونيو 2026 — أغسطس 2026',
+          title: 'مطور أعمال أول (Senior Business Developer)',
+          org: 'IKEN Technology | القاهرة، مصر',
+          bullets: [
+            'قيادة نمو المبيعات لنظام Orders & More لإدارة الطلبات والتوصيل (OMS/DMS) لعلامات F&B والمطابخ السحابية وتجار التجزئة D2C في مصر والسعودية.',
+            'إدارة دورات مبيعات SaaS الكاملة من الاستهداف حتى الإغلاق، وبناء بايبلاين مؤهل من الشركات الصغيرة والمتوسطة في F&B والتجزئة.',
+            'تقديم عروض المنتجات وجلسات البيع الاستشاري، وتطوير استراتيجيات دخول السوق لشرائح جديدة في المنطقة.'
+          ]
+        },
+        {
+          when: 'سبتمبر 2025 — يونيو 2026',
+          title: 'مستشار تقنيات الأغذية وحلول الأتمتة (F&B)',
+          org: 'Yalla Plus | الرياض، السعودية',
+          bullets: [
+            'تحليل العمليات التشغيلية لعملاء F&B لاكتشاف فرص التحول الرقمي والأتمتة في نقاط البيع والمخزون وCRM واللوجستيات.',
+            'قيادة مشاريع الأتمتة الكاملة ودمج أنظمة ERP وأدوات الذكاء الاصطناعي لتعزيز القرارات المبنية على البيانات والكفاءة التشغيلية.',
+            'تقديم حلول أتمتة مخصّصة مع المواصفات الفنية، وإدارة النشر والتدريب والإشراف على التبني لتحقيق أعلى عائد على الاستثمار.'
+          ]
+        },
+        {
+          when: 'يناير 2025 — يوليو 2025',
+          title: 'قائد فريق مبيعات (Sales Team Leader)',
+          org: 'BETA Sporting Club | حدائق أكتوبر',
+          bullets: [
+            'قيادة والإشراف على فريق من 5 ممثلي مبيعات، وتحقيق زيادة بنسبة 70% في أهداف العضويات الشهرية عبر التدريب الاستراتيجي.',
+            'تطوير استراتيجيات مبيعات مبتكرة أدت لارتفاع اكتساب الأعضاء الجدد بنسبة 60% خلال 6 أشهر.',
+            'تحسين عمليات المبيعات مما ساهم في زيادة إجمالي إيرادات النادي بنسبة 80%.'
+          ]
+        },
+        {
+          when: 'يوليو 2023 — يناير 2025',
+          title: 'قائد فريق مبيعات (Sales Team Leader)',
+          org: 'Estadat | القاهرة، مصر',
+          bullets: [
+            'قيادة توسّع العضويات في فروع City Club وتحقيق نمو بنسبة 40.7% في العضويات الجديدة (611 مقابل 301 سنوياً).',
+            'ترجمة نمو العضويات إلى زيادة تقديرية بنسبة 60% في الإيرادات بناءً على متوسط قيمة العضوية.',
+            'إدارة فريق المبيعات وتوقعات المبيعات لتحقيق المستهدفات باستمرار، وتطوير حملات تسويقية موجّهة عبر تحليل بيانات السوق لجذب الأعضاء ذوي القيمة العالية.'
+          ]
+        },
+        {
+          when: 'أبريل 2020 — ديسمبر 2022',
+          title: 'أخصائي مبيعات برمجيات أول (Senior Sales Software)',
+          org: 'ExpandCart | عن بُعد',
+          bullets: [
+            'إدارة الحسابات الرئيسية في مصر والسعودية والكويت والإمارات والاتحاد الأوروبي وبناء علاقات B2B قوية لحلول SaaS والتجارة الإلكترونية.',
+            'اكتشاف فرص بيع جديدة بشكل استباقي ومتابعة الأهداف لدفع توسّع ملحوظ في منطقة الخليج.'
+          ]
+        },
+        {
+          when: 'نوفمبر 2017 — ديسمبر 2019',
+          title: 'أخصائي أول حلول مبيعات الشركات (SME & SOHO)',
+          org: 'Vodafone | مصر',
+          bullets: [
+            'بيع حلول B2B (IoT، GPS، Cloud، Office365) للشركات الصغيرة والمتوسطة وبناء علاقات عملاء طويلة الأمد.',
+            'إجراء دراسات سوق وتقديم تقارير تحليلية لتحسين استراتيجية المبيعات.'
+          ]
+        }
+      ],
+      earlyLead: 'المسار المبكر (2005 – 2017):',
+      earlyText: ' شملت أدواراً مثل ممثل بيانات وحلول أعمال (Vodafone)، ممثل تجزئة ومبيعات (B.TECH)، مهندس دعم فني (TE Data)، وإدارة تصدير ومكتب (El-Obour Industries) مع التركيز على حل المشكلات التقنية وخدمة العملاء وأساسيات عمليات المبيعات.',
+      s4: { title: 'مشاريع الأتمتة والمشاريع التقنية المختارة', sub: 'Selected Projects' },
+      projHeading: 'تنفيذ أنظمة CRM والأتمتة بالذكاء الاصطناعي',
+      projItems: [
+        'تصميم ودمج أنظمة CRM وERP كاملة لعمليات F&B عالية الكثافة، مع أتمتة نقاط البيع وتتبع المخزون لمنع تسرب البيانات.',
+        'تصميم مسارات رسائل مباشرة (DM Funnels) مبنية على الشات بوتس (Instagram / WhatsApp) لأتمتة تأهيل العملاء والمتابعة، مما خفّض وقت الرد اليدوي واستعاد الإيرادات الضائعة.'
+      ],
+      s5: { title: 'المهارات والشهادات والتعليم', sub: 'Skills & Education' },
+      skills: ['ManyChat', 'Salesforce', 'HubSpot', 'Zoho CRM', 'ERP/POS Systems', 'API Integrations', 'MS Copilot', 'Make (Automation)', 'Excel Dashboards', 'Agile/Scrum', 'B2B Sales', 'RevOps'],
+      certAiHeading: 'الذكاء الاصطناعي والأتمتة',
+      certAi: [
+        'Make Advanced (Make)، ديسمبر 2025',
+        'Generative AI for Sales with Microsoft 365 Copilot Professional Certificate (Microsoft)، سبتمبر 2025',
+        'Artificial Intelligence in Digital Marketing (Udemy)، مايو 2020',
+        'Learn to Build Chatbots with Dialogflow (Udemy)، أغسطس 2021'
+      ],
+      certSalesHeading: 'المبيعات والإدارة',
+      certSales: [
+        'Scrum Master Certification + Agile Scrum Certification (Udemy)، ديسمبر 2025',
+        'Sales Management Foundations Professional Certificate (The Sales Management Association & LinkedIn)، سبتمبر 2025',
+        'Sales Management Foundations (LinkedIn)، سبتمبر 2025',
+        'Sales Coaching (LinkedIn)، سبتمبر 2025',
+        'Building and Managing a High-Performing Sales Team (LinkedIn)، سبتمبر 2025',
+        'PMP Preparation Course, 6th Edition, 42 PDUs (Udemy)، أبريل 2020'
+      ],
+      certTechHeading: 'التقنية والرقمنة',
+      certTech: [
+        'CCNA Routing and Switching',
+        'Microsoft Certified IT Professional (MCITP)',
+        'Google Ads Search & Social Media Marketing'
+      ],
+      langHeading: 'اللغات',
+      langs: ['<b>العربية</b> — اللغة الأم', '<b>الإنجليزية</b> — إجادة مهنية كاملة'],
+      eduHeading: 'التعليم',
+      eduTitle: 'بكالوريوس الخدمة الاجتماعية',
+      eduOrg: 'المعهد العالي للخدمة الاجتماعية (2003 – 2007)',
+      emailBtn: 'البريد الإلكتروني',
+      footCopy: 'إسلام المنشاوي · السيرة الذاتية · © 2026',
+      footBack: 'العودة للموقع ثلاثي الأبعاد'
+    }
+  };
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function runCount(el){
+    var to = parseFloat(el.dataset.to), dec = parseInt(el.dataset.dec || '0', 10), t0 = null, dur = 1200;
+    if (reduce) { el.textContent = to.toFixed(dec); return; }
+    function step(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = (to * e).toFixed(dec);
+      if (p < 1) requestAnimationFrame(step); else el.textContent = to.toFixed(dec);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function applyCvTheme(t, persist = false) {
+    curTheme = t === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = curTheme;
+    if (persist) try { localStorage.setItem('islam_theme', curTheme); } catch (e) {}
+    var logo = document.getElementById('cv-logo');
+    if (logo) logo.src = curTheme === 'light' ? '../assets/logo-navy.png' : '../assets/logo-cream.png';
+    var src = logo ? logo.previousElementSibling : null;
+    if (src && src.tagName === 'SOURCE') src.srcset = curTheme === 'light' ? '../assets/logo-navy.webp' : '../assets/logo-cream.webp';
+    var b = document.getElementById('cv-theme-btn');
+    if (b) b.textContent = curTheme === 'light' ? '☾' : '☀';
+    var bm = document.getElementById('cv-theme-btn-m');
+    if (bm && CV_DATA[curLang]) bm.textContent = curTheme === 'light' ? CV_DATA[curLang].themeDarkM : CV_DATA[curLang].themeLightM;
+  }
+
+  var hasRenderedOnce = false;
+  function applyCvLang(lang, persist = false) {
+    curLang = lang === 'ar' ? 'ar' : 'en';
+    var d = CV_DATA[curLang];
+    document.documentElement.lang = curLang;
+    document.documentElement.dir = curLang === 'ar' ? 'rtl' : 'ltr';
+    document.title = d.pageTitle;
+    if (persist) try { localStorage.setItem('islam_lang', curLang); } catch (e) {}
+
+    var setText = function(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+    setText('brand-nm', d.brandNm);
+    setText('brand-rl', d.brandRl);
+    document.querySelectorAll('[data-nav]').forEach(function(a) {
+      var k = a.getAttribute('data-nav');
+      if (d.nav[k]) a.textContent = d.nav[k];
+    });
+    setText('cv-print-btn', d.printShort);
+    setText('cv-print-btn-m', d.printShort);
+    setText('cv-lang-btn', d.langBtn);
+    setText('cv-lang-btn-m', d.langBtnM);
+    var bm = document.getElementById('cv-theme-btn-m');
+    if (bm) bm.textContent = curTheme === 'light' ? d.themeDarkM : d.themeLightM;
+    var burgerEl = document.getElementById('burger');
+    if (burgerEl) burgerEl.setAttribute('aria-label', d.menuLabel);
+
+    var ey = document.getElementById('hero-eyebrow');
+    if (ey) ey.innerHTML = d.eyebrow;
+    setText('hero-name', d.heroName);
+    setText('hero-subtitle', d.heroSubtitle);
+    setText('hero-loc', d.heroLoc);
+    setText('hero-cta', d.heroCta);
+    setText('hero-print', d.printFull);
+    setText('hero-back', d.heroBack);
+    setText('foot-copy', d.footCopy);
+    setText('foot-back', d.footBack);
+
+    setText('s1-title', d.s1.title); setText('s1-sub', d.s1.sub);
+    setText('s2-title', d.s2.title); setText('s2-sub', d.s2.sub);
+    setText('s3-title', d.s3.title); setText('s3-sub', d.s3.sub);
+    setText('s4-title', d.s4.title); setText('s4-sub', d.s4.sub);
+    setText('s5-title', d.s5.title); setText('s5-sub', d.s5.sub);
+    setText('summary-text', d.summary);
+
+    var rvCls = hasRenderedOnce ? 'in' : '';
+    var statsEl = document.getElementById('stats-grid');
+    if (statsEl) {
+      statsEl.innerHTML = d.stats.map(function(s) {
+        return '<div class="stat"><b><span class="count" data-to="' + s.to + '" data-dec="' + s.dec + '">' + s.to.toFixed(s.dec) + '</span><em>' + esc(s.suffix) + '</em></b><span>' + esc(s.label) + '</span></div>';
+      }).join('');
+    }
+
+    var compEl = document.getElementById('comp-grid');
+    if (compEl) {
+      compEl.innerHTML = d.comp.map(function(c) {
+        return '<div class="card rv ' + rvCls + '"><h3>' + esc(c.h) + '</h3><ul>' + c.items.map(function(it) { return '<li>' + esc(it) + '</li>'; }).join('') + '</ul></div>';
+      }).join('');
+    }
+
+    var tlEl = document.getElementById('tl');
+    if (tlEl) {
+      tlEl.innerHTML = '<span class="draw" aria-hidden="true"></span>' + d.roles.map(function(r) {
+        return '<article class="card role ' + (r.cur ? 'cur ' : '') + 'rv ' + rvCls + '">'
+          + '<div class="when">' + esc(r.when) + '</div>'
+          + '<h3>' + esc(r.title) + '</h3>'
+          + '<div class="org">' + esc(r.org) + '</div>'
+          + '<ul>' + r.bullets.map(function(b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>'
+          + '</article>';
+      }).join('') + '<div class="card early rv ' + rvCls + '"><b>' + esc(d.earlyLead) + '</b>' + esc(d.earlyText) + '</div>';
+      if (hasRenderedOnce) tlEl.classList.add('in');
+    }
+
+    var projEl = document.getElementById('proj-card');
+    if (projEl) {
+      projEl.innerHTML = '<h3>' + esc(d.projHeading) + '</h3><ul>' + d.projItems.map(function(p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+    }
+
+    var chipsEl = document.getElementById('skills-chips');
+    if (chipsEl) {
+      chipsEl.innerHTML = d.skills.map(function(sk) { return '<span class="chip" dir="ltr">' + esc(sk) + '</span>'; }).join('');
+    }
+
+    var certsEl = document.getElementById('certs-grid');
+    if (certsEl) {
+      certsEl.innerHTML = '<div class="card cert rv ' + rvCls + '">'
+        + '<h3>' + esc(d.certAiHeading) + '</h3><ul>' + d.certAi.map(function(x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+        + '<h3 style="margin-top:20px">' + esc(d.certSalesHeading) + '</h3><ul>' + d.certSales.map(function(x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+        + '</div>'
+        + '<div class="card cert rv ' + rvCls + '" style="display:flex;flex-direction:column;gap:20px">'
+        + '<div><h3>' + esc(d.certTechHeading) + '</h3><ul>' + d.certTech.map(function(x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
+        + '<div><h3>' + esc(d.langHeading) + '</h3><div class="lang">' + d.langs.map(function(x) { return '<span>' + x + '</span>'; }).join('') + '</div></div>'
+        + '<div><h3>' + esc(d.eduHeading) + '</h3><p style="font-size:14px;line-height:1.6">' + esc(d.eduTitle) + '<br><span style="color:var(--mute);font-size:13px">' + esc(d.eduOrg) + '</span></p></div>'
+        + '<div class="hero-actions" style="margin-top:auto">'
+        + '<a class="btn btn-primary" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9" target="_blank" rel="noopener">' + esc(d.heroCta) + '</a>'
+        + '<a class="btn btn-ghost" href="mailto:islam.elmenshawy@gmail.com">' + esc(d.emailBtn) + '</a>'
+        + '</div></div>';
+    }
+
+    if (hasRenderedOnce) {
+      document.querySelectorAll('.rv').forEach(function(e) { e.classList.add('in'); });
+    }
+    hasRenderedOnce = true;
+  }
+
+  applyCvLang(curLang, false);
+  applyCvTheme(curTheme, false);
+
+  ['cv-theme-btn', 'cv-theme-btn-m'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', function(){ applyCvTheme(curTheme === 'dark' ? 'light' : 'dark', true); });
+  });
+  ['cv-lang-btn', 'cv-lang-btn-m'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', function(){ applyCvLang(curLang === 'en' ? 'ar' : 'en', true); });
+  });
+
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function(e){
+    if (!localStorage.getItem('islam_theme')) applyCvTheme(e.matches ? 'light' : 'dark', false);
+  });
+
+  function updateClock(){
+    var t = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date());
+    document.querySelectorAll('.clock').forEach(function(el){ el.textContent = t; });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  var burger = document.getElementById('burger'), mnav = document.getElementById('mnav');
+  if (burger && mnav) {
+    burger.addEventListener('click', function(){
+      var open = !mnav.classList.contains('open');
+      mnav.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  var counters = [].slice.call(document.querySelectorAll('.count'));
+  var rv = [].slice.call(document.querySelectorAll('.rv')), tl = document.getElementById('tl');
+  if ('IntersectionObserver' in window && !reduce) {
+    var co = new IntersectionObserver(function(es){
+      es.forEach(function(en){ if (en.isIntersecting) { runCount(en.target); co.unobserve(en.target); } });
+    }, { threshold: 0.3 });
+    counters.forEach(function(c){ co.observe(c); });
+    var ro = new IntersectionObserver(function(es){
+      es.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add('in'); ro.unobserve(en.target); } });
+    }, { threshold: 0.08 });
+    rv.forEach(function(e){ ro.observe(e); });
+    if (tl) {
+      var to2 = new IntersectionObserver(function(es){
+        es.forEach(function(en){ if (en.isIntersecting) { tl.classList.add('in'); to2.unobserve(tl); } });
+      }, { threshold: 0.06 });
+      to2.observe(tl);
+    }
+  } else {
+    rv.forEach(function(e){ e.classList.add('in'); });
+    if (tl) tl.classList.add('in');
+  }
+})();
+</script>
+</body>
+</html>
