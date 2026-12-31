@@ -1990,6 +1990,102 @@ html[data-theme="light"] .cmd-item:hover {
   box-shadow: 0 0 0 1px var(--accent);
 }
 
+/* ==========================================================================
+   Round 5 — ui-ux-pro-max Audit Fixes (v15)
+   (Scrollbar · Fade Mask · Focus Rings · Typography · Touch Targets · Mobile Blur · Drag Hint)
+   ========================================================================== */
+
+/* 1. Custom ultra-thin scrollbar + bottom scroll-fade mask on #cmd-list */
+.cmd-list {
+  padding-bottom: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
+}
+html[data-theme="light"] .cmd-list {
+  scrollbar-color: rgba(17, 18, 22, 0.18) transparent;
+}
+.cmd-list::-webkit-scrollbar {
+  width: 4px;
+}
+.cmd-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cmd-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+.cmd-list:hover::-webkit-scrollbar-thumb {
+  background: rgba(47, 212, 228, 0.5);
+}
+html[data-theme="light"] .cmd-list::-webkit-scrollbar-thumb {
+  background: rgba(17, 18, 22, 0.18);
+}
+html[data-theme="light"] .cmd-list:hover::-webkit-scrollbar-thumb {
+  background: rgba(8, 127, 148, 0.5);
+}
+
+/* 2. Crisp keyboard :focus-visible rings + active input header border */
+.pill-btn:focus-visible,
+.back-link:focus-visible,
+.sel-item:focus-visible,
+.rail-dot:focus-visible,
+.cmd-item:focus-visible,
+.start:focus-visible,
+.p-cta-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cmd-head:focus-within {
+  border-bottom-color: rgba(47, 212, 228, 0.45);
+}
+html[data-theme="light"] .cmd-head:focus-within {
+  border-bottom-color: rgba(8, 127, 148, 0.45);
+}
+
+/* 3. Readable Arabic secondary text (>= 12px) */
+.cmd-item-sub {
+  font-size: 12.5px;
+}
+
+/* 4. Touch targets (44x44 min on touch devices) & Mobile GPU blur tuning */
+@media (pointer: coarse) {
+  .pill-btn,
+  .back-link {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-width: 860px) {
+  .box,
+  .rail,
+  .mnav,
+  .cmd-backdrop {
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+  }
+}
+
+/* 5. Subtle drag affordance on priority chips */
+.chips .chip span::before {
+  content: "⋮⋮";
+  font-size: 10px;
+  letter-spacing: -1px;
+  opacity: 0.42;
+  margin-inline-end: 5px;
+  transition: opacity 160ms var(--ease-out);
+}
+.chips .chip:hover span::before {
+  opacity: 0.85;
+}
+.chips-hint {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--mute);
+  margin-inline-start: 6px;
+}
+
 /* ---------- mobile 390px fixes ---------- */
 @media (max-width: 480px) {
   .box { max-width: 100vw; }

@@ -2855,6 +2855,7 @@ function renderNumberFlow(el, valueStr) {
 
   let activeIdx = 0;
   let currentItems = [];
+  let lastFocused = null;
 
   const getItems = (query) => {
     const q = (query || "").trim().toLowerCase();
@@ -2898,6 +2899,7 @@ function renderNumberFlow(el, valueStr) {
   };
 
   const open = (viaPointer = false) => {
+    lastFocused = document.activeElement;
     backdrop.hidden = false;
     dialog?.classList.toggle("is-pointer-open", viaPointer && !reduced);
     input.value = "";
@@ -2910,6 +2912,10 @@ function renderNumberFlow(el, valueStr) {
   const close = () => {
     backdrop.hidden = true;
     dialog?.classList.remove("is-pointer-open");
+    if (lastFocused && typeof lastFocused.focus === "function") {
+      try { lastFocused.focus(); } catch {}
+    }
+    lastFocused = null;
   };
 
   trigger?.addEventListener("click", () => open(true));
@@ -2920,6 +2926,7 @@ function renderNumberFlow(el, valueStr) {
     else if (e.key === "ArrowUp") { e.preventDefault(); activeIdx = (activeIdx - 1 + Math.max(1, currentItems.length)) % Math.max(1, currentItems.length); render(); }
     else if (e.key === "Enter" && currentItems[activeIdx]) { e.preventDefault(); const fn = currentItems[activeIdx].run; close(); fn(); }
     else if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "Tab") { e.preventDefault(); input.focus(); }
   });
 
   document.addEventListener("keydown", (e) => {

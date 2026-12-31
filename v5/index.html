@@ -23,7 +23,7 @@
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="modulepreload" href="vendor/GLTFLoader.js">
 <link rel="preload" as="image" type="image/webp" href="assets/portrait-cutout.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <script>(function(){
   var r=document.documentElement;
   function z(){r.style.setProperty("--z",Math.max(1,Math.min(innerWidth/1600,innerHeight/900)).toFixed(3))}
@@ -304,7 +304,7 @@
         </div>
         <label class="field"><span>الشركة أو النشاط</span><input name="company" autocomplete="organization" placeholder="اسم الشركة أو المجال"></label>
         <fieldset class="field">
-          <legend>محتاج إيه؟</legend>
+          <legend>محتاج إيه؟ <span class="chips-hint">(اسحب لترتيب الأولوية)</span></legend>
           <div class="chips">
             <label class="chip"><input type="checkbox" name="need" value="فريق مبيعات AI"><span>فريق مبيعات AI</span></label>
             <label class="chip"><input type="checkbox" name="need" value="شات بوت واتساب وإنستجرام"><span>شات بوت واتساب وإنستجرام</span></label>
@@ -367,6 +367,6 @@
   <b></b>
 </div>
 
-<script type="module" src="app.js?v=14"></script>
+<script type="module" src="app.js?v=15"></script>
 </body>
 </html>
