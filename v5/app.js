@@ -2361,6 +2361,8 @@ function applyLang(lang, redrawCards = true, persist = false) {
     if (inp && t.fNeedOpts[oi]) inp.value = t.fNeedOpts[oi];
   });
   setText("#cform .c-send", t.fSubmit);
+  const doneH2 = $("#c-done h2");
+  if (doneH2) doneH2.innerHTML = `${t.doneThanks}<span id="c-name">${$("#c-name")?.textContent || ""}</span>.`;
   setText("#c-done .c-sub", t.doneBody);
   setText("#c-wa-link", t.doneOpenWa);
   setText("#c-done .p-cta-alt", t.doneBack);
@@ -2920,9 +2922,22 @@ function renderNumberFlow(el, valueStr) {
     requestAnimationFrame(() => input.focus());
   };
 
-  const close = () => {
+  const close = (animate = false) => {
+    if (animate && dialog && !reduced) {
+      dialog.classList.remove("is-pointer-open");
+      dialog.classList.add("is-closing");
+      setTimeout(() => {
+        backdrop.hidden = true;
+        dialog.classList.remove("is-closing");
+        if (lastFocused && typeof lastFocused.focus === "function") {
+          try { lastFocused.focus(); } catch {}
+        }
+        lastFocused = null;
+      }, 120);
+      return;
+    }
     backdrop.hidden = true;
-    dialog?.classList.remove("is-pointer-open");
+    dialog?.classList.remove("is-pointer-open", "is-closing");
     if (lastFocused && typeof lastFocused.focus === "function") {
       try { lastFocused.focus(); } catch {}
     }
@@ -2930,7 +2945,7 @@ function renderNumberFlow(el, valueStr) {
   };
 
   trigger?.addEventListener("click", () => open(true));
-  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(true); });
   input.addEventListener("input", () => { activeIdx = 0; render(); });
   input.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown") { e.preventDefault(); activeIdx = (activeIdx + 1) % Math.max(1, currentItems.length); render(); }

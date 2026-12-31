@@ -2260,6 +2260,15 @@ html[data-theme="light"] .fit-est-tag {
   color: var(--mute);
 }
 
+/* #cmd-palette crisp exit animation (pointer dismiss) */
+.cmd-dialog.is-closing {
+  animation: cmdPopOut 120ms var(--ease-out) forwards;
+}
+@keyframes cmdPopOut {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.97) translateY(-4px); }
+}
+
 /* ---------- mobile 390px fixes ---------- */
 @media (max-width: 480px) {
   .box { max-width: 100vw; }
