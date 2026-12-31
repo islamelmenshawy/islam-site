@@ -18,7 +18,7 @@ export const UI = {
     navCVFull: "السيرة الذاتية",
     menuBtn: "القائمة",
     heroLead:
-      "أبني فرق مبيعات بالذكاء الاصطناعي داخل شركتك — جاهزة وشغّالة خلال 5 أيام. خبرة +10 سنين في مبيعات برمجيات B2B (ERP · POS · متاجر إلكترونية).",
+      "أبني فرق مبيعات بالذكاء الاصطناعي داخل شركتك، جاهزة وشغّالة خلال 5 أيام. خبرة +10 سنين في مبيعات برمجيات B2B (ERP · POS · متاجر إلكترونية).",
     explore: "استكشف الشغل",
     backToPortrait: "العودة للبورتريه",
     of: "من",
@@ -39,7 +39,7 @@ export const UI = {
     selAll: "استكشف كل الأعمال في الفضاء ثلاثي الأبعاد",
     selEnd: "، 12 محطة مرتّبة ورا بعض.",
     aboutSrc: "مين أنا",
-    aboutTitle: "باني أنظمة مبيعات، مش كلام على السوشيال.",
+    aboutTitle: "باني أنظمة مبيعات بخبرة +10 سنين في السوق.",
     aboutBody:
       "اشتغلت على بيع أنظمة كاملة لتجار التجزئة والشركات: كاشير ومخزون وERP ومتجر أونلاين. وفي Vodafone على بورتفوليو حلول الأعمال كامل. وسنين كقائد فريق مبيعات.",
     aboutSelLabel: "أعمال مختارة",
@@ -122,7 +122,7 @@ export const UI = {
     navCVFull: "Curriculum Vitae",
     menuBtn: "Menu",
     heroLead:
-      "I build AI sales teams inside your company — live and working in five days. 10+ years in B2B software sales (ERP · POS · E-Commerce).",
+      "I build AI sales teams inside your company, live and running in five days. 10+ years in B2B software sales (ERP, POS, and e-commerce).",
     explore: "Explore the work",
     backToPortrait: "Back to portrait",
     of: "of",
@@ -143,7 +143,7 @@ export const UI = {
     selAll: "fly through everything in 3D",
     selEnd: ", 12 curated stops in sequence.",
     aboutSrc: "About",
-    aboutTitle: "I build sales systems, not social noise.",
+    aboutTitle: "10+ years building and selling B2B sales systems.",
     aboutBody:
       "I spent years selling end-to-end systems for retail and B2B: POS, inventory, ERP, and online stores. Full business solutions portfolio at Vodafone, plus years leading sales teams.",
     aboutSelLabel: "Selected work",
@@ -212,7 +212,7 @@ export const UI = {
 };
 
 export const ABOUT_EN = {
-  title: "I build sales systems, not social noise.",
+  title: "10+ years building and selling B2B sales systems.",
   paragraphs: [
     "I spent years selling end-to-end systems for retail and B2B: POS, inventory, ERP, and online stores. Full business solutions portfolio at Vodafone, plus years leading sales teams.",
     "Now I build AI sales teams inside companies and deliver them live in five days.",
@@ -232,8 +232,8 @@ export const WORKS_EN = {
     category: "Core Offer",
     badge: "Live in 5 days",
     summary:
-      "Not a Q&A bot. A team of AI agents working on your company data, built and delivered live by me in five days.",
-    note: "Signals, qualification, first message, replies, and follow-up — all executed by AI agents, not manual sending.",
+      "A team of AI agents trained on your product, pricing, and customer data, built and delivered live by me in five days.",
+    note: "AI agents handle signals, qualification, first messages, replies, and follow-up automatically.",
     listTitle: "Six Pipeline Stages",
     items: [
       { num: "01", title: "Signals", desc: "Who is searching right now" },
@@ -295,7 +295,7 @@ export const WORKS_EN = {
     summary: "Personalized outreach written for each prospect's context, plus objection handling under your rules.",
     listTitle: "Stage Breakdown",
     items: [
-      { num: "03", title: "First Message", desc: "Written for their context — grounded in prospect data, not generic templates." },
+      { num: "03", title: "First Message", desc: "Written for each prospect's context using real account data." },
       { num: "04", title: "Replies", desc: "Handling objections from your real pricing & product data, reviewable before sending." },
     ],
     ctaLabel: "Book 15-min call",

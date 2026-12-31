@@ -2869,6 +2869,7 @@ function renderNumberFlow(el, valueStr) {
   let activeIdx = 0;
   let currentItems = [];
   let lastFocused = null;
+  let closeTimer = 0;
 
   const getItems = (query) => {
     const q = (query || "").trim().toLowerCase();
@@ -2912,6 +2913,8 @@ function renderNumberFlow(el, valueStr) {
   };
 
   const open = (viaPointer = false) => {
+    clearTimeout(closeTimer);
+    dialog?.classList.remove("is-closing");
     lastFocused = document.activeElement;
     backdrop.hidden = false;
     dialog?.classList.toggle("is-pointer-open", viaPointer && !reduced);
@@ -2923,10 +2926,11 @@ function renderNumberFlow(el, valueStr) {
   };
 
   const close = (animate = false) => {
+    clearTimeout(closeTimer);
     if (animate && dialog && !reduced) {
       dialog.classList.remove("is-pointer-open");
       dialog.classList.add("is-closing");
-      setTimeout(() => {
+      closeTimer = setTimeout(() => {
         backdrop.hidden = true;
         dialog.classList.remove("is-closing");
         if (lastFocused && typeof lastFocused.focus === "function") {
