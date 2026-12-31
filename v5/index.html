@@ -23,7 +23,7 @@
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="modulepreload" href="vendor/GLTFLoader.js">
 <link rel="preload" as="image" type="image/webp" href="assets/portrait-cutout.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=14">
 <script>(function(){
   var r=document.documentElement;
   function z(){r.style.setProperty("--z",Math.max(1,Math.min(innerWidth/1600,innerHeight/900)).toFixed(3))}
@@ -98,6 +98,7 @@
     </span>
   </div>
   <div class="ctrl-pills">
+    <button type="button" class="pill-btn cmd-trigger" id="cmd-open" title="بحث سريع (Ctrl+K)" aria-label="بحث سريع">⌘K</button>
     <button type="button" class="pill-btn" id="lang-toggle" title="Switch to English" aria-label="تغيير اللغة">EN</button>
     <button type="button" class="pill-btn" id="theme-toggle" title="الوضع الفاتح" aria-label="تبديل الوضع الفاتح والداكن">☀</button>
   </div>
@@ -341,6 +342,22 @@
 <!-- copy toast -->
 <div class="copy-toast" id="copy-toast" role="status" aria-live="polite">تم نسخ الرابط</div>
 
+<!-- Affect UI Command Palette (Ctrl+K / Cmd+K) -->
+<div class="cmd-backdrop" id="cmd-palette" hidden role="dialog" aria-modal="true" aria-label="لوحة الأوامر السريعة">
+  <div class="cmd-dialog">
+    <div class="cmd-head">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="cmd-input" autocomplete="off" placeholder="ابحث في الأعمال أو الأوامر..." aria-label="ابحث في الأعمال أو الأوامر">
+      <kbd class="cmd-kbd">ESC</kbd>
+    </div>
+    <ul class="cmd-list" id="cmd-list" role="listbox"></ul>
+    <div class="cmd-foot">
+      <span><kbd class="cmd-kbd">↑↓</kbd> للتنقل</span>
+      <span><kbd class="cmd-kbd">↵</kbd> للفتح</span>
+    </div>
+  </div>
+</div>
+
 <!-- loader -->
 <div class="loader" id="loader" aria-label="جاري التحميل">
   <picture class="ld-mark">
@@ -350,6 +367,6 @@
   <b></b>
 </div>
 
-<script type="module" src="app.js?v=10"></script>
+<script type="module" src="app.js?v=14"></script>
 </body>
 </html>

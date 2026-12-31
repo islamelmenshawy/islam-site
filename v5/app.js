@@ -44,7 +44,10 @@ function updateClock() {
     second: "2-digit",
     hour12: false,
   }).format(new Date());
-  document.querySelectorAll(".clock").forEach((el) => (el.textContent = fmt));
+  document.querySelectorAll(".clock").forEach((el) => {
+    if (typeof renderNumberFlow === "function") renderNumberFlow(el, fmt);
+    else el.textContent = fmt;
+  });
 }
 updateClock();
 setInterval(updateClock, 1000);
@@ -2127,6 +2130,18 @@ function openWork(rawWork, fly = true) {
   )}`;
 }
 
+// Bespoke Affect UI / Animate UI vector thumbnails (replaces inconsistent 3D clay & raw index text)
+const WORK_THUMB_SVG = {
+  "ai-sales-team": `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="2" y="16" width="6" height="5" rx="1.5"/><rect x="16" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4m0 0-7 4m7-4 7 4"/></svg>`,
+  "baytree": `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>`,
+  "iqs": `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>`,
+  "ai-tools": `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><circle cx="12" cy="12" r="2"/></svg>`,
+  "platforms": `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>`,
+  "certifications": `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+  "faq": `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.9 2.3c-.9.5-1.4 1.1-1.4 2.1"/><path d="M12 17h.01"/></svg>`,
+  "default": `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3z"/><path d="M12 12 21 7.5M12 12v9M12 12 3 7.5"/></svg>`,
+};
+
 // Populate Selected & About lists (re-called when language switches)
 function renderLists() {
   const selList = $("#sel-list");
@@ -2137,11 +2152,15 @@ function renderLists() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "sel-item";
-    const thumbStyle = `background:linear-gradient(135deg,${w.accent.bg1},${w.accent.bg2});color:${w.accent.glow};`;
+    const isPortrait = rawW.id === "b2b-sales" && Boolean(w.image);
+    const thumbStyle = isPortrait
+      ? `background:linear-gradient(135deg,${w.accent.bg1},${w.accent.bg2});`
+      : `background:linear-gradient(145deg,${w.accent.bg1}cc,${w.accent.bg2}dd);color:${w.accent.glow};`;
+    const thumbContent = isPortrait
+      ? `<img src="${w.image}" alt="" loading="lazy">`
+      : (WORK_THUMB_SVG[rawW.id] || WORK_THUMB_SVG.default);
     btn.innerHTML = `
-      <span class="thumb" style="${thumbStyle}">${
-      w.image ? `<img src="${w.image}" alt="" loading="lazy">` : w.index
-    }</span>
+      <span class="thumb ${isPortrait ? "thumb-photo" : "thumb-icon"}" style="${thumbStyle}">${thumbContent}</span>
       <span class="meta">
         <span class="t">${w.title}</span>
         <span class="k">${w.subtitle}</span>
@@ -2179,11 +2198,13 @@ function applyTheme(theme, persist = false) {
   if (logoSrc && logoSrc.tagName === "SOURCE") logoSrc.srcset = webp;
   if (ldImg) ldImg.src = png;
   if (ldSrc && ldSrc.tagName === "SOURCE") ldSrc.srcset = webp;
-  const icon = currentTheme === "light" ? "☾" : "☀";
+  const iconSvg = currentTheme === "light"
+    ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`
+    : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
   const title = currentTheme === "light" ? UI[currentLang].themeDarkTitle : UI[currentLang].themeLightTitle;
   ["#theme-toggle", "#theme-toggle-m"].forEach((s) => {
     const b = $(s);
-    if (b) { b.textContent = icon; b.title = title; }
+    if (b) { b.innerHTML = iconSvg; b.title = title; }
   });
   // Live-rebuild floating 3D icon atlas so light mode immediately shows white-backed cards
   if (cloudMat && Object.keys(savedLogos).length && lastAtlasTheme !== currentTheme) {
@@ -2587,6 +2608,365 @@ function applyInitialQuery() {
 setTimeout(() => loaderEl.classList.add("done"), 5000);
 
 document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(rafId); rafId = 0; } else if (!rafId) { lastT = performance.now(); rafId = requestAnimationFrame(tick); } });
+
+// ---------- Motion & Micro-Interaction Engine ----------
+// (NumberFlow · React Bits Spotlight/Magnetic · Magic UI Blur-Fade · Motion WAAPI · dnd-kit Rail Scrub)
+
+function renderNumberFlow(el, valueStr) {
+  if (!el) return;
+  const s = String(valueStr ?? "");
+  if (reduced) {
+    el.textContent = s;
+    return;
+  }
+  const prev = el.dataset.nfVal || "";
+  if (prev === s && el.firstElementChild?.classList.contains("nf-wrap")) return;
+  el.dataset.nfVal = s;
+
+  let wrap = el.firstElementChild;
+  if (!wrap || !wrap.classList.contains("nf-wrap") || wrap.childNodes.length !== s.length) {
+    wrap = document.createElement("span");
+    wrap.className = "nf-wrap";
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch >= "0" && ch <= "9") {
+        const dWrap = document.createElement("span");
+        dWrap.className = "nf-digit";
+        const col = document.createElement("span");
+        col.className = "nf-col";
+        for (let n = 0; n <= 9; n++) {
+          const sp = document.createElement("span");
+          sp.textContent = String(n);
+          col.appendChild(sp);
+        }
+        col.style.transform = `translateY(-${Number(ch) * 10}%)`;
+        dWrap.appendChild(col);
+        wrap.appendChild(dWrap);
+      } else {
+        const sep = document.createElement("span");
+        sep.className = "nf-sep";
+        sep.textContent = ch;
+        wrap.appendChild(sep);
+      }
+    }
+    el.textContent = "";
+    el.appendChild(wrap);
+    return;
+  }
+
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    const node = wrap.childNodes[i];
+    if (ch >= "0" && ch <= "9" && node.classList?.contains("nf-digit")) {
+      const col = node.firstElementChild;
+      if (col) col.style.transform = `translateY(-${Number(ch) * 10}%)`;
+    } else if (node.classList?.contains("nf-sep")) {
+      node.textContent = ch;
+    }
+  }
+}
+
+// Hook NumberFlow + WAAPI caption swap onto #now-i, #now-t, #now-s
+(function initFlybarMotion() {
+  const nowI = $("#now-i");
+  const nowT = $("#now-t");
+  const nowS = $("#now-s");
+  if (!nowI) return;
+
+  let lastT = nowT?.textContent || "";
+  let lastS = nowS?.textContent || "";
+  const mo = new MutationObserver(() => {
+    const curI = nowI.dataset.nfVal ? nowI.textContent : nowI.textContent;
+    if (/^\d+$/.test((curI || "").trim()) && !nowI.querySelector(".nf-wrap")) {
+      renderNumberFlow(nowI, curI.trim());
+    }
+    if (!reduced) {
+      if (nowT && nowT.textContent !== lastT) {
+        lastT = nowT.textContent;
+        nowT.animate(
+          [
+            { opacity: 0.25, transform: "translateY(4px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+        );
+      }
+      if (nowS && nowS.textContent !== lastS) {
+        lastS = nowS.textContent;
+        nowS.animate(
+          [
+            { opacity: 0.25, transform: "translateY(3px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          { duration: 240, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+        );
+      }
+    }
+  });
+  mo.observe(nowI, { childList: true, characterData: true, subtree: true });
+  if (nowT) mo.observe(nowT, { childList: true, characterData: true, subtree: true });
+  if (nowS) mo.observe(nowS, { childList: true, characterData: true, subtree: true });
+
+  // Initial rolling digit setup for #now-i
+  if (/^\d+$/.test((nowI.textContent || "").trim())) {
+    renderNumberFlow(nowI, nowI.textContent.trim());
+  }
+})();
+
+// Magic UI: Drawer blur-fade staggered entrance when boxEl data-view changes
+(function initDrawerStagger() {
+  if (!boxEl || reduced) return;
+  const trigger = () => {
+    const viewName = boxEl.dataset.view;
+    if (!viewName || viewName === "closed") return;
+    const activeView = boxEl.querySelector(`.v-${viewName}`);
+    if (!activeView) return;
+    activeView.classList.remove("is-entering");
+    const items = activeView.querySelectorAll(".p-scroll > *, .sel-list > li, .d-grid > li, .cform > *");
+    items.forEach((el, idx) => {
+      el.classList.add("stagger-el");
+      el.style.setProperty("--stagger-i", String(Math.min(idx, 7)));
+    });
+    void activeView.offsetWidth;
+    activeView.classList.add("is-entering");
+  };
+  new MutationObserver(trigger).observe(boxEl, { attributes: true, attributeFilter: ["data-view"] });
+})();
+
+// React Bits: Pointer-tracking Spotlight inside drawer + Magnetic Pull on key buttons
+(function initPointerEffects() {
+  if (isMobile || reduced) return;
+
+  if (boxEl) {
+    boxEl.addEventListener(
+      "pointermove",
+      (e) => {
+        const card = e.target.closest?.(".d-grid li, .sel-list li, .p-cta");
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${(e.clientX - r.left).toFixed(1)}px`);
+        card.style.setProperty("--my", `${(e.clientY - r.top).toFixed(1)}px`);
+      },
+      { passive: true }
+    );
+  }
+
+  document.querySelectorAll(".start, #back, .pill-btn").forEach((btn) => {
+    btn.addEventListener("pointermove", (e) => {
+      const r = btn.getBoundingClientRect();
+      const dx = Math.max(-4, Math.min(4, (e.clientX - (r.left + r.width / 2)) * 0.16));
+      const dy = Math.max(-4, Math.min(4, (e.clientY - (r.top + r.height / 2)) * 0.16));
+      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    });
+    btn.addEventListener("pointerleave", () => {
+      btn.style.transform = "";
+    });
+  });
+})();
+
+// dnd-kit-inspired vertical pointer scrubbing on #flight-rail
+(function initRailScrub() {
+  const rail = $("#flight-rail");
+  if (!rail) return;
+  let scrubbing = false;
+  let lastDot = null;
+
+  const pickAndJump = (clientY) => {
+    const dots = Array.from(rail.querySelectorAll(".rail-dot"));
+    if (!dots.length) return;
+    let closest = null;
+    let best = Infinity;
+    for (const d of dots) {
+      const r = d.getBoundingClientRect();
+      const dist = Math.abs(clientY - (r.top + r.height / 2));
+      if (dist < best) {
+        best = dist;
+        closest = d;
+      }
+    }
+    if (closest && closest !== lastDot) {
+      lastDot = closest;
+      closest.click();
+    }
+  };
+
+  rail.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    scrubbing = true;
+    lastDot = null;
+    rail.classList.add("is-scrubbing");
+    try { rail.setPointerCapture(e.pointerId); } catch {}
+    pickAndJump(e.clientY);
+  });
+  rail.addEventListener("pointermove", (e) => {
+    if (!scrubbing) return;
+    pickAndJump(e.clientY);
+  });
+  const stop = (e) => {
+    if (!scrubbing) return;
+    scrubbing = false;
+    lastDot = null;
+    rail.classList.remove("is-scrubbing");
+    try { rail.releasePointerCapture(e.pointerId); } catch {}
+  };
+  rail.addEventListener("pointerup", stop);
+  rail.addEventListener("pointercancel", stop);
+})();
+
+// Gliding active indicator pill inside #flight-rail
+(function initRailIndicator() {
+  const rail = $("#flight-rail");
+  if (!rail) return;
+  let pill = rail.querySelector(".rail-indicator");
+  if (!pill) {
+    pill = document.createElement("span");
+    pill.className = "rail-indicator";
+    pill.setAttribute("aria-hidden", "true");
+    rail.prepend(pill);
+  }
+  const sync = () => {
+    const active = rail.querySelector(".rail-dot.active");
+    if (!active) {
+      pill.style.opacity = "0";
+      return;
+    }
+    const y = active.offsetTop + active.offsetHeight / 2 - 5;
+    pill.style.opacity = "1";
+    pill.style.transform = `translateY(${y.toFixed(1)}px)`;
+  };
+  new MutationObserver(sync).observe(rail, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class"],
+    childList: true,
+  });
+  addEventListener("resize", sync, { passive: true });
+  requestAnimationFrame(sync);
+})();
+
+// ---------- Round 4: Affect UI Command Palette (Ctrl+K / Cmd+K) ----------
+(function initCommandPalette() {
+  const backdrop = $("#cmd-palette");
+  const dialog = backdrop?.querySelector(".cmd-dialog");
+  const input = $("#cmd-input");
+  const list = $("#cmd-list");
+  const trigger = $("#cmd-open");
+  if (!backdrop || !input || !list) return;
+
+  let activeIdx = 0;
+  let currentItems = [];
+
+  const getItems = (query) => {
+    const q = (query || "").trim().toLowerCase();
+    const isEn = currentLang === "en";
+    const workItems = WORKS.map((rawW) => {
+      const w = localizeWork(rawW, currentLang);
+      return {
+        label: w.title,
+        sub: w.subtitle,
+        badge: w.index,
+        run: () => openWork(rawW, true),
+      };
+    });
+    const quickItems = [
+      { label: isEn ? "Selected Work" : "الأعمال المختارة", sub: isEn ? "Open curated drawer" : "افتح القائمة المختارة", badge: "VIEW", run: () => setBoxView("selected") },
+      { label: isEn ? "About Me" : "مين أنا", sub: isEn ? "Experience & track record" : "الخبرة والمسار المهني", badge: "VIEW", run: () => setBoxView("about") },
+      { label: isEn ? "Book 15-min Call" : "احجز مكالمة 15 دقيقة", sub: isEn ? "Direct WhatsApp contact" : "تواصل مباشر على واتساب", badge: "ACT", run: () => setBoxView("contact") },
+      { label: isEn ? "Toggle Light / Dark Theme" : "تبديل الوضع الفاتح / الداكن", sub: isEn ? "Switch visual appearance" : "تغيير مظهر الموقع", badge: "UI", run: () => applyTheme(currentTheme === "light" ? "dark" : "light", true) },
+      { label: isEn ? "Switch to Arabic (RTL)" : "Switch to English (LTR)", sub: isEn ? "Change interface language" : "تغيير لغة الواجهة", badge: "LANG", run: () => $("#lang-toggle")?.click() },
+      { label: isEn ? "Open CV" : "السيرة الذاتية", sub: "cv/", badge: "LINK", run: () => { location.href = "cv/"; } },
+    ];
+    const all = [...workItems, ...quickItems];
+    if (!q) return all;
+    return all.filter((it) => `${it.label} ${it.sub} ${it.badge}`.toLowerCase().includes(q));
+  };
+
+  const render = () => {
+    currentItems = getItems(input.value);
+    activeIdx = Math.min(activeIdx, Math.max(0, currentItems.length - 1));
+    list.innerHTML = "";
+    currentItems.forEach((it, idx) => {
+      const li = document.createElement("li");
+      li.className = "cmd-item" + (idx === activeIdx ? " is-active" : "");
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", String(idx === activeIdx));
+      li.innerHTML = `<span><strong>${it.label}</strong><br><span class="cmd-item-sub">${it.sub}</span></span><span class="cmd-item-badge">${it.badge}</span>`;
+      li.addEventListener("mouseenter", () => { activeIdx = idx; render(); });
+      li.addEventListener("click", () => { close(); it.run(); });
+      list.appendChild(li);
+    });
+  };
+
+  const open = (viaPointer = false) => {
+    backdrop.hidden = false;
+    dialog?.classList.toggle("is-pointer-open", viaPointer && !reduced);
+    input.value = "";
+    input.placeholder = currentLang === "en" ? "Search works or commands..." : "ابحث في الأعمال أو الأوامر...";
+    activeIdx = 0;
+    render();
+    requestAnimationFrame(() => input.focus());
+  };
+
+  const close = () => {
+    backdrop.hidden = true;
+    dialog?.classList.remove("is-pointer-open");
+  };
+
+  trigger?.addEventListener("click", () => open(true));
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
+  input.addEventListener("input", () => { activeIdx = 0; render(); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); activeIdx = (activeIdx + 1) % Math.max(1, currentItems.length); render(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); activeIdx = (activeIdx - 1 + Math.max(1, currentItems.length)) % Math.max(1, currentItems.length); render(); }
+    else if (e.key === "Enter" && currentItems[activeIdx]) { e.preventDefault(); const fn = currentItems[activeIdx].run; close(); fn(); }
+    else if (e.key === "Escape") { e.preventDefault(); close(); }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (backdrop.hidden) open(false); // instant keyboard open per emil-design-eng
+      else close();
+    } else if (e.key === "Escape" && !backdrop.hidden) {
+      close();
+    }
+  });
+})();
+
+// ---------- Round 4: dnd-kit-style draggable priority chips in #cform ----------
+(function initDraggableChips() {
+  const container = document.querySelector(".chips");
+  if (!container) return;
+  let dragged = null;
+
+  container.querySelectorAll(".chip").forEach((chip) => {
+    chip.setAttribute("draggable", "true");
+    chip.addEventListener("dragstart", () => {
+      dragged = chip;
+      chip.classList.add("is-dragging");
+    });
+    chip.addEventListener("dragend", () => {
+      chip.classList.remove("is-dragging");
+      container.querySelectorAll(".is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
+      dragged = null;
+    });
+    chip.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      if (dragged && dragged !== chip) chip.classList.add("is-drag-over");
+    });
+    chip.addEventListener("dragleave", () => chip.classList.remove("is-drag-over"));
+    chip.addEventListener("drop", (e) => {
+      e.preventDefault();
+      chip.classList.remove("is-drag-over");
+      if (!dragged || dragged === chip) return;
+      const nodes = Array.from(container.children);
+      const fromIdx = nodes.indexOf(dragged);
+      const toIdx = nodes.indexOf(chip);
+      if (fromIdx < toIdx) container.insertBefore(dragged, chip.nextSibling);
+      else container.insertBefore(dragged, chip);
+    });
+  });
+})();
 
 initScene().catch((err) => {
   console.error("Failed to initialize 3D cosmos:", err);

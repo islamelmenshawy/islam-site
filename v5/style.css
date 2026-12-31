@@ -18,6 +18,13 @@
   --pad: clamp(16px, 2vw, 32px);
   --box-open: clamp(440px, 40vw, 720px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.15);
+  --dur-fast: 160ms;
+  --dur-ui: 220ms;
+  --dur-drawer: 420ms;
 }
 
 html[data-theme="light"] {
@@ -1315,6 +1322,673 @@ body.far .social { bottom: calc(var(--pad) + 56px); }
 }
 .sonar.s2 { animation-delay: 1.3s; }
 @keyframes sonarOut { 0% { transform: scale(.85); opacity: .7; } 100% { transform: scale(1.28); opacity: 0; } }
+
+/* ==========================================================================
+   Motion & Interaction Upgrade
+   (Bézier Easing · Liquid Glass · NumberFlow · Magic UI · React Bits · Animate UI · Affect UI)
+   ========================================================================== */
+
+/* Tactile press feedback across interactive controls */
+.pill-btn:active,
+.start:active,
+.p-cta-btn:active,
+.back-link:active,
+#back:active,
+.chip span:active {
+  transform: scale(0.97) !important;
+  transition-duration: 100ms !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill-btn:hover { transform: scale(1.05); }
+}
+
+/* Calibrated drawer physics (iOS-like drawer curve, snappier than 0.72s) */
+.box {
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 64px rgba(0, 0, 0, 0.42);
+  transition: transform var(--dur-drawer) var(--ease-drawer), opacity 320ms var(--ease-out), visibility 0s linear var(--dur-drawer);
+}
+body.boxed .box {
+  transition: transform var(--dur-drawer) var(--ease-drawer), opacity 320ms var(--ease-out), visibility 0s;
+}
+html[data-theme="light"] .box {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 20px 50px rgba(17, 18, 22, 0.12);
+}
+
+/* Liquid Glass optical layering for floating chrome */
+.rail,
+.hud,
+.mnav {
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 40px rgba(0, 0, 0, 0.34);
+}
+html[data-theme="light"] .rail,
+html[data-theme="light"] .hud,
+html[data-theme="light"] .mnav {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 14px 36px rgba(17, 18, 22, 0.1);
+}
+
+/* Magic UI: Shimmer light sweep on primary CTAs */
+.start,
+.p-cta-btn {
+  position: relative;
+  overflow: hidden;
+}
+.start::after,
+.p-cta-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+  transform: translateX(-120%);
+  pointer-events: none;
+  transition: transform 650ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .start:hover::after,
+  .p-cta-btn:hover::after {
+    transform: translateX(120%);
+  }
+}
+
+/* Magic UI: Blur-Fade Stagger on drawer entrance */
+.view.is-entering .stagger-el {
+  animation: blurFadeIn 340ms var(--ease-out) both;
+  animation-delay: calc(var(--stagger-i, 0) * 35ms);
+}
+@keyframes blurFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* React Bits: Pointer-tracking Spotlight on drawer cards */
+.d-grid li,
+.sel-list li,
+.p-cta {
+  position: relative;
+  overflow: hidden;
+}
+.d-grid li::before,
+.sel-list li::before,
+.p-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(47, 212, 228, 0.11), transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out);
+  z-index: 0;
+}
+html[data-theme="light"] .d-grid li::before,
+html[data-theme="light"] .sel-list li::before,
+html[data-theme="light"] .p-cta::before {
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(8, 127, 148, 0.09), transparent 65%);
+}
+.d-grid li:hover::before,
+.sel-list li:hover::before,
+.p-cta:hover::before {
+  opacity: 1;
+}
+.d-grid li > *,
+.sel-list li > *,
+.p-cta > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* NumberFlow: Tabular rolling digit columns */
+.nf-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.nf-digit {
+  display: inline-block;
+  overflow: hidden;
+  height: 1.15em;
+  line-height: 1.15em;
+  vertical-align: bottom;
+}
+.nf-col {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  transition: transform 360ms var(--ease-out);
+}
+.nf-col > span {
+  display: block;
+  height: 1.15em;
+  line-height: 1.15em;
+  text-align: center;
+}
+.nf-sep {
+  display: inline-block;
+  line-height: 1.15em;
+}
+
+/* Animate UI: Spring pop on selected filter chips & copy confirmation */
+.chip span {
+  transition: background 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 220ms var(--ease-spring);
+}
+.chip input:checked + span {
+  transform: scale(1.03);
+}
+.copy-link.done {
+  transition: background 200ms var(--ease-out), color 200ms var(--ease-out), transform 260ms var(--ease-spring);
+}
+
+/* Affect UI: Live telemetry status dot on HUD badge */
+.p-hud-badge::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-inline-end: 6px;
+  vertical-align: middle;
+  box-shadow: 0 0 8px var(--accent);
+  animation: hubPulse 2.2s var(--ease-in-out) infinite;
+}
+
+/* dnd-kit-inspired flight rail scrubbing cursor */
+.rail {
+  touch-action: none;
+  user-select: none;
+}
+.rail.is-scrubbing {
+  border-color: var(--accent);
+}
+
+/* Reduced motion: cleanly disable all extra motion */
+@media (prefers-reduced-motion: reduce) {
+  .start::after,
+  .p-cta-btn::after,
+  .p-hud-badge::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .view.is-entering .stagger-el {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .nf-col {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Round 2 Craft Polish
+   (Custom Scrollbar · Border Beam · Specular Glass · Live Dot · Shiny Text · Gliding Rail)
+   ========================================================================== */
+
+/* Ultra-thin custom translucent scrollbar inside drawer */
+.p-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+html[data-theme="light"] .p-scroll {
+  scrollbar-color: rgba(17, 18, 22, 0.18) transparent;
+}
+.p-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.p-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.p-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  transition: background 200ms var(--ease-out);
+}
+.p-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(47, 212, 228, 0.45);
+}
+html[data-theme="light"] .p-scroll::-webkit-scrollbar-thumb {
+  background: rgba(17, 18, 22, 0.16);
+}
+html[data-theme="light"] .p-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(8, 127, 148, 0.45);
+}
+
+/* Specular layered Liquid Glass + Magic UI Border Beam on .box */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes borderBeam {
+  to { --beam-angle: 360deg; }
+}
+.box {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.065) 0%, rgba(18, 19, 23, 0.74) 36%, rgba(10, 11, 14, 0.84) 100%);
+}
+html[data-theme="light"] .box {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 247, 244, 0.84) 55%, rgba(240, 239, 234, 0.88) 100%);
+}
+.box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--beam-angle), transparent 0%, transparent 72%, rgba(47, 212, 228, 0.52) 86%, rgba(255, 255, 255, 0.65) 92%, transparent 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.55;
+  animation: borderBeam 10s linear infinite;
+}
+html[data-theme="light"] .box::after {
+  background: conic-gradient(from var(--beam-angle), transparent 0%, transparent 72%, rgba(8, 127, 148, 0.42) 88%, rgba(255, 255, 255, 0.9) 94%, transparent 100%);
+  opacity: 0.65;
+}
+
+/* Interactive polish on Selected Work list items */
+.sel-list li {
+  border-radius: 12px;
+  padding-inline: 8px;
+  margin-inline: -8px;
+  transition: background 200ms var(--ease-out), transform 220ms var(--ease-out);
+}
+.sel-list li:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+html[data-theme="light"] .sel-list li:hover {
+  background: rgba(17, 18, 22, 0.04);
+}
+.sel-list li img,
+.sel-list li .sel-thumb {
+  transition: transform 280ms var(--ease-spring);
+}
+.sel-list li:hover img,
+.sel-list li:hover .sel-thumb {
+  transform: scale(1.06);
+}
+.sel-list li .sel-i {
+  transition: color 200ms var(--ease-out);
+}
+.sel-list li:hover .sel-i {
+  color: var(--accent);
+}
+
+/* Affect UI: Live availability pulse dot next to Currently / حالياً */
+.col-go:first-of-type .k::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #25d366;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+  box-shadow: 0 0 8px rgba(37, 211, 102, 0.75);
+  animation: hubPulse 2.4s var(--ease-in-out) infinite;
+}
+
+/* React Bits: Subtle shiny metallic sheen on hero .bigname */
+@keyframes shinyName {
+  0% { background-position: 160% 0; }
+  100% { background-position: -60% 0; }
+}
+.bigname {
+  background-image: linear-gradient(105deg, var(--ink) 38%, rgba(47, 212, 228, 0.78) 50%, var(--ink) 62%);
+  background-size: 260% 100%;
+  background-position: 160% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shinyName 3.6s var(--ease-out) 0.5s 1 forwards;
+}
+
+/* Gliding active indicator pill inside #flight-rail */
+.rail {
+  position: fixed;
+}
+.rail-indicator {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 999px;
+  background: rgba(47, 212, 228, 0.22);
+  border: 1px solid rgba(47, 212, 228, 0.65);
+  box-shadow: 0 0 14px rgba(47, 212, 228, 0.55);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(0);
+  transition: transform 320ms var(--ease-spring), opacity 200ms var(--ease-out);
+  z-index: 0;
+}
+html[data-theme="light"] .rail-indicator {
+  background: rgba(8, 127, 148, 0.16);
+  border-color: rgba(8, 127, 148, 0.6);
+  box-shadow: 0 0 12px rgba(8, 127, 148, 0.4);
+}
+.rail-dot {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box::after,
+  .col-go:first-of-type .k::before,
+  .bigname {
+    animation: none !important;
+  }
+  .bigname {
+    -webkit-text-fill-color: var(--ink);
+  }
+  .rail-indicator {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Round 3 — Bespoke Buttons, Affect UI Vector Icons & Liquid Glass Thumbnails
+   ========================================================================== */
+
+/* Fix unwanted horizontal scrollbar inside drawer */
+.p-scroll {
+  overflow-x: hidden;
+}
+
+/* Liquid Glass rounded-square thumbnails inside Selected Work */
+.sel-item .thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 20px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  flex: none;
+  transition: transform 260ms var(--ease-spring), border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+}
+html[data-theme="light"] .sel-item .thumb {
+  border-color: rgba(17, 18, 22, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 16px rgba(17, 18, 22, 0.1);
+}
+.sel-item .thumb.thumb-icon svg {
+  transition: transform 280ms var(--ease-spring), filter 220ms var(--ease-out);
+}
+.sel-item .thumb.thumb-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 320ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sel-item:hover .thumb {
+    border-color: rgba(47, 212, 228, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 24px rgba(47, 212, 228, 0.14);
+  }
+  .sel-item:hover .thumb.thumb-icon svg {
+    transform: scale(1.1) rotate(-3deg);
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+  .sel-item:hover .thumb.thumb-photo img {
+    transform: scale(1.06);
+  }
+}
+
+/* Index number highlight on row hover */
+.sel-item .n {
+  font-variant-numeric: tabular-nums;
+  transition: color 200ms var(--ease-out), transform 220ms var(--ease-spring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sel-item:hover .n {
+    color: var(--accent);
+    transform: translateX(-2px);
+  }
+  html[dir="ltr"] .sel-item:hover .n {
+    transform: translateX(2px);
+  }
+}
+
+/* Upgraded Liquid Glass buttons & micro-animated icons */
+.pill-btn,
+.back-link {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: transform 180ms var(--ease-out), background 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+html[data-theme="light"] .pill-btn,
+html[data-theme="light"] .back-link {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(17, 18, 22, 0.06);
+}
+.pill-btn svg,
+.back-link svg {
+  transition: transform 240ms var(--ease-spring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pill-btn:hover,
+  .back-link:hover {
+    border-color: rgba(47, 212, 228, 0.42);
+  }
+  #theme-toggle:hover svg,
+  #theme-toggle-m:hover svg {
+    transform: rotate(22deg) scale(1.08);
+  }
+  .back-link:hover svg {
+    transform: translateX(2px);
+  }
+  html[dir="ltr"] .back-link:hover svg {
+    transform: translateX(-2px);
+  }
+}
+
+/* Specular primary CTAs */
+.p-cta-btn,
+.start {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px rgba(0, 0, 0, 0.24);
+  transition: transform 200ms var(--ease-out), box-shadow 220ms var(--ease-out), border-color 200ms var(--ease-out), background 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .p-cta-btn:hover,
+  .start:hover {
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 12px 30px rgba(47, 212, 228, 0.18);
+  }
+}
+
+/* ==========================================================================
+   Round 4 — Master Polish Audit Fixes + Affect UI Command Palette + dnd Chips
+   ========================================================================== */
+
+/* Fix 1: NumberFlow clock digit alignment (no clipping inside parentheses) */
+.nf-wrap {
+  vertical-align: -0.18em;
+  line-height: 1.15em;
+}
+.nf-digit {
+  width: 0.62em;
+  text-align: center;
+}
+.clock .nf-sep {
+  width: 0.3em;
+  text-align: center;
+}
+
+/* Fix 2: Light-mode Liquid Glass thumbnail parity */
+html[data-theme="light"] .sel-item .thumb.thumb-icon {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(236, 242, 246, 0.92)) !important;
+  color: var(--accent) !important;
+  border-color: rgba(8, 127, 148, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 6px 14px rgba(17, 18, 22, 0.08);
+}
+
+/* Fix 3: Drawer bottom scroll-fade mask + stronger Light-mode rail dots */
+.p-scroll {
+  padding-bottom: 24px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 92%, transparent 100%);
+}
+html[data-theme="light"] .rail-dot i {
+  background: rgba(17, 18, 22, 0.42);
+}
+
+/* Command Palette trigger pill */
+.cmd-trigger {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  opacity: 0.88;
+}
+
+/* Affect UI Command Palette (Liquid Glass modal) */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: start center;
+  padding: min(14vh, 110px) 16px 24px;
+  background: rgba(5, 6, 8, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.cmd-backdrop[hidden] {
+  display: none !important;
+}
+html[data-theme="light"] .cmd-backdrop {
+  background: rgba(245, 244, 240, 0.62);
+}
+.cmd-dialog {
+  width: min(560px, 100%);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(28, 30, 36, 0.92), rgba(14, 15, 19, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 32px 80px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.cmd-dialog.is-pointer-open {
+  animation: cmdPopIn 180ms var(--ease-out) both;
+}
+@keyframes cmdPopIn {
+  from { opacity: 0; transform: scale(0.96) translateY(-6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+html[data-theme="light"] .cmd-dialog {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(244, 243, 239, 0.96));
+  border-color: rgba(17, 18, 22, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 28px 70px rgba(17, 18, 22, 0.16);
+}
+.cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--mute);
+}
+.cmd-head input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+}
+.cmd-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--mute);
+  background: var(--pill-bg);
+  border: 1px solid var(--line);
+}
+.cmd-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  max-height: min(52vh, 360px);
+  overflow-y: auto;
+}
+.cmd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 13.5px;
+  transition: background 140ms var(--ease-out);
+}
+.cmd-item.is-active,
+.cmd-item:hover {
+  background: rgba(47, 212, 228, 0.12);
+}
+html[data-theme="light"] .cmd-item.is-active,
+html[data-theme="light"] .cmd-item:hover {
+  background: rgba(8, 127, 148, 0.1);
+}
+.cmd-item-sub {
+  font-size: 11.5px;
+  color: var(--mute);
+}
+.cmd-item-badge {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+.cmd-item.is-active .cmd-item-badge {
+  color: var(--accent);
+}
+.cmd-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--mute);
+}
+
+/* dnd-kit-style priority chip dragging */
+.chips .chip {
+  cursor: grab;
+  transition: transform 180ms var(--ease-spring), opacity 160ms var(--ease-out);
+}
+.chips .chip.is-dragging {
+  opacity: 0.45;
+  transform: scale(0.95);
+  cursor: grabbing;
+}
+.chips .chip.is-drag-over span {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
 
 /* ---------- mobile 390px fixes ---------- */
 @media (max-width: 480px) {
