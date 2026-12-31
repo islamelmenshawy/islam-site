@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /islam-site/v5/
+Disallow: /islam-site/v1.html
+Disallow: /islam-site/v2/
+Disallow: /islam-site/v3.html
+Disallow: /islam-site/v4.html
+
+User-agent: GPTBot
+Allow: /islam-site/v5/
+
+User-agent: OAI-SearchBot
+Allow: /islam-site/v5/
+
+User-agent: ClaudeBot
+Allow: /islam-site/v5/
+
+User-agent: PerplexityBot
+Allow: /islam-site/v5/
+
+Sitemap: https://islamelmenshawy.github.io/islam-site/sitemap.xml

@@ -1,0 +1,37 @@
+# إسلام المنشاوي — Islam Elmenshawy
+
+> B2B Software Sales Leader (10+ years: ERP, POS, E-Commerce, Vodafone Business) and AI Sales Systems Builder serving companies in Egypt & the Gulf. Builds and delivers custom AI Sales Teams live in 5 days.
+
+## Core Offer: AI Sales Team (Live in 5 Days)
+Not a generic Q&A chatbot. A team of AI agents trained on your company's product, pricing, and customer data — built and delivered personally by Islam Elmenshawy in five days.
+
+### Six Pipeline Stages
+1. Signals — detecting who is actively searching right now.
+2. Qualification — scoring who is worth pursuing against your product and pricing.
+3. First Message — personalized outreach written for the prospect's context.
+4. Replies — grounded objection handling (reviewable before sending if preferred).
+5. Follow-up — structured automated nudges so no lead is forgotten.
+6. Pipeline — everything logged to your existing CRM or structured spreadsheets.
+
+## Shipped Case Studies
+- **Baytree (Hair Extensions):** Bilingual AR/EN Instagram & WhatsApp sales bot (pricing, lengths, booking) plus a complete Shopify e-commerce store.
+- **IQS (Wellness Program, Lebanon):** ManyChat ad-reply automation connected to a Google Sheets CRM and a 4-question qualification booking site.
+
+## Experience & Stack
+- 10+ years B2B software sales at OSOSS, Yalla Plus, ExpandCart, and Vodafone Business.
+- AI & Automation Stack: ChatGPT/OpenAI, Claude, Gemini, Anthropic API, Microsoft Copilot, Perplexity, Hugging Face, Dialogflow, n8n, Make, Zapier, ManyChat.
+- Platforms: Salesforce, HubSpot, Zoho CRM, ERP/POS, Google Sheets, WhatsApp Business, Shopify, Vodafone Business.
+- Certifications: Anthropic, Microsoft, Make, Udemy, LinkedIn Learning, Vodafone.
+
+## FAQ
+- **What data does the team run on?** Your company data: product, pricing, and customers.
+- **Who sends the messages?** AI agents write, send, and reply under rules you set (reviewable before sending).
+- **How many days until it's live?** 5 days from kickoff to handover.
+- **Which CRM does it work with?** Any platform you already use, or structured spreadsheets if you have none.
+
+## Links & Contact
+- Portfolio: https://islamelmenshawy.github.io/islam-site/v5/
+- CV: https://islamelmenshawy.github.io/islam-site/v5/cv/
+- LinkedIn: https://linkedin.com/in/islam-elmenshawy
+- Email: islam.elmenshawy@gmail.com
+- WhatsApp / Phone: +20 106 945 2610

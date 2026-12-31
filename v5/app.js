@@ -2152,7 +2152,7 @@ function renderLists() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "sel-item";
-    const isPortrait = rawW.id === "b2b-sales" && Boolean(w.image);
+    const isPortrait = rawW.id === "b2b-experience" && Boolean(w.image);
     const thumbStyle = isPortrait
       ? `background:linear-gradient(135deg,${w.accent.bg1},${w.accent.bg2});`
       : `background:linear-gradient(145deg,${w.accent.bg1}cc,${w.accent.bg2}dd);color:${w.accent.glow};`;
@@ -2350,9 +2350,15 @@ function applyLang(lang, redrawCards = true, persist = false) {
   if (contactIn) { contactIn.placeholder = t.fContactPh; contactIn.previousElementSibling.textContent = t.fContact; }
   if (companyIn) { companyIn.placeholder = t.fCompanyPh; companyIn.previousElementSibling.textContent = t.fCompany; }
   if (msgIn) { msgIn.placeholder = t.fMsgPh; msgIn.previousElementSibling.textContent = t.fMsg; }
-  setText("#cform fieldset legend", t.fNeed);
-  document.querySelectorAll("#cform .chip span").forEach((sp, i) => {
-    if (t.fNeedOpts[i]) sp.textContent = t.fNeedOpts[i];
+  const legendEl = $("#cform fieldset legend");
+  if (legendEl) legendEl.innerHTML = `${t.fNeed} <span class="chips-hint">${t.fNeedHint || ""}</span>`;
+  document.querySelectorAll("#cform .chip").forEach((chip, i) => {
+    if (!chip.dataset.optIdx) chip.dataset.optIdx = String(i);
+    const oi = Number(chip.dataset.optIdx);
+    const sp = chip.querySelector("span");
+    const inp = chip.querySelector("input");
+    if (sp && t.fNeedOpts[oi]) sp.textContent = t.fNeedOpts[oi];
+    if (inp && t.fNeedOpts[oi]) inp.value = t.fNeedOpts[oi];
   });
   setText("#cform .c-send", t.fSubmit);
   setText("#c-done .c-sub", t.doneBody);
@@ -2562,7 +2568,7 @@ cform.addEventListener("submit", (e) => {
   e.preventDefault();
   cform.classList.add("tried");
   if (!cform.checkValidity()) {
-    cErr.textContent = "من فضلك اكتب اسمك ووسيلة التواصل وتفاصيل سريعة عن المشروع.";
+    cErr.textContent = UI[currentLang].fErr;
     return;
   }
   cErr.textContent = "";
@@ -2570,15 +2576,18 @@ cform.addEventListener("submit", (e) => {
   const name = (fd.get("name") || "").toString().trim();
   const contact = (fd.get("contact") || "").toString().trim();
   const company = (fd.get("company") || "").toString().trim();
-  const needs = fd.getAll("need").join("، ");
+  const needs = fd.getAll("need").join(currentLang === "en" ? ", " : "، ");
   const message = (fd.get("message") || "").toString().trim();
+  const estSummary = window.__islamEstSummary || "";
+  const tWa = UI[currentLang];
 
   const text = [
-    `أهلاً إسلام، أنا ${name}.`,
-    company ? `الشركة / النشاط: ${company}` : "",
-    contact ? `التواصل: ${contact}` : "",
-    needs ? `المطلوب: ${needs}` : "",
-    `التفاصيل: ${message}`,
+    `${tWa.waIntro} ${name}.`,
+    company ? `${tWa.waCompany}: ${company}` : "",
+    contact ? `${tWa.waContact}: ${contact}` : "",
+    needs ? `${tWa.waNeeds}: ${needs}` : "",
+    estSummary ? `${tWa.waEst}: ${estSummary}` : "",
+    `${tWa.waDetails}: ${message}`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -2756,10 +2765,12 @@ function renderNumberFlow(el, valueStr) {
       const r = btn.getBoundingClientRect();
       const dx = Math.max(-4, Math.min(4, (e.clientX - (r.left + r.width / 2)) * 0.16));
       const dy = Math.max(-4, Math.min(4, (e.clientY - (r.top + r.height / 2)) * 0.16));
-      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      btn.style.setProperty("--mag-x", `${dx.toFixed(1)}px`);
+      btn.style.setProperty("--mag-y", `${dy.toFixed(1)}px`);
     });
     btn.addEventListener("pointerleave", () => {
-      btn.style.transform = "";
+      btn.style.removeProperty("--mag-x");
+      btn.style.removeProperty("--mag-y");
     });
   });
 })();
@@ -3018,6 +3029,86 @@ function renderNumberFlow(el, valueStr) {
   if (pTitleEl) {
     new MutationObserver(syncTitle).observe(pTitleEl, { childList: true, characterData: true, subtree: true });
   }
+})();
+
+// ---------- Phase 4: 30-Second AI Sales Team Estimator ----------
+(function initFitEstimator() {
+  const box = $("#fit-est");
+  if (!box) return;
+  let channel = "wa-ig";
+  let leads = "mid";
+
+  const HOURS = {
+    low: { "wa-ig": 25, b2b: 30, both: 40 },
+    mid: { "wa-ig": 70, b2b: 85, both: 110 },
+    high: { "wa-ig": 160, b2b: 190, both: 240 },
+  };
+  const LABELS = {
+    ar: {
+      title: "مُقدّر سريع (30 ثانية)",
+      tag: "تقدير مبدئي · Sample",
+      ch: { "wa-ig": "واتساب وإنستجرام", b2b: "B2B Outbound", both: "الاثنين معاً" },
+      ld: { low: "< 100 طلب/شهر", mid: "100–500 طلب/شهر", high: "500+ طلب/شهر" },
+      hoursLbl: "ساعة/شهر توفير متوقع",
+      respLbl: "زمن الرد 24/7",
+      daysVal: "5 أيام",
+      daysLbl: "التسليم",
+    },
+    en: {
+      title: "Quick Estimator (30 sec)",
+      tag: "Sample estimate",
+      ch: { "wa-ig": "WhatsApp & IG", b2b: "B2B Outbound", both: "Both channels" },
+      ld: { low: "< 100 leads/mo", mid: "100–500 leads/mo", high: "500+ leads/mo" },
+      hoursLbl: "est. hrs saved/mo",
+      respLbl: "response time 24/7",
+      daysVal: "5 days",
+      daysLbl: "Delivery",
+    },
+  };
+
+  const render = () => {
+    const isEn = document.documentElement.lang === "en";
+    const L = isEn ? LABELS.en : LABELS.ar;
+    const hrs = HOURS[leads][channel];
+    const tEl = $("#fit-est-title");
+    const tagEl = $("#fit-est-tag");
+    const hEl = $("#est-hours");
+    const hlEl = $("#est-hours-lbl");
+    const rEl = $("#est-resp-lbl");
+    const dEl = $("#est-days");
+    const dlEl = $("#est-days-lbl");
+    if (tEl) tEl.textContent = L.title;
+    if (tagEl) tagEl.textContent = L.tag;
+    if (hEl) {
+      if (typeof renderNumberFlow === "function") renderNumberFlow(hEl, String(hrs));
+      else hEl.textContent = String(hrs);
+    }
+    if (hlEl) hlEl.textContent = L.hoursLbl;
+    if (rEl) rEl.textContent = L.respLbl;
+    if (dEl) dEl.textContent = L.daysVal;
+    if (dlEl) dlEl.textContent = L.daysLbl;
+    box.querySelectorAll('[data-est-group="channel"] .est-pill').forEach((b) => {
+      b.textContent = L.ch[b.dataset.val];
+      b.classList.toggle("active", b.dataset.val === channel);
+    });
+    box.querySelectorAll('[data-est-group="leads"] .est-pill').forEach((b) => {
+      b.textContent = L.ld[b.dataset.val];
+      b.classList.toggle("active", b.dataset.val === leads);
+    });
+    window.__islamEstSummary = `${L.ch[channel]} · ${L.ld[leads]} (~${hrs}h/mo)`;
+  };
+
+  box.addEventListener("click", (e) => {
+    const btn = e.target.closest?.(".est-pill");
+    if (!btn) return;
+    const grp = btn.parentElement?.dataset.estGroup;
+    if (grp === "channel") channel = btn.dataset.val;
+    if (grp === "leads") leads = btn.dataset.val;
+    render();
+  });
+
+  render();
+  new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();
 
 initScene().catch((err) => {
