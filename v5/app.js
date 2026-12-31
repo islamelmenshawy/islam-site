@@ -3001,6 +3001,9 @@ function renderNumberFlow(el, valueStr) {
       const toIdx = nodes.indexOf(chip);
       if (fromIdx < toIdx) container.insertBefore(dragged, chip.nextSibling);
       else container.insertBefore(dragged, chip);
+      if (typeof window.__islamToast === "function") {
+        window.__islamToast(currentLang === "en" ? "Priority order updated" : "تم تحديث ترتيب الأولويات");
+      }
     });
   });
 })();
@@ -3128,6 +3131,52 @@ function renderNumberFlow(el, valueStr) {
 
   render();
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+})();
+
+// ---------- Round 10: pick-ui-library — motion.dev Spring Physics & Sonner-grade Toast ----------
+(function initPickUiLibraries() {
+  let motionLib = null;
+  if (!reduced) {
+    import("https://cdn.jsdelivr.net/npm/motion@12/+esm")
+      .then((m) => { motionLib = m; })
+      .catch(() => { motionLib = null; });
+  }
+
+  window.__islamSpring = (el, keyframes, opts = {}) => {
+    if (!el || reduced) return;
+    if (motionLib && typeof motionLib.animate === "function") {
+      try {
+        motionLib.animate(el, keyframes, {
+          type: motionLib.spring,
+          stiffness: opts.stiffness || 380,
+          damping: opts.damping || 32,
+          mass: 0.9,
+        });
+        return;
+      } catch {}
+    }
+    try {
+      el.animate(
+        [
+          { opacity: Array.isArray(keyframes.opacity) ? keyframes.opacity[0] : 0, transform: `translateY(${Array.isArray(keyframes.y) ? keyframes.y[0] : 8}px) scale(${Array.isArray(keyframes.scale) ? keyframes.scale[0] : 0.97})` },
+          { opacity: Array.isArray(keyframes.opacity) ? keyframes.opacity[1] : 1, transform: `translateY(${Array.isArray(keyframes.y) ? keyframes.y[1] : 0}px) scale(${Array.isArray(keyframes.scale) ? keyframes.scale[1] : 1})` },
+        ],
+        { duration: opts.duration || 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "both" }
+      );
+    } catch {}
+  };
+
+  let toastTimer = 0;
+  window.__islamToast = (msg) => {
+    if (!toastEl) return;
+    clearTimeout(toastTimer);
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    window.__islamSpring(toastEl, { opacity: [0, 1], y: [12, 0], scale: [0.95, 1] }, { stiffness: 420, damping: 30 });
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove("show");
+    }, 2200);
+  };
 })();
 
 initScene().catch((err) => {
