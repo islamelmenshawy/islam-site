@@ -23,7 +23,7 @@
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="modulepreload" href="vendor/GLTFLoader.js">
 <link rel="preload" as="image" type="image/webp" href="assets/portrait-cutout.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <script>(function(){
   var r=document.documentElement;
   function z(){r.style.setProperty("--z",Math.max(1,Math.min(innerWidth/1600,innerHeight/900)).toFixed(3))}
@@ -130,13 +130,16 @@
 <!-- bottom hero overlay -->
 <section class="hero" id="intro">
   <div class="hero-row">
-    <p class="lead">أنا إسلام المنشاوي. ببيع برمجيات B2B من أكتر من 10 سنين — ERP وPOS ومتاجر إلكترونية — ودلوقتي ببني فرق مبيعات بالذكاء الاصطناعي جوّه الشركات، وبسلّمها شغّالة بنفسي.</p>
-    <button type="button" class="start" id="start" aria-label="استكشف الشغل">
-      <span>استكشف الشغل</span>
-      <i aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </i>
-    </button>
+    <p class="lead">أبني فرق مبيعات بالذكاء الاصطناعي داخل شركتك — جاهزة وشغّالة خلال 5 أيام. خبرة +10 سنين في مبيعات برمجيات B2B (ERP · POS · متاجر إلكترونية).</p>
+    <div class="hero-acts">
+      <button type="button" class="hero-book" id="hero-book" data-contact>احجز مكالمة 15 دقيقة</button>
+      <button type="button" class="start" id="start" aria-label="استكشف الشغل">
+        <span>استكشف الشغل</span>
+        <i aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </i>
+      </button>
+    </div>
   </div>
   <h1 class="bigname" id="bigname">إسلام المنشاوي</h1>
 </section>
@@ -367,6 +370,6 @@
   <b></b>
 </div>
 
-<script type="module" src="app.js?v=15"></script>
+<script type="module" src="app.js?v=16"></script>
 </body>
 </html>

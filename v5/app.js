@@ -2975,6 +2975,51 @@ function renderNumberFlow(el, valueStr) {
   });
 })();
 
+// ---------- Round 6: #social EN/AR Localization, Hero CTA Copy & Dynamic document.title ----------
+(function initRound6Polish() {
+  const baseTitles = {
+    ar: "إسلام المنشاوي — فريق مبيعات بالذكاء الاصطناعي",
+    en: "Islam Elmenshawy — AI Sales Team",
+  };
+  const syncLocaleExtras = () => {
+    const isEn = document.documentElement.lang === "en";
+    const heroBook = $("#hero-book");
+    if (heroBook) {
+      heroBook.textContent = isEn ? "Book a 15-min call" : "احجز مكالمة 15 دقيقة";
+    }
+    const socialVal = $("#social .v");
+    if (socialVal) {
+      const waHref = `${PROFILE.whatsappBase}?text=${encodeURIComponent(PROFILE.whatsappText)}`;
+      socialVal.innerHTML = isEn
+        ? `<a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener">LinkedIn</a>, <a href="${waHref}" target="_blank" rel="noopener">WhatsApp</a>, <a href="mailto:islam.elmenshawy@gmail.com">Email</a>, <a href="cv/">CV</a>`
+        : `<a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener">LinkedIn</a>، <a href="${waHref}" target="_blank" rel="noopener">واتساب</a>، <a href="mailto:islam.elmenshawy@gmail.com">إيميل</a>، <a href="cv/">السيرة</a>`;
+    }
+  };
+  const syncTitle = () => {
+    const isEn = document.documentElement.lang === "en";
+    const base = isEn ? baseTitles.en : baseTitles.ar;
+    const pTitle = $("#p-title")?.textContent?.trim();
+    if (boxEl?.dataset.view === "project" && pTitle) {
+      document.title = `${pTitle} — ${isEn ? "Islam Elmenshawy" : "إسلام المنشاوي"}`;
+    } else {
+      document.title = base;
+    }
+  };
+  syncLocaleExtras();
+  syncTitle();
+  new MutationObserver(() => {
+    syncLocaleExtras();
+    syncTitle();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  if (boxEl) {
+    new MutationObserver(syncTitle).observe(boxEl, { attributes: true, attributeFilter: ["data-view"] });
+  }
+  const pTitleEl = $("#p-title");
+  if (pTitleEl) {
+    new MutationObserver(syncTitle).observe(pTitleEl, { childList: true, characterData: true, subtree: true });
+  }
+})();
+
 initScene().catch((err) => {
   console.error("Failed to initialize 3D cosmos:", err);
   loaderEl.classList.add("done");
