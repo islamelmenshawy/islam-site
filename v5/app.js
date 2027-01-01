@@ -530,7 +530,12 @@ function openWork(rawWork, fly = true) {
   if (work.previewImage) {
     const fig = document.createElement("figure");
     fig.className = "case-shot";
-    fig.innerHTML = `<img src="${work.previewImage}" alt="${work.title}" loading="lazy"><figcaption>${currentLang === "en" ? "Illustrative system preview" : "معاينة توضيحية للنظام"}</figcaption>`;
+    const logosHtml = Array.isArray(work.previewLogos)
+      ? `<div class="case-brands">${work.previewLogos
+          .map((b) => `<span class="case-brand"><img src="${b.logo}" alt="${b.name}" width="15" height="15"><span>${b.name}</span></span>`)
+          .join("")}</div>`
+      : "";
+    fig.innerHTML = `<img src="${work.previewImage}" alt="${work.title}" loading="lazy"><figcaption><span>${currentLang === "en" ? "Illustrative system preview" : "معاينة توضيحية للنظام"}</span>${logosHtml}</figcaption>`;
     detailsEl.appendChild(fig);
   }
   if (work.built) {

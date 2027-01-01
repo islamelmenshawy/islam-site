@@ -198,6 +198,11 @@ export const WORKS = [
     },
     image: "assets/3d/work.webp",
     previewImage: "assets/cases/baytree-preview.jpg",
+    previewLogos: [
+      { name: "WhatsApp", logo: "assets/logos/whatsapp.svg" },
+      { name: "Instagram", logo: "assets/logos/instagram.svg" },
+      { name: "Shopify", logo: "assets/logos/shopify.svg" },
+    ],
     summary: "بوت مبيعات على إنستجرام وواتساب، وموقع Shopify كامل للبراند.",
     built:
       "بوت بلغتين عربي وإنجليزي: أسعار وطولات وحجز، ومتجر Shopify كامل.",
@@ -234,6 +239,11 @@ export const WORKS = [
     },
     image: "assets/3d/data.webp",
     previewImage: "assets/cases/iqs-preview.jpg",
+    previewLogos: [
+      { name: "ManyChat", logo: "assets/logos/lg-manychat.png" },
+      { name: "Google Sheets", logo: "assets/logos/googlesheets.svg" },
+      { name: "Meta", logo: "assets/logos/meta.svg" },
+    ],
     summary:
       "أتمتة ManyChat مربوطة بـ CRM على Google Sheets، وموقع الحجز بتاعهم.",
     built:
