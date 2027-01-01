@@ -17,8 +17,8 @@
 })();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Islam Elmenshawy — CV | AI Sales Systems Architect</title>
-<meta name="description" content="Islam Elmenshawy, AI Sales Systems Architect and Automation Solutions Consultant. Full CV: summary, competencies, experience, projects, certifications.">
+<title>Islam Elmenshawy — CV | AI Sales Systems Builder</title>
+<meta name="description" content="Islam Elmenshawy, AI Sales Systems Builder | B2B Sales & Automation. Full CV: summary, competencies, experience, projects, certifications.">
 <meta name="theme-color" content="#0a0a0b">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch.png">
@@ -32,18 +32,25 @@
     "@type": "Person",
     "name": "Islam Elmenshawy",
     "alternateName": "إسلام المنشاوي",
-    "jobTitle": "AI Sales Systems Architect & B2B Software Sales Leader",
+    "jobTitle": "AI Sales Systems Builder & B2B Software Sales Leader",
     "url": "https://islamelmenshawy.github.io/islam-site/v5/",
     "email": "mailto:islam.elmenshawy@gmail.com",
     "telephone": "+201069452610",
-    "sameAs": ["https://linkedin.com/in/islam-elmenshawy"]
+    "sameAs": [
+      "https://linkedin.com/in/islam-elmenshawy",
+      "https://www.facebook.com/IslamElmenshawyAI",
+      "https://www.instagram.com/islamelmenshawyai"
+    ]
   }
 }
 </script>
 <meta property="og:title" content="Islam Elmenshawy — CV">
-<meta property="og:description" content="AI Sales Systems Architect | Automation Solutions Consultant">
+<meta property="og:description" content="AI Sales Systems Builder | B2B Sales & Automation">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://islamelmenshawy.github.io/islam-site/v5/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="إسلام المنشاوي — فريق مبيعات بالذكاء الاصطناعي جاهز في 5 أيام">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,11 +60,15 @@
   "@context": "https://schema.org",
   "@type": "Person",
   "name": "Islam Elmenshawy",
-  "jobTitle": "AI Sales Systems Architect | Automation Solutions Consultant",
+  "jobTitle": "AI Sales Systems Builder | B2B Sales & Automation",
   "telephone": "+20 1069452610",
   "email": "islam.elmenshawy@gmail.com",
   "url": "https://islamelmenshawy.github.io/islam-site/v5/cv/",
-  "sameAs": ["https://linkedin.com/in/islam-elmenshawy"],
+  "sameAs": [
+    "https://linkedin.com/in/islam-elmenshawy",
+    "https://www.facebook.com/IslamElmenshawyAI",
+    "https://www.instagram.com/islamelmenshawyai"
+  ],
   "address": {"@type": "PostalAddress", "addressCountry": "EG"},
   "knowsLanguage": ["ar", "en"],
   "alumniOf": {"@type": "EducationalOrganization", "name": "Higher Institute of Social Work"},
@@ -203,6 +214,7 @@
     gap: 28px;
     align-items: center;
   }
+  .hero-card > div { min-width: 0; max-width: 100%; }
   .eyebrow {
     font-size: 11px;
     letter-spacing: 0.16em;
@@ -222,7 +234,7 @@
     letter-spacing: -0.02em;
     margin-bottom: 10px;
   }
-  .subtitle { font-size: clamp(15px, 2vw, 19px); color: var(--mute); font-weight: 400; max-width: 48ch; }
+  .subtitle { font-size: clamp(15px, 2vw, 19px); color: var(--mute); font-weight: 400; max-width: 100%; overflow-wrap: break-word; word-wrap: break-word; }
   .contact-row {
     display: flex;
     flex-wrap: wrap;
@@ -236,6 +248,7 @@
     border-bottom: 1px solid rgba(47, 212, 228, 0.35);
     padding-bottom: 1px;
     color: var(--ink);
+    overflow-wrap: anywhere;
   }
   .contact-row a:hover { border-color: var(--accent); color: var(--accent); }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
@@ -440,6 +453,11 @@
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .comp, .grid2 { grid-template-columns: 1fr; }
   }
+  @media (max-width: 480px) {
+    .hero-card { padding: 20px 16px; }
+    h1 { font-size: clamp(28px, 8.5vw, 38px); }
+    .subtitle { font-size: 14.5px; line-height: 1.65; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .js .rv { opacity: 1; transform: none; }
@@ -516,7 +534,7 @@
       </picture>
       <div class="brand-txt">
         <div class="nm" id="brand-nm">Islam Elmenshawy</div>
-        <div class="rl" id="brand-rl">AI Sales Systems Architect · Automation Solutions Consultant</div>
+        <div class="rl" id="brand-rl">AI Sales Systems Builder · B2B Sales &amp; Automation</div>
       </div>
     </a>
     <nav class="nav" aria-label="Navigation">
@@ -553,12 +571,14 @@
       <div>
         <div class="eyebrow" id="hero-eyebrow">CURRICULUM VITAE <span lang="ar" dir="rtl">السيرة الذاتية</span></div>
         <h1 id="hero-name">Islam Elmenshawy</h1>
-        <p class="subtitle" id="hero-subtitle">AI Sales Systems Architect | Automation Solutions Consultant</p>
+        <p class="subtitle" id="hero-subtitle">AI Sales Systems Builder | B2B Sales &amp; Automation</p>
         <div class="contact-row">
           <span id="hero-loc">Egypt</span>
           <a href="tel:+201069452610" dir="ltr">+20 1069452610</a>
           <a href="mailto:islam.elmenshawy@gmail.com" dir="ltr">islam.elmenshawy@gmail.com</a>
           <a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener" dir="ltr">linkedin.com/in/islam-elmenshawy</a>
+          <a href="https://www.facebook.com/IslamElmenshawyAI" target="_blank" rel="noopener" dir="ltr">facebook.com/IslamElmenshawyAI</a>
+          <a href="https://www.instagram.com/islamelmenshawyai" target="_blank" rel="noopener" dir="ltr">instagram.com/islamelmenshawyai</a>
         </div>
         <div class="hero-actions">
           <a class="btn btn-primary" id="hero-cta" href="https://wa.me/201069452610?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A5%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D9%83%D8%A7%D9%84%D9%85%D8%A9%20%D9%A1%D9%A5%20%D8%AF%D9%82%D9%8A%D9%82%D8%A9" target="_blank" rel="noopener">Book 15-min call</a>
@@ -617,15 +637,15 @@
   var curLang = 'en';
   try {
     curTheme = localStorage.getItem('islam_theme') === 'light' ? 'light' : 'dark';
-    var savedLang = localStorage.getItem('islam_lang');
+    var savedLang = localStorage.getItem('islam_lang') || document.documentElement.lang;
     curLang = savedLang === 'ar' ? 'ar' : 'en';
   } catch (e) {}
 
   var CV_DATA = {
     en: {
-      pageTitle: 'Islam Elmenshawy — CV | AI Sales Systems Architect',
+      pageTitle: 'Islam Elmenshawy — CV | AI Sales Systems Builder',
       brandNm: 'Islam Elmenshawy',
-      brandRl: 'AI Sales Systems Architect · Automation Solutions Consultant',
+      brandRl: 'AI Sales Systems Builder · B2B Sales & Automation',
       nav: { home: 'Home', selected: 'Selected', about: 'About', contact: 'Contact', cv: 'CV', 'cv-full': 'Curriculum Vitae' },
       printShort: 'Print / PDF',
       printFull: 'Download / Print PDF',
@@ -635,7 +655,7 @@
       themeDarkM: '☾ Dark Mode',
       eyebrow: 'CURRICULUM VITAE <span lang="ar" dir="rtl">السيرة الذاتية</span>',
       heroName: 'Islam Elmenshawy',
-      heroSubtitle: 'AI Sales Systems Architect | Automation Solutions Consultant',
+      heroSubtitle: 'AI Sales Systems Builder | B2B Sales & Automation',
       heroLoc: 'Egypt',
       heroCta: 'Book 15-min call',
       heroBack: 'Back to 3D Portfolio',
@@ -803,9 +823,9 @@
       footBack: 'Back to 3D Portfolio'
     },
     ar: {
-      pageTitle: 'إسلام المنشاوي — السيرة الذاتية | مهندس أنظمة مبيعات بالذكاء الاصطناعي',
+      pageTitle: 'إسلام المنشاوي — السيرة الذاتية | باني أنظمة مبيعات بالذكاء الاصطناعي',
       brandNm: 'إسلام المنشاوي',
-      brandRl: 'مهندس أنظمة مبيعات بالذكاء الاصطناعي · مستشار حلول أتمتة',
+      brandRl: 'باني أنظمة مبيعات بالذكاء الاصطناعي · أتمتة ومبيعات B2B',
       nav: { home: 'الرئيسية', selected: 'المختار', about: 'مين أنا', contact: 'تواصل', cv: 'السيرة', 'cv-full': 'السيرة الذاتية' },
       printShort: 'طباعة / PDF',
       printFull: 'تحميل / طباعة PDF',
@@ -815,7 +835,7 @@
       themeDarkM: '☾ الوضع الداكن',
       eyebrow: 'السيرة الذاتية <span lang="en" dir="ltr">CURRICULUM VITAE</span>',
       heroName: 'إسلام المنشاوي',
-      heroSubtitle: 'مهندس أنظمة مبيعات بالذكاء الاصطناعي | مستشار حلول أتمتة',
+      heroSubtitle: 'باني أنظمة مبيعات بالذكاء الاصطناعي | أتمتة ومبيعات B2B',
       heroLoc: 'مصر',
       heroCta: 'احجز مكالمة 15 دقيقة',
       heroBack: 'العودة للموقع ثلاثي الأبعاد',
