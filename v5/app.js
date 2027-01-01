@@ -1698,8 +1698,24 @@ function applyInitialQuery() {
     if (socialVal) {
       const waHref = `${PROFILE.whatsappBase}?text=${encodeURIComponent(PROFILE.whatsappText)}`;
       socialVal.innerHTML = isEn
-        ? `<a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://www.facebook.com/IslamElmenshawyAI" target="_blank" rel="noopener">Facebook</a>, <a href="https://www.instagram.com/islamelmenshawyai" target="_blank" rel="noopener">Instagram</a>, <a href="${waHref}" target="_blank" rel="noopener">WhatsApp</a>, <a href="mailto:islam.elmenshawy@gmail.com">Email</a>, <a href="cv/">CV</a>`
-        : `<a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener">LinkedIn</a>، <a href="https://www.facebook.com/IslamElmenshawyAI" target="_blank" rel="noopener">Facebook</a>، <a href="https://www.instagram.com/islamelmenshawyai" target="_blank" rel="noopener">Instagram</a>، <a href="${waHref}" target="_blank" rel="noopener">واتساب</a>، <a href="mailto:islam.elmenshawy@gmail.com">إيميل</a>، <a href="cv/">السيرة</a>`;
+        ? `<a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://www.facebook.com/IslamElmenshawyAI" target="_blank" rel="noopener">IslamElmenshawyAI</a>, <a href="https://www.instagram.com/islamelmenshawyai" target="_blank" rel="noopener">@islamelmenshawyai</a>, <a href="${waHref}" target="_blank" rel="noopener">WhatsApp</a>, <a href="mailto:islam.elmenshawy@gmail.com">Email</a>, <a href="cv/">CV</a>`
+        : `<a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener">LinkedIn</a>، <a href="https://www.facebook.com/IslamElmenshawyAI" target="_blank" rel="noopener">IslamElmenshawyAI</a>، <a href="https://www.instagram.com/islamelmenshawyai" target="_blank" rel="noopener">@islamelmenshawyai</a>، <a href="${waHref}" target="_blank" rel="noopener">واتساب</a>، <a href="mailto:islam.elmenshawy@gmail.com">إيميل</a>، <a href="cv/">السيرة</a>`;
+    }
+    const factsEl = $(".v-about .facts");
+    if (factsEl) {
+      const sep = isEn ? ", " : "، ";
+      factsEl.innerHTML = isEn
+        ? `<div><p class="label">Selected work</p><p><button type="button" class="go-work" data-work="ai-sales-team">AI Sales Team</button>${sep}<button type="button" class="go-work" data-work="baytree">Baytree</button>${sep}<button type="button" class="go-work" data-work="iqs">IQS</button></p></div><div><p class="label">Tools &amp; certs</p><p><button type="button" class="go-work" data-work="ai-tools">AI Tools</button>${sep}<button type="button" class="go-work" data-work="platforms">12 Platforms</button>${sep}<button type="button" class="go-work" data-work="certifications">4 Cert Providers</button></p></div><div><p class="label">Direct contact</p><p><a href="tel:+201069452610" dir="ltr" style="display:inline-block">+20 106 945 2610</a><br><a href="mailto:islam.elmenshawy@gmail.com">islam.elmenshawy@gmail.com</a></p></div><div><p class="label">Elsewhere</p><p><a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener">LinkedIn</a>${sep}<a href="https://www.facebook.com/IslamElmenshawyAI" target="_blank" rel="noopener">IslamElmenshawyAI</a>${sep}<a href="https://www.instagram.com/islamelmenshawyai" target="_blank" rel="noopener">@islamelmenshawyai</a>${sep}<a href="cv/">CV</a>${sep}<button type="button" class="go-work" data-contact>Book a call</button></p></div>`
+        : `<div><p class="label">أعمال مختارة</p><p><button type="button" class="go-work" data-work="ai-sales-team">فريق مبيعات AI</button>${sep}<button type="button" class="go-work" data-work="baytree">Baytree</button>${sep}<button type="button" class="go-work" data-work="iqs">IQS</button></p></div><div><p class="label">الأدوات والشهادات</p><p><button type="button" class="go-work" data-work="ai-tools">أدوات الـ AI</button>${sep}<button type="button" class="go-work" data-work="platforms">12 منصة وأداة</button>${sep}<button type="button" class="go-work" data-work="certifications">شهادات من 4 جهات</button></p></div><div><p class="label">تواصل مباشر</p><p><a href="tel:+201069452610" dir="ltr" style="display:inline-block">+20 106 945 2610</a><br><a href="mailto:islam.elmenshawy@gmail.com">islam.elmenshawy@gmail.com</a></p></div><div><p class="label">المزيد</p><p><a href="https://linkedin.com/in/islam-elmenshawy" target="_blank" rel="noopener">LinkedIn</a>${sep}<a href="https://www.facebook.com/IslamElmenshawyAI" target="_blank" rel="noopener">IslamElmenshawyAI</a>${sep}<a href="https://www.instagram.com/islamelmenshawyai" target="_blank" rel="noopener">@islamelmenshawyai</a>${sep}<a href="cv/">السيرة الذاتية</a>${sep}<button type="button" class="go-work" data-contact>احجز مكالمة</button></p></div>`;
+      factsEl.querySelectorAll("[data-work]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = WORKS.find((w) => w.id === btn.dataset.work);
+          if (found) openWork(found, true);
+        });
+      });
+      factsEl.querySelectorAll("[data-contact]").forEach((btn) => {
+        btn.addEventListener("click", () => setBoxView("contact"));
+      });
     }
   };
   const syncTitle = () => {
