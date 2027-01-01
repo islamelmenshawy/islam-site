@@ -2,7 +2,7 @@
 
 export const UI = {
   ar: {
-    pageTitle: "إسلام المنشاوي — فريق مبيعات بالذكاء الاصطناعي",
+    pageTitle: "إسلام المنشاوي — فريق مبيعات بالذكاء الاصطناعي جاهز في 5 أيام",
     name: "إسلام المنشاوي",
     kCurrent: "حالياً:",
     vCurrent: "باني أنظمة مبيعات بالذكاء الاصطناعي · +10 سنين B2B",
@@ -18,7 +18,7 @@ export const UI = {
     navCVFull: "السيرة الذاتية",
     menuBtn: "القائمة",
     heroLead:
-      "أبني فرق مبيعات بالذكاء الاصطناعي داخل شركتك، جاهزة وشغّالة خلال 5 أيام. خبرة +10 سنين في مبيعات برمجيات B2B (ERP · POS · متاجر إلكترونية).",
+      "حوّل رسائل واتساب وإنستجرام وعملاء B2B لمكالمات مبيعات مؤهلة 24/7، بفريق مبيعات ذكاء اصطناعي يتبني على بيانات شركتك ويسلّم شغّال خلال 5 أيام.",
     explore: "استكشف الشغل",
     backToPortrait: "العودة للبورتريه",
     of: "من",
@@ -28,9 +28,9 @@ export const UI = {
     close: "إغلاق",
     copyLink: "نسخ الرابط",
     copied: "تم نسخ الرابط",
-    ctaK: "جاهز لفريق مبيعات بالذكاء الاصطناعي؟",
-    ctaT: "نشوف لو ينفع لشركتك في 15 دقيقة.",
-    ctaBtn: "احجز مكالمة 15 دقيقة",
+    ctaK: "بدل ما تضيع عملاء بسبب تأخر الرد",
+    ctaT: "نحدد أول 3 أتمتة تشتغل لشركتك في 15 دقيقة مجاناً.",
+    ctaBtn: "احجز تشخيص مجاني (15 د)",
     selSrc: "أعمال مختارة",
     selTitle: "ابدأ من هنا.",
     selBody:
@@ -106,7 +106,7 @@ export const UI = {
     langToggleTitle: "Switch to English",
   },
   en: {
-    pageTitle: "Islam Elmenshawy — AI Sales Team",
+    pageTitle: "Islam Elmenshawy — AI Sales Team Live in 5 Days",
     name: "Islam Elmenshawy",
     kCurrent: "Currently:",
     vCurrent: "AI Sales Systems Builder · 10+ yrs B2B",
@@ -122,7 +122,7 @@ export const UI = {
     navCVFull: "Curriculum Vitae",
     menuBtn: "Menu",
     heroLead:
-      "I build AI sales teams inside your company, live and running in five days. 10+ years in B2B software sales (ERP, POS, and e-commerce).",
+      "Turn WhatsApp, Instagram & B2B leads into qualified sales calls 24/7 with an AI sales team trained on your data and delivered live in 5 days.",
     explore: "Explore the work",
     backToPortrait: "Back to portrait",
     of: "of",
@@ -132,9 +132,9 @@ export const UI = {
     close: "Close",
     copyLink: "Copy link",
     copied: "Link copied",
-    ctaK: "Ready for an AI sales team?",
-    ctaT: "Let's check fit for your company in 15 minutes.",
-    ctaBtn: "Book 15-min call",
+    ctaK: "Stop losing leads to slow replies",
+    ctaT: "Map your first 3 AI sales workflows in 15 minutes free.",
+    ctaBtn: "Free 15-min Audit",
     selSrc: "Selected work",
     selTitle: "Start here.",
     selBody:
