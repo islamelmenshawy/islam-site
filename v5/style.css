@@ -2513,3 +2513,56 @@ html[data-theme="light"] .fit-est-tag {
   object-fit: contain;
   display: block;
 }
+
+/* Choreographed localized info pills around b2b-experience portrait (v25) */
+.p-hud-chip {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: rgba(12, 14, 18, 0.72);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.25);
+  z-index: 3;
+  animation: pChipIn 320ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+html[data-theme="light"] .p-hud-chip {
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 6px 16px rgba(17, 18, 22, 0.08);
+}
+.p-hud-chip b {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.p-hud-chip span {
+  font-size: 11px;
+  color: var(--mute);
+  line-height: 1.2;
+}
+.p-chip-tr { top: 14%; right: 12px; }
+.p-chip-tl { top: 14%; left: 12px; }
+.p-chip-br { bottom: 14%; right: 12px; }
+.p-chip-bl { bottom: 14%; left: 12px; }
+@keyframes pChipIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 480px) {
+  .p-hud-chip { padding: 5px 8px; border-radius: 10px; }
+  .p-hud-chip b { font-size: 11px; }
+  .p-hud-chip span { font-size: 9.5px; }
+  .p-chip-tr { top: 10%; right: 6px; }
+  .p-chip-tl { top: 10%; left: 6px; }
+  .p-chip-br { bottom: 10%; right: 6px; }
+  .p-chip-bl { bottom: 10%; left: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p-hud-chip { animation: none !important; opacity: 1 !important; transform: none !important; }
+}

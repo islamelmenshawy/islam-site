@@ -422,9 +422,28 @@ function renderAnimatedVisual(work) {
     </div>`;
   }
   if (work.id === "b2b-experience") {
+    const isEn = currentLang === "en";
+    const chips = isEn
+      ? [
+          { cls: "p-chip-tr", b: "10+ Years", s: "B2B Software Sales" },
+          { cls: "p-chip-tl", b: "Vodafone", s: "Business Solutions" },
+          { cls: "p-chip-br", b: "ERP · POS", s: "& E-Commerce" },
+          { cls: "p-chip-bl", b: "Egypt & Gulf", s: "Sales Team Leader" },
+        ]
+      : [
+          { cls: "p-chip-tr", b: "+10 سنين", s: "مبيعات B2B" },
+          { cls: "p-chip-tl", b: "Vodafone", s: "حلول الأعمال" },
+          { cls: "p-chip-br", b: "ERP · POS", s: "ومتاجر إلكترونية" },
+          { cls: "p-chip-bl", b: "مصر والخليج", s: "قائد فرق مبيعات" },
+        ];
     return `<div class="anim-stage anim-portrait">
       <img class="p-hero-img" src="assets/portrait-cutout.webp" alt="${work.title}">
-      <div class="p-hud-badge"><b>+10 YRS</b><span>ERP · POS · E-COM</span></div>
+      ${chips
+        .map(
+          (c, i) =>
+            `<div class="p-hud-chip ${c.cls}" style="--i:${i}"><b>${c.b}</b><span>${c.s}</span></div>`
+        )
+        .join("")}
     </div>`;
   }
   if (work.id === "ai-tools") {
