@@ -720,6 +720,7 @@ function applyLang(lang, redrawCards = true, persist = false) {
   setText("#bigname", t.name);
   setText(".hero .lead", t.heroLead);
   setText("#start span", t.explore);
+  $("#start")?.setAttribute("aria-label", t.explore);
   setText("#back span", t.backToPortrait);
   $("#back")?.setAttribute("aria-label", t.backToPortrait);
   $("#back")?.setAttribute("title", t.backToPortrait);
@@ -1742,9 +1743,9 @@ function applyInitialQuery() {
     ar: {
       title: "مُقدّر سريع (30 ثانية)",
       tag: "تقدير مبدئي",
-      ch: { "wa-ig": "واتساب وإنستجرام", b2b: "B2B Outbound", both: "الاثنين معاً" },
+      ch: { "wa-ig": "واتساب وإنستجرام", b2b: "مبيعات شركات B2B", both: "الاثنين معاً" },
       ld: { low: "< 100 طلب/شهر", mid: "100–500 طلب/شهر", high: "500+ طلب/شهر" },
-      hoursLbl: "تقدير ساعات التوفير/شهر",
+      hoursLbl: "تقدير ساعات التوفير شهرياً",
       respLbl: "تقدير زمن الرد 24/7",
       daysVal: "5 أيام",
       daysLbl: "التسليم",

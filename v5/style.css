@@ -2632,3 +2632,15 @@ html[data-theme="light"] .p-hud-chip {
     line-height: 1.3;
   }
 }
+
+/* v29 Round-3 live-review fixes */
+.d-note,
+html[data-theme="light"] .d-note {
+  color: var(--ink);
+}
+.fit-est-out > div > span {
+  min-height: 2.6em;
+}
+.topbar {
+  background: linear-gradient(to bottom, rgba(var(--fade-rgb), 0.88) 0%, rgba(var(--fade-rgb), 0.45) 68%, rgba(var(--fade-rgb), 0) 100%);
+}
