@@ -197,6 +197,7 @@ export const WORKS = [
       badge: "01 — إكستنشنز الشعر",
     },
     image: "assets/3d/work.webp",
+    previewImage: "assets/cases/baytree-preview.jpg",
     summary: "بوت مبيعات على إنستجرام وواتساب، وموقع Shopify كامل للبراند.",
     built:
       "بوت بلغتين عربي وإنجليزي: أسعار وطولات وحجز، ومتجر Shopify كامل.",
@@ -232,6 +233,7 @@ export const WORKS = [
       badge: "02 — برنامج صحي، لبنان",
     },
     image: "assets/3d/data.webp",
+    previewImage: "assets/cases/iqs-preview.jpg",
     summary:
       "أتمتة ManyChat مربوطة بـ CRM على Google Sheets، وموقع الحجز بتاعهم.",
     built:

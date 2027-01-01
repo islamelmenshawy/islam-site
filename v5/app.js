@@ -527,6 +527,12 @@ function openWork(rawWork, fly = true) {
 
   const detailsEl = $("#p-details");
   detailsEl.innerHTML = "";
+  if (work.previewImage) {
+    const fig = document.createElement("figure");
+    fig.className = "case-shot";
+    fig.innerHTML = `<img src="${work.previewImage}" alt="${work.title}" loading="lazy"><figcaption>${currentLang === "en" ? "Illustrative system preview" : "معاينة توضيحية للنظام"}</figcaption>`;
+    detailsEl.appendChild(fig);
+  }
   if (work.built) {
     const d = document.createElement("div");
     d.className = "d-note";
