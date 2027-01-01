@@ -2566,3 +2566,47 @@ html[data-theme="light"] .p-hud-chip {
 @media (prefers-reduced-motion: reduce) {
   .p-hud-chip { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
+
+/* Match .p-hud-chip to the original sleek horizontal .p-hud-badge pill + floating motion (v26) */
+.p-hud-chip {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  border-radius: 999px;
+  padding: 6px 13px;
+  white-space: nowrap;
+  animation: pChipIn 360ms var(--ease-out) calc(var(--i, 0) * 80ms) both,
+             pChipFloat 4.2s ease-in-out calc(var(--i, 0) * 0.65s + 0.4s) infinite;
+}
+.p-hud-chip::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  flex: none;
+}
+.p-hud-chip b {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+}
+.p-hud-chip span {
+  color: var(--ink);
+  font-size: 11.5px;
+  opacity: 0.86;
+}
+@keyframes pChipFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+@media (max-width: 480px) {
+  .p-hud-chip { padding: 4px 9px; gap: 5px; }
+  .p-hud-chip::before { width: 5px; height: 5px; }
+  .p-hud-chip b { font-size: 10px; }
+  .p-hud-chip span { font-size: 9.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p-hud-chip { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
