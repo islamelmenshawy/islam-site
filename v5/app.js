@@ -805,6 +805,8 @@ function applyLang(lang, redrawCards = true, persist = false) {
     if (inp && t.fNeedOpts[oi]) inp.value = t.fNeedOpts[oi];
   });
   setText("#cform .c-send", t.fSubmit);
+  const cNote = $("#cform .c-note");
+  if (cNote) cNote.innerHTML = `${t.fOrCall} <a href="tel:+201069452610" dir="ltr" style="display:inline-block">+20 106 945 2610</a> · <a href="mailto:islam.elmenshawy@gmail.com">islam.elmenshawy@gmail.com</a>`;
   const doneH2 = $("#c-done h2");
   if (doneH2) doneH2.innerHTML = `${t.doneThanks}<span id="c-name">${$("#c-name")?.textContent || ""}</span>.`;
   setText("#c-done .c-sub", t.doneBody);

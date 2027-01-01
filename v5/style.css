@@ -2610,3 +2610,25 @@ html[data-theme="light"] .p-hud-chip {
 @media (prefers-reduced-motion: reduce) {
   .p-hud-chip { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
+
+/* v28 live-review fixes: hero descender clearance, mobile estimator alignment, pill containment */
+.hero {
+  padding-bottom: clamp(40px, 6vh, 64px);
+}
+.anim-portrait {
+  position: relative;
+  overflow: hidden;
+}
+@media (max-width: 430px) {
+  .fit-est-out {
+    align-items: start;
+    gap: 6px;
+  }
+  .fit-est-out b {
+    font-size: 14.5px;
+  }
+  .fit-est-out span {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+}
